@@ -518,6 +518,8 @@ struct DockhandContainerInfo: Identifiable, Hashable, Sendable {
     let portsSummary: String
     let health: String?
     let environmentId: String?
+    /// The compose project the container belongs to, if any.
+    var stack: String? = nil
 
     var isRunning: Bool {
         state.lowercased() == "running" || status.lowercased().contains("up")
@@ -899,6 +901,19 @@ actor DockhandAPIClient {
         return try await resolveActionResult(data: data, label: label)
     }
 
+    /// Pulls new images and recreates the stack, like Dockhand's Redeploy with "Pull images".
+    func redeployStack(name: String, environmentId: String?, pull: Bool = true) async throws -> DockhandActionOutcome {
+        let encodedName = name.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? name
+        let body = try JSONSerialization.data(withJSONObject: ["pull": pull, "forceRecreate": pull])
+        let data = try await requestData(
+            path: envPath("/api/stacks/\(encodedName)/deploy", env: environmentId),
+            method: "POST",
+            includeSynchronousAccept: true,
+            body: body
+        )
+        return try await resolveActionResult(data: data, label: "Stack update")
+    }
+
     func runStackAction(name: String, action: DockhandStackActionKind, environmentId: String?) async throws -> DockhandActionOutcome {
         let encodedName = name.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? name
         let path: String
@@ -1125,8 +1140,19 @@ actor DockhandAPIClient {
             status: status,
             portsSummary: portsSummary,
             health: health,
-            environmentId: resolvedEnvironmentId(from: item, fallback: environmentId)
+            environmentId: resolvedEnvironmentId(from: item, fallback: environmentId),
+            stack: Self.composeProject(of: item)
         )
+    }
+
+    private nonisolated static func composeProject(of item: [String: Any]) -> String? {
+        let labels = (item["labels"] as? [String: Any]) ?? (item["Labels"] as? [String: Any]) ?? [:]
+        return DockhandJSON.firstNonEmptyOptional([
+            DockhandJSON.string(labels["com.docker.compose.project"]),
+            DockhandJSON.string(item["stack"]),
+            DockhandJSON.string(item["stackName"]),
+            DockhandJSON.string(item["project"])
+        ])
     }
 
     private nonisolated func parseStack(_ item: [String: Any], fallbackName: String = "stack", environmentId: String?) -> DockhandStackInfo {

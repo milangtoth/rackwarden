@@ -95,8 +95,35 @@ class PortainerRepository @Inject constructor(
         return api.getStackFile(instanceId = instanceId, stackId = stackId).stackFileContent
     }
 
-    suspend fun updateStackFile(instanceId: String, stackId: Int, endpointId: Int, stackFileContent: String) {
-        val req = UpdateStackRequest(stackFileContent = stackFileContent)
+    suspend fun getStack(instanceId: String, stackId: Int): PortainerStackDetail =
+        api.getStack(instanceId = instanceId, stackId = stackId)
+
+    /** Starts or stops a whole stack. Portainer has no restart, so that is a stop and a start. */
+    suspend fun stackAction(instanceId: String, stackId: Int, endpointId: Int, start: Boolean) {
+        api.stackAction(
+            instanceId = instanceId, stackId = stackId, action = if (start) "start" else "stop", endpointId = endpointId
+        ).close()
+    }
+
+    /** Pulls new images and redeploys the stack with its current file and settings. */
+    suspend fun redeployStack(instanceId: String, stackId: Int, endpointId: Int) {
+        val detail = getStack(instanceId, stackId)
+        if (detail.isFromGit) {
+            api.gitRedeploy(
+                instanceId = instanceId, stackId = stackId, endpointId = endpointId,
+                request = GitRedeployRequest(env = detail.env.orEmpty())
+            ).close()
+        } else {
+            updateStackFile(instanceId, stackId, endpointId, getStackFile(instanceId, stackId), pullImage = true)
+        }
+    }
+
+    suspend fun updateStackFile(
+        instanceId: String, stackId: Int, endpointId: Int, stackFileContent: String, pullImage: Boolean = false
+    ) {
+        // Sending no variables would remove the ones the stack has.
+        val env = runCatching { getStack(instanceId, stackId).env }.getOrNull().orEmpty()
+        val req = UpdateStackRequest(stackFileContent = stackFileContent, env = env, pullImage = pullImage)
         api.updateStackFile(instanceId = instanceId, stackId = stackId, endpointId = endpointId, request = req)
     }
 }

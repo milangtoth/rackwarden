@@ -51,6 +51,10 @@ data class DockgeOverview(val stacks: List<DockgeStack>, val offlineAgents: List
     val endpoints: List<String> get() = stacks.map { it.endpoint }.distinct().sorted()
 }
 
+enum class DockgeServiceAction(val event: String) {
+    START("startService"), STOP("stopService"), RESTART("restartService")
+}
+
 enum class DockgeAction(val event: String) {
     START("startStack"), STOP("stopStack"), RESTART("restartStack"), UPDATE("updateStack")
 }
@@ -215,6 +219,84 @@ class DockgeRepository @Inject constructor(
         }
     }
 
+    /** Starts, stops or restarts one service of a stack. */
+    suspend fun perform(instanceId: String, action: DockgeServiceAction, service: String, stack: DockgeStack) {
+        if (!stack.isManaged) throw DockgeException(R.string.dockge_not_managed)
+        val connection = signedIn(server(instanceId))
+        try {
+            waitForAgent(stack.endpoint, connection)
+            val reply = try {
+                timed {
+                    connection.call("agent", arguments(stack, action.event) + JsonPrimitive(service), ACTION_TIMEOUT_MS)
+                } as? JsonObject
+            } catch (_: IOException) {
+                throw DockgeException(R.string.dockge_unconfirmed)
+            }
+            if (reply?.boolean("ok") != true) throw DockgeException(null, reply?.text("msg"))
+        } finally {
+            connection.close()
+        }
+    }
+
+    /** The stack's compose file and .env file. */
+    suspend fun getCompose(instanceId: String, stack: DockgeStack): Pair<String, String> {
+        val connection = signedIn(server(instanceId))
+        try {
+            waitForAgent(stack.endpoint, connection)
+            val reply = timed { connection.call("agent", arguments(stack, "getStack"), CALL_TIMEOUT_MS) } as? JsonObject
+            val details = reply?.get("stack") as? JsonObject
+            if (reply?.boolean("ok") != true || details == null) throw DockgeException(null, reply?.text("msg"))
+            return details.text("composeYAML").orEmpty() to details.text("composeENV").orEmpty()
+        } finally {
+            connection.close()
+        }
+    }
+
+    /** Saves the compose file, and with [deploy] also runs `docker compose up` with it. */
+    suspend fun saveCompose(instanceId: String, stack: DockgeStack, yaml: String, env: String, deploy: Boolean) {
+        if (!stack.isManaged) throw DockgeException(R.string.dockge_not_managed)
+        val connection = signedIn(server(instanceId))
+        try {
+            waitForAgent(stack.endpoint, connection)
+            val args = listOf(
+                JsonPrimitive(stack.endpoint), JsonPrimitive(if (deploy) "deployStack" else "saveStack"),
+                JsonPrimitive(stack.name), JsonPrimitive(yaml), JsonPrimitive(env), JsonPrimitive(false)
+            )
+            val reply = try {
+                timed { connection.call("agent", args, if (deploy) ACTION_TIMEOUT_MS else CALL_TIMEOUT_MS) } as? JsonObject
+            } catch (error: IOException) {
+                if (deploy) throw DockgeException(R.string.dockge_unconfirmed) else throw error
+            }
+            if (reply?.boolean("ok") != true) throw DockgeException(null, reply?.text("msg"))
+        } finally {
+            connection.close()
+        }
+    }
+
+    /**
+     * The last lines of the stack's combined log. Opening a stack makes Dockge run
+     * `docker compose logs -f --tail 100` and send its output, which is collected for a moment.
+     */
+    suspend fun getLogs(instanceId: String, stack: DockgeStack): String {
+        val connection = signedIn(server(instanceId))
+        try {
+            waitForAgent(stack.endpoint, connection)
+            timed { connection.call("agent", arguments(stack, "getStack"), CALL_TIMEOUT_MS) }
+            val output = StringBuilder()
+            withTimeoutOrNull(LOG_COLLECT_MS) {
+                while (true) {
+                    val event = connection.nextEvent()
+                    if (event.name != "agent" || event.args.size < 3) continue
+                    if ((event.args[0] as? JsonPrimitive)?.contentOrNull != "terminalWrite") continue
+                    (event.args[2] as? JsonPrimitive)?.contentOrNull?.let(output::append)
+                }
+            }
+            return plainText(output.toString())
+        } finally {
+            connection.close()
+        }
+    }
+
     private fun arguments(stack: DockgeStack, event: String): List<JsonElement> =
         listOf(JsonPrimitive(stack.endpoint), JsonPrimitive(event), JsonPrimitive(stack.name))
 
@@ -308,6 +390,14 @@ class DockgeRepository @Inject constructor(
         private const val AGENT_TIMEOUT_MS = 8_000L
         private const val AUTO_LOGIN_TIMEOUT_MS = 6_000L
         private const val ACTION_TIMEOUT_MS = 900_000L
+        private const val LOG_COLLECT_MS = 3_000L
+
+        /** Removes the terminal's colour codes and carriage returns. */
+        fun plainText(terminal: String): String = terminal
+            .replace(Regex("\u001B\\[[0-9;?]*[A-Za-z]"), "")
+            .replace("\r\n", "\n")
+            .replace('\r', '\n')
+            .trim()
 
         fun socketUrl(base: String): String {
             val secure = !base.startsWith("http://", ignoreCase = true)

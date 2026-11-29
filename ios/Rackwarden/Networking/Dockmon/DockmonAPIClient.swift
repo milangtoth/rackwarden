@@ -80,8 +80,68 @@ actor DockmonAPIClient {
         )
     }
 
-    func restartContainer(id: String) async throws -> DockmonActionResponse {
-        try await requestAction(path: containerPath(id: id, suffix: "restart"))
+    func restartContainer(id: String, hostId: String? = nil) async throws -> DockmonActionResponse {
+        try await containerAction(id: id, hostId: hostId, action: "restart")
+    }
+
+    /// Start, stop or restart. Newer versions put the host in the path, older ones do not.
+    func containerAction(id: String, hostId: String?, action: String) async throws -> DockmonActionResponse {
+        if let hostId, !hostId.isEmpty {
+            do {
+                return try await requestAction(path: hostContainerPath(hostId: hostId, id: id, suffix: action))
+            } catch let error as APIError {
+                guard case .httpError(let code, _) = error, [404, 405].contains(code) else { throw error }
+            }
+        }
+        return try await requestAction(path: containerPath(id: id, suffix: action))
+    }
+
+    func getStacks() async throws -> [DockmonStack] {
+        let data = try await send(path: "/api/stacks")
+        return DockmonStack.list(from: data)
+    }
+
+    func getStackCompose(name: String) async throws -> String {
+        let data = try await send(path: "/api/stacks/\(Self.encode(name))")
+        let root = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] ?? [:]
+        return root["compose_yaml"] as? String ?? ""
+    }
+
+    func saveStackCompose(name: String, yaml: String) async throws {
+        let body = try JSONSerialization.data(withJSONObject: ["compose_yaml": yaml])
+        _ = try await send(path: "/api/stacks/\(Self.encode(name))", method: "PUT", body: body)
+    }
+
+    /// DockMon runs stacks through deployments: up, down or restart, optionally pulling images.
+    func deployStack(name: String, hostId: String, action: String, pullImages: Bool) async throws {
+        let body = try JSONSerialization.data(withJSONObject: [
+            "stack_name": name, "host_id": hostId, "action": action,
+            "pull_images": pullImages, "force_recreate": pullImages
+        ])
+        _ = try await send(path: "/api/deployments/deploy", method: "POST", body: body)
+    }
+
+    private func hostContainerPath(hostId: String, id: String, suffix: String) -> String {
+        "/api/hosts/\(Self.encode(hostId))/containers/\(Self.encode(id))/\(suffix)"
+    }
+
+    private func send(path: String, method: String = "GET", body: Data? = nil) async throws -> Data {
+        do {
+            return try await engine.requestData(
+                baseURL: baseURL,
+                fallbackURL: fallbackURL,
+                path: path,
+                method: method,
+                headers: authHeaders(apiKey: apiKey),
+                body: body
+            )
+        } catch {
+            throw mapError(error)
+        }
+    }
+
+    private static func encode(_ value: String) -> String {
+        value.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed.subtracting(CharacterSet(charactersIn: "/"))) ?? value
     }
 
     func updateContainer(id: String, image: String?) async throws -> DockmonActionResponse {

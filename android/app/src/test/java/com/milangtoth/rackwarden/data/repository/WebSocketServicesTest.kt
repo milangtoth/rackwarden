@@ -148,8 +148,14 @@ private class FakeDockge : WebSocketConnector {
                         ack("""{"ok":false,"msg":"authInvalidToken"}""")
                     }
                     "agent" -> {
-                        calls += "${string(1)}|${string(2)}|${string(3)}"
+                        calls += (1 until array.size).joinToString("|") { string(it) }
                         when {
+                            string(2) == "getStack" -> {
+                                // Opening a stack also starts its combined log.
+                                reply("""42["agent","terminalWrite","combined--b","\u001b[32mweb-1  |\u001b[0m ready\r\n"]""")
+                                reply("""42["agent","terminalWrite","combined--b","db-1   | listening\r\n"]""")
+                                ack("""{"ok":true,"stack":{"name":"b","composeYAML":"services: {}","composeENV":"A=1"}}""")
+                            }
                             string(2) == dropsOn -> break_(IOException("lost"))
                             failsWith != null -> ack("""{"ok":false,"msg":"$failsWith"}""")
                             string(2) == "serviceStatusList" -> ack("""{"ok":true,"serviceStatusList":{"web":"running","db":{"state":"exited","ports":["5432:5432"]}}}""")
@@ -350,5 +356,32 @@ class WebSocketServicesTest {
         assertEquals(1, server.calls.count { it != "pong" })
         val failed = FakeDockge().apply { failsWith = "Failed to restart" }
         assertEquals("Failed to restart", failing<DockgeException> { dockge(failed).perform("d", DockgeAction.RESTART, stack) }.detail)
+    }
+
+    @Test
+    fun `dockge service actions name the service`() = runTest {
+        val server = FakeDockge()
+        dockge(server).perform("d", DockgeServiceAction.RESTART, "web", DockgeStack("", "b", DockgeStatus.RUNNING, true))
+        assertEquals(listOf("|restartService|b|web"), server.calls.filter { it != "pong" })
+    }
+
+    @Test
+    fun `dockge compose is read and saved with its environment`() = runTest {
+        val server = FakeDockge()
+        val repository = dockge(server)
+        val stack = DockgeStack("", "b", DockgeStatus.RUNNING, true)
+        assertEquals("services: {}" to "A=1", repository.getCompose("d", stack))
+        repository.saveCompose("d", stack, "services: {x: {}}", "A=1", deploy = false)
+        repository.saveCompose("d", stack, "services: {x: {}}", "A=1", deploy = true)
+        assertEquals(
+            listOf("|saveStack|b|services: {x: {}}|A=1|false", "|deployStack|b|services: {x: {}}|A=1|false"),
+            server.calls.filter { it != "pong" }.takeLast(2)
+        )
+    }
+
+    @Test
+    fun `the dockge log is collected as plain text`() = runTest {
+        val log = dockge(FakeDockge()).getLogs("d", DockgeStack("", "b", DockgeStatus.RUNNING, true))
+        assertEquals("web-1  | ready\ndb-1   | listening", log)
     }
 }

@@ -115,6 +115,16 @@ interface DockhandApi {
         @Query("env") env: String? = null
     ): JsonElement
 
+    @POST("api/stacks/{name}/deploy")
+    suspend fun deployStack(
+        @Path("name", encoded = true) stackName: String,
+        @Header("Accept") accept: String = "application/json",
+        @Header("X-Rackwarden-Service") service: String = "Dockhand",
+        @Header("X-Rackwarden-Instance-Id") instanceId: String,
+        @Query("env") env: String? = null,
+        @retrofit2.http.Body body: kotlinx.serialization.json.JsonObject
+    ): JsonElement
+
     @POST("api/stacks/{name}/restart")
     suspend fun restartStack(
         @Path("name", encoded = true) stackName: String,

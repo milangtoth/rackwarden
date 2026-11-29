@@ -270,8 +270,32 @@ data class PortainerStackFile(
 @Serializable
 data class UpdateStackRequest(
     val stackFileContent: String,
-    val env: List<String> = emptyList(),
-    val prune: Boolean = false
+    val env: List<PortainerEnvVar> = emptyList(),
+    val prune: Boolean = false,
+    val pullImage: Boolean = false
+)
+
+@Serializable
+data class PortainerEnvVar(val name: String = "", val value: String = "")
+
+/** The parts of a stack needed to update it without losing its settings. */
+@Serializable
+data class PortainerStackDetail(
+    @SerialName("Id") val id: Int = 0,
+    @SerialName("Env") val env: List<PortainerEnvVar>? = null,
+    @SerialName("GitConfig") val gitConfig: PortainerGitConfig? = null
+) {
+    val isFromGit: Boolean get() = !gitConfig?.url.isNullOrBlank()
+}
+
+@Serializable
+data class PortainerGitConfig(@SerialName("URL") val url: String? = null)
+
+@Serializable
+data class GitRedeployRequest(
+    val env: List<PortainerEnvVar> = emptyList(),
+    val prune: Boolean = false,
+    val pullImage: Boolean = true
 )
 
 enum class ContainerAction(val displayName: String, val isDestructive: Boolean) {

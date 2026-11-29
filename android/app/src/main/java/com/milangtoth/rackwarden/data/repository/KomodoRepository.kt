@@ -14,6 +14,7 @@ import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonPrimitive
@@ -180,6 +181,87 @@ class KomodoRepository @Inject constructor(
             KomodoStackAction.STOP -> api.stopStack(body = body, instanceId = instanceId)
             KomodoStackAction.RESTART -> api.restartStack(body = body, instanceId = instanceId)
         }
+    }
+
+    suspend fun pullStack(instanceId: String, stackId: String) {
+        api.call("execute", "PullStack", stackActionBody(stackId, includeStopTime = false), instanceId = instanceId)
+    }
+
+    data class Server(val id: String, val name: String, val isOnline: Boolean)
+
+    suspend fun getServers(instanceId: String): List<Server> =
+        arrayPayload(api.call("read", "ListServers", listStacksBody(), instanceId = instanceId)).mapNotNull { item ->
+            val obj = item as? JsonObject ?: return@mapNotNull null
+            val id = (obj["id"] as? JsonPrimitive)?.contentOrNull ?: return@mapNotNull null
+            val state = ((obj["info"] as? JsonObject)?.get("state") as? JsonPrimitive)?.contentOrNull.orEmpty()
+            Server(id, (obj["name"] as? JsonPrimitive)?.contentOrNull ?: id, state.equals("ok", ignoreCase = true))
+        }
+
+    /** The containers of one server. Named `ListDockerContainers` before Komodo 2.3. */
+    suspend fun getContainers(instanceId: String, server: String): List<JsonObject> {
+        val body = buildJsonObject { put("server", JsonPrimitive(server)) }
+        val response = runCatching { api.call("read", "ListContainers", body, instanceId = instanceId) }
+            .getOrElse { api.call("read", "ListDockerContainers", body, instanceId = instanceId) }
+        return arrayPayload(response).mapNotNull { it as? JsonObject }
+    }
+
+    suspend fun containerAction(instanceId: String, server: String, container: String, action: String) {
+        val body = buildJsonObject {
+            put("server", JsonPrimitive(server))
+            put("container", JsonPrimitive(container))
+        }
+        api.call("execute", "${action}Container", body, instanceId = instanceId)
+    }
+
+    suspend fun getContainerLog(instanceId: String, server: String, container: String, tail: Int = 200): String {
+        val body = buildJsonObject {
+            put("server", JsonPrimitive(server))
+            put("container", JsonPrimitive(container))
+            put("tail", JsonPrimitive(tail))
+            put("timestamps", JsonPrimitive(false))
+        }
+        return logText(api.call("read", "GetContainerLog", body, instanceId = instanceId))
+    }
+
+    suspend fun getStackLog(instanceId: String, stackId: String, tail: Int = 200): String {
+        val body = buildJsonObject {
+            put("stack", JsonPrimitive(stackId))
+            put("services", JsonArray(emptyList()))
+            put("tail", JsonPrimitive(tail))
+            put("timestamps", JsonPrimitive(false))
+        }
+        return logText(api.call("read", "GetStackLog", body, instanceId = instanceId))
+    }
+
+    /** The compose file, editable only when it is kept in Komodo itself. */
+    suspend fun getStackFile(instanceId: String, stackId: String): Pair<String, Boolean> {
+        val root = api.call("read", "GetStack", stackBody(stackId), instanceId = instanceId) as? JsonObject
+        val config = root?.get("config") as? JsonObject
+        fun text(key: String) = (config?.get(key) as? JsonPrimitive)?.contentOrNull.orEmpty()
+        val contents = text("file_contents")
+        val onHost = (config?.get("files_on_host") as? JsonPrimitive)?.booleanOrNull == true
+        val fromGit = text("repo").isNotBlank() || text("linked_repo").isNotBlank()
+        if (contents.isNotEmpty() || (!onHost && !fromGit)) return contents to (!onHost && !fromGit)
+        // Files on the host or in git: show what Komodo last deployed, read-only.
+        val deployed = ((root?.get("info") as? JsonObject)?.get("deployed_contents") as? JsonArray).orEmpty()
+            .mapNotNull { ((it as? JsonObject)?.get("contents") as? JsonPrimitive)?.contentOrNull }
+        return deployed.joinToString("\n---\n") to false
+    }
+
+    suspend fun saveStackFile(instanceId: String, stackId: String, contents: String) {
+        val body = buildJsonObject {
+            put("id", JsonPrimitive(stackId))
+            put("config", buildJsonObject { put("file_contents", JsonPrimitive(contents)) })
+        }
+        api.call("write", "UpdateStack", body, instanceId = instanceId)
+    }
+
+    private fun logText(json: JsonElement): String {
+        val obj = json as? JsonObject ?: return (json as? JsonPrimitive)?.contentOrNull.orEmpty()
+        return listOf("stdout", "stderr")
+            .mapNotNull { (obj[it] as? JsonPrimitive)?.contentOrNull?.takeIf(String::isNotBlank) }
+            .joinToString("\n")
+            .trim()
     }
 
     private fun listStacksBody(): JsonObject = buildJsonObject {

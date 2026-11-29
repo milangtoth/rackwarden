@@ -66,11 +66,11 @@ attention, and the few actions you actually want on the go.
 
 | | Service | What you get |
 |:-:|---|---|
-| <img src="https://cdn.jsdelivr.net/gh/selfhst/icons/png/portainer.png" width="22" alt=""> | **Portainer** | Containers, quick actions and resource usage |
-| <img src="https://cdn.jsdelivr.net/gh/selfhst/icons/png/dockge.png" width="22" alt=""> | **Dockge** | Compose stacks and services, agents, start, stop, restart and update |
-| <img src="https://cdn.jsdelivr.net/gh/selfhst/icons/png/dockhand.png" width="22" alt=""> | **Dockhand** | Container management |
-| <img src="https://cdn.jsdelivr.net/gh/selfhst/icons/png/dockmon.png" width="22" alt=""> | **DockMon** | Docker hosts and containers, logs, restart and update |
-| <img src="ios/Rackwarden/Assets.xcassets/service-komodo.imageset/komodo.png" width="22" alt=""> | **Komodo** | Resources, deployments, stacks and servers |
+| <img src="https://cdn.jsdelivr.net/gh/selfhst/icons/png/portainer.png" width="22" alt=""> | **Portainer** | Stacks and containers, actions, logs, compose editing, plus pause, kill, rename and stats |
+| <img src="https://cdn.jsdelivr.net/gh/selfhst/icons/png/dockge.png" width="22" alt=""> | **Dockge** | Stacks and their services, agents, actions, logs and compose editing |
+| <img src="https://cdn.jsdelivr.net/gh/selfhst/icons/png/dockhand.png" width="22" alt=""> | **Dockhand** | Stacks and containers, actions, logs, compose editing, schedules and activity |
+| <img src="https://cdn.jsdelivr.net/gh/selfhst/icons/png/dockmon.png" width="22" alt=""> | **DockMon** | Stacks and containers across hosts, actions, logs, compose editing and image updates |
+| <img src="ios/Rackwarden/Assets.xcassets/service-komodo.imageset/komodo.png" width="22" alt=""> | **Komodo** | Stacks and containers across servers, actions, logs, compose editing and resources |
 | <img src="https://cdn.jsdelivr.net/gh/selfhst/icons/png/proxmox.png" width="22" alt=""> | **Proxmox VE** | Nodes, guests, storage, networking, backups and cluster operations |
 | <img src="https://cdn.jsdelivr.net/gh/selfhst/icons/png/truenas-scale.png" width="22" alt=""> | **TrueNAS SCALE / CORE** | Pools, disks, shares, services and alerts |
 | <img src="https://cdn.jsdelivr.net/gh/selfhst/icons/png/scrutiny.png" width="22" alt=""> | **Scrutiny** | Drive health, temperatures, S.M.A.R.T. attributes and archiving |

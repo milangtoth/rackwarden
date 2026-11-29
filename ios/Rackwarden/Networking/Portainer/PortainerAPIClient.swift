@@ -242,13 +242,65 @@ actor PortainerAPIClient {
         return response.StackFileContent
     }
 
-    func updateStackFile(stackId: Int, endpointId: Int, stackFileContent: String) async throws {
+    func getStack(stackId: Int) async throws -> PortainerStackDetail {
+        try await engine.request(
+            baseURL: baseURL, fallbackURL: fallbackURL,
+            path: "/api/stacks/\(stackId)",
+            headers: authHeaders()
+        )
+    }
+
+    /// Starts or stops a whole stack. Portainer has no restart, so that is a stop and a start.
+    func stackAction(stackId: Int, endpointId: Int, start: Bool) async throws {
+        do {
+            try await engine.requestVoid(
+                baseURL: baseURL, fallbackURL: fallbackURL,
+                path: "/api/stacks/\(stackId)/\(start ? "start" : "stop")?endpointId=\(endpointId)",
+                method: "POST",
+                headers: authHeaders()
+            )
+        } catch {
+            try handleForbidden(error: error)
+        }
+    }
+
+    /// Pulls new images and redeploys the stack with its current file and settings.
+    func redeployStack(stackId: Int, endpointId: Int) async throws {
+        let detail = try await getStack(stackId: stackId)
+        if detail.isFromGit {
+            struct GitBody: Encodable {
+                let env: [PortainerStackDetail.EnvVar]
+                let prune: Bool
+                let pullImage: Bool
+            }
+            let body = try GitBody(env: detail.Env ?? [], prune: false, pullImage: true).toJSONData()
+            do {
+                try await engine.requestVoid(
+                    baseURL: baseURL, fallbackURL: fallbackURL,
+                    path: "/api/stacks/\(stackId)/git/redeploy?endpointId=\(endpointId)",
+                    method: "PUT",
+                    headers: authHeaders(),
+                    body: body
+                )
+            } catch {
+                try handleForbidden(error: error)
+            }
+        } else {
+            let file = try await getStackFile(stackId: stackId)
+            try await updateStackFile(stackId: stackId, endpointId: endpointId, stackFileContent: file, pullImage: true)
+        }
+    }
+
+    func updateStackFile(stackId: Int, endpointId: Int, stackFileContent: String, pullImage: Bool = false) async throws {
         struct UpdateBody: Encodable {
             let stackFileContent: String
-            let env: [String]
+            let env: [PortainerStackDetail.EnvVar]
             let prune: Bool
+            let pullImage: Bool
         }
-        let body = try UpdateBody(stackFileContent: stackFileContent, env: [], prune: false).toJSONData()
+        // Sending no variables would remove the ones the stack has.
+        let env = (try? await getStack(stackId: stackId).Env) ?? []
+        let body = try UpdateBody(stackFileContent: stackFileContent, env: env ?? [], prune: false, pullImage: pullImage).toJSONData()
         do {
             try await engine.requestVoid(
                 baseURL: baseURL, fallbackURL: fallbackURL,

@@ -71,9 +71,16 @@ private final class FakeDockge: @unchecked Sendable {
                 ack(#"{"ok":true}"#)
             case "agent":
                 let event = array[2] as! String
-                server.record("\(array[1])|\(event)|\(array[3])")
+                let extra = array.dropFirst(4).map { "\($0)" }
+                server.record((["\(array[1])", event, "\(array[3])"] + extra).joined(separator: "|"))
                 if event == server.dropsOn { return out.finish(throwing: URLError(.networkConnectionLost)) }
                 if let message = server.failsWith { return ack(#"{"ok":false,"msg":"\#(message)","msgi18n":true}"#) }
+                if event == "getStack" {
+                    // Opening a stack also starts its combined log.
+                    out.yield(#"42["agent","terminalWrite","combined--b","\u001b[32mweb-1  |\u001b[0m ready\r\n"]"#)
+                    out.yield(#"42["agent","terminalWrite","combined--b","db-1   | listening\r\n"]"#)
+                    return ack(#"{"ok":true,"stack":{"name":"b","composeYAML":"services: {}","composeENV":"A=1"}}"#)
+                }
                 if event == "serviceStatusList" {
                     return ack(#"{"ok":true,"serviceStatusList":{"web":"running","db":{"state":"exited","ports":["5432:5432"]}}}"#)
                 }
@@ -247,5 +254,47 @@ final class DockgeTests: XCTestCase {
         } catch {
             XCTAssertEqual(error.localizedDescription, "Failed to restart")
         }
+    }
+}
+
+extension DockgeTests {
+    func testServiceActionsNameTheService() async throws {
+        let server = FakeDockge()
+        try await client(server).perform(.restart, service: "web", in: DockgeStack(endpoint: "", name: "b", status: .running, isManaged: true))
+        XCTAssertEqual(server.calls.filter { $0 != "pong" }, ["|restartService|b|web"])
+    }
+
+    func testComposeIsReadAndSavedWithItsEnvironment() async throws {
+        let server = FakeDockge()
+        let dockge = await client(server)
+        let stack = DockgeStack(endpoint: "", name: "b", status: .running, isManaged: true)
+        let compose = try await dockge.getCompose(stack)
+        XCTAssertEqual(compose.yaml, "services: {}")
+        XCTAssertEqual(compose.env, "A=1")
+        try await dockge.saveCompose("services: {x: {}}", env: "A=1", for: stack, deploy: false)
+        try await dockge.saveCompose("services: {x: {}}", env: "A=1", for: stack, deploy: true)
+        XCTAssertEqual(Array(server.calls.filter { $0 != "pong" }.suffix(2)), [
+            "|saveStack|b|services: {x: {}}|A=1|0",
+            "|deployStack|b|services: {x: {}}|A=1|0"
+        ])
+    }
+
+    func testTheCombinedLogIsCollectedAsPlainText() async throws {
+        let server = FakeDockge()
+        let log = try await client(server).getLogs(DockgeStack(endpoint: "", name: "b", status: .running, isManaged: true))
+        XCTAssertEqual(log, "web-1  | ready\ndb-1   | listening")
+    }
+
+    func testStatesAreReadTheSameForEveryTool() {
+        XCTAssertEqual(DockerState("running"), .running)
+        XCTAssertEqual(DockerState("Up 3 hours (healthy)"), .running)
+        XCTAssertEqual(DockerState("Up 3 hours (unhealthy)"), .unhealthy)
+        XCTAssertEqual(DockerState("exited"), .stopped)
+        XCTAssertEqual(DockerState("Created"), .stopped)
+        XCTAssertEqual(DockerState("paused"), .paused)
+        XCTAssertEqual(DockerState("partial"), .partial)
+        XCTAssertEqual(DockerState(nil), .unknown)
+        XCTAssertTrue(DockerState.partial.isRunning)
+        XCTAssertFalse(DockerState.stopped.isRunning)
     }
 }

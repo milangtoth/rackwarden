@@ -116,6 +116,70 @@ actor KomodoAPIClient {
         _ = try await readJSON(path: path, body: body)
     }
 
+    func pullStack(stackId: String) async throws {
+        _ = try await readJSON(path: "/execute/PullStack", body: ["stack": stackId, "services": [String]()])
+    }
+
+    func getServers() async throws -> [(id: String, name: String, isOnline: Bool)] {
+        let json = try await readJSON(path: "/read/ListServers", body: ["query": [String: Any]()])
+        return KomodoJSON.arrayPayload(from: json).compactMap { entry in
+            guard let item = entry as? [String: Any], let id = KomodoJSON.stringValue(item, keys: ["id"]) else { return nil }
+            let state = KomodoJSON.stringValue(item["info"] as Any, keys: ["state"]) ?? ""
+            return (id, KomodoJSON.stringValue(item, keys: ["name"]) ?? id, state.lowercased() == "ok")
+        }
+    }
+
+    /// The containers of one server. Named `ListDockerContainers` before Komodo 2.3.
+    func getContainers(server: String) async throws -> [[String: Any]] {
+        let body = ["server": server]
+        let json: Any
+        do {
+            json = try await readJSON(path: "/read/ListContainers", body: body)
+        } catch {
+            json = try await readJSON(path: "/read/ListDockerContainers", body: body)
+        }
+        return (json as? [[String: Any]]) ?? KomodoJSON.arrayPayload(from: json).compactMap { $0 as? [String: Any] }
+    }
+
+    func containerAction(server: String, container: String, action: String) async throws {
+        _ = try await readJSON(path: "/execute/\(action)Container", body: ["server": server, "container": container])
+    }
+
+    func getContainerLog(server: String, container: String, tail: Int = 200) async throws -> String {
+        let json = try await readJSON(
+            path: "/read/GetContainerLog",
+            body: ["server": server, "container": container, "tail": tail, "timestamps": false]
+        )
+        return KomodoJSON.logText(from: json)
+    }
+
+    func getStackLog(stackId: String, tail: Int = 200) async throws -> String {
+        let json = try await readJSON(
+            path: "/read/GetStackLog",
+            body: ["stack": stackId, "services": [String](), "tail": tail, "timestamps": false]
+        )
+        return KomodoJSON.logText(from: json)
+    }
+
+    /// The compose file, editable only when it is kept in Komodo itself.
+    func getStackFile(stackId: String) async throws -> (text: String, isEditable: Bool) {
+        let json = try await readJSON(path: "/read/GetStack", body: ["stack": stackId])
+        let root = json as? [String: Any] ?? [:]
+        let config = root["config"] as? [String: Any] ?? [:]
+        let contents = config["file_contents"] as? String ?? ""
+        let onHost = (config["files_on_host"] as? Bool) == true
+        let fromGit = !(config["repo"] as? String ?? "").isEmpty || !(config["linked_repo"] as? String ?? "").isEmpty
+        if !contents.isEmpty || (!onHost && !fromGit) { return (contents, !onHost && !fromGit) }
+        // Files on the host or in git: show what Komodo last deployed, read-only.
+        let info = root["info"] as? [String: Any] ?? [:]
+        let deployed = (info["deployed_contents"] as? [[String: Any]])?.compactMap { $0["contents"] as? String }
+        return ((deployed ?? []).joined(separator: "\n---\n"), false)
+    }
+
+    func saveStackFile(stackId: String, contents: String) async throws {
+        _ = try await readJSON(path: "/write/UpdateStack", body: ["id": stackId, "config": ["file_contents": contents]])
+    }
+
     func getSummary() async throws -> KomodoSummary {
         let dashboard = try await getDashboard()
         return KomodoSummary(
@@ -289,6 +353,13 @@ private enum KomodoJSON {
             status: status,
             updateAvailable: boolValue(dict, keys: ["update_available", "updateAvailable", "updates_available", "updatesAvailable"]) ?? false
         )
+    }
+
+    /// A log reply: its standard output and error, as Komodo returns them.
+    static func logText(from json: Any) -> String {
+        guard let dict = json as? [String: Any] else { return json as? String ?? "" }
+        let parts = [dict["stdout"] as? String, dict["stderr"] as? String].compactMap { $0 }.filter { !$0.isEmpty }
+        return parts.joined(separator: "\n").trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
     static func stringValue(_ json: Any, keys: [String]) -> String? {

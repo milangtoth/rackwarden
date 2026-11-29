@@ -8,6 +8,16 @@ import retrofit2.http.POST
 
 interface KomodoApi {
 
+    /** Any request, as `/read/…`, `/write/…` or `/execute/…`. */
+    @POST("{group}/{request}")
+    suspend fun call(
+        @Path("group") group: String,
+        @Path("request") request: String,
+        @Body body: JsonObject,
+        @Header("X-Rackwarden-Service") service: String = "Komodo",
+        @Header("X-Rackwarden-Instance-Id") instanceId: String
+    ): JsonElement
+
     @POST("read/GetVersion")
     suspend fun getVersion(
         @Body body: JsonObject = JsonObject(emptyMap()),

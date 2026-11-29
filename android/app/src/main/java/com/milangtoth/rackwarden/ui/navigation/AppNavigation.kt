@@ -356,39 +356,7 @@ fun AppNavigation() {
                                 popUpTo("portainer/$instanceId/dashboard") { inclusive = true }
                             }
                         }
-                    },
-                    onNavigateToContainers = { endpointId ->
-                        navController.navigate("portainer/$instanceId/containers/$endpointId")
                     }
-                )
-            }
-
-            composable(
-                route = "portainer/{instanceId}/containers/{endpointId}",
-                arguments = listOf(
-                    androidx.navigation.navArgument("instanceId") { type = NavType.StringType },
-                    androidx.navigation.navArgument("endpointId") { type = NavType.IntType }
-                )
-            ) { backStackEntry ->
-                val instanceId = backStackEntry.arguments?.getString("instanceId") ?: return@composable
-                com.milangtoth.rackwarden.ui.portainer.ContainerListScreen(
-                    onNavigateBack = { navController.popBackStack() },
-                    onNavigateToDetail = { endpointId, containerId ->
-                        navController.navigate("portainer/$instanceId/containers/$endpointId/detail/${Uri.encode(containerId)}")
-                    }
-                )
-            }
-
-            composable(
-                route = "portainer/{instanceId}/containers/{endpointId}/detail/{containerId}",
-                arguments = listOf(
-                    androidx.navigation.navArgument("instanceId") { type = NavType.StringType },
-                    androidx.navigation.navArgument("endpointId") { type = NavType.IntType },
-                    androidx.navigation.navArgument("containerId") { type = NavType.StringType }
-                )
-            ) {
-                com.milangtoth.rackwarden.ui.portainer.ContainerDetailScreen(
-                    onNavigateBack = { navController.popBackStack() }
                 )
             }
 

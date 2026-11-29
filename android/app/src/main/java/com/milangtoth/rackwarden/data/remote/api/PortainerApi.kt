@@ -108,6 +108,31 @@ interface PortainerApi {
         @Path("id") stackId: Int
     ): PortainerStackFile
 
+    @GET("api/stacks/{id}")
+    suspend fun getStack(
+        @Header("X-Rackwarden-Service") service: String = "Portainer",
+        @Header("X-Rackwarden-Instance-Id") instanceId: String,
+        @Path("id") stackId: Int
+    ): PortainerStackDetail
+
+    @POST("api/stacks/{id}/{action}")
+    suspend fun stackAction(
+        @Header("X-Rackwarden-Service") service: String = "Portainer",
+        @Header("X-Rackwarden-Instance-Id") instanceId: String,
+        @Path("id") stackId: Int,
+        @Path("action") action: String,
+        @Query("endpointId") endpointId: Int
+    ): okhttp3.ResponseBody
+
+    @PUT("api/stacks/{id}/git/redeploy")
+    suspend fun gitRedeploy(
+        @Header("X-Rackwarden-Service") service: String = "Portainer",
+        @Header("X-Rackwarden-Instance-Id") instanceId: String,
+        @Path("id") stackId: Int,
+        @Query("endpointId") endpointId: Int,
+        @Body request: GitRedeployRequest
+    ): okhttp3.ResponseBody
+
     @PUT("api/stacks/{id}")
     suspend fun updateStackFile(
         @Header("X-Rackwarden-Service") service: String = "Portainer",

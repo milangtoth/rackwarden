@@ -63,7 +63,9 @@ data class DockhandContainer(
     val status: String,
     val portsSummary: String,
     val health: String?,
-    val environmentId: String?
+    val environmentId: String?,
+    /** The compose project the container belongs to, if any. */
+    val stack: String? = null
 ) {
     val isRunning: Boolean
         get() = state.equals("running", ignoreCase = true) || status.contains("up", ignoreCase = true)
@@ -1016,8 +1018,34 @@ class DockhandRepository @Inject constructor(
             status = status,
             portsSummary = portsSummary,
             health = health,
-            environmentId = resolvedEnvironmentId
+            environmentId = resolvedEnvironmentId,
+            stack = composeProject(obj)
         )
+    }
+
+    private fun composeProject(obj: JsonObject): String? {
+        val labels = (obj["labels"] as? JsonObject) ?: (obj["Labels"] as? JsonObject)
+            ?: ((obj["Config"] as? JsonObject)?.get("Labels") as? JsonObject)
+        return firstNonBlank(
+            labels?.string("com.docker.compose.project"),
+            obj.string("stack"),
+            obj.string("stackName"),
+            obj.string("project")
+        ).takeIf { it.isNotBlank() }
+    }
+
+    /** Pulls new images and recreates the stack, like Dockhand's Redeploy with "Pull images". */
+    suspend fun redeployStack(instanceId: String, env: String?, stackName: String, pull: Boolean = true): DockhandActionResult {
+        val response = api.deployStack(
+            stackName = Uri.encode(stackName),
+            instanceId = instanceId,
+            env = normalizeEnvironmentId(env),
+            body = kotlinx.serialization.json.buildJsonObject {
+                put("pull", JsonPrimitive(pull))
+                put("forceRecreate", JsonPrimitive(pull))
+            }
+        )
+        return resolveActionResult(instanceId = instanceId, actionLabel = "Stack update", response = response)
     }
 
     private fun parsePortsSummary(obj: JsonObject): String {

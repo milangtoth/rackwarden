@@ -34,6 +34,12 @@ struct DockgeOverview: Hashable, Sendable {
     var endpoints: [String] { Set(stacks.map(\.endpoint)).sorted() }
 }
 
+enum DockgeServiceAction: String, Sendable {
+    case start = "startService"
+    case stop = "stopService"
+    case restart = "restartService"
+}
+
 enum DockgeAction: String, CaseIterable, Sendable {
     case start = "startStack"
     case stop = "stopStack"
@@ -187,6 +193,92 @@ actor DockgeAPIClient {
             throw APIError.custom(Translations.current().dockgeUnconfirmed)
         }
         guard reply.ok == true else { throw APIError.custom(reply.msg ?? Translations.current().errorUnknown) }
+    }
+
+    /// Starts, stops or restarts one service of a stack.
+    func perform(_ action: DockgeServiceAction, service: String, in stack: DockgeStack) async throws {
+        guard stack.isManaged else { throw APIError.custom(Translations.current().dockgeNotManaged) }
+        let connection = try await signedIn()
+        defer { Task { await connection.close() } }
+        await connection.setDeadline(20)
+        try await waitForAgent(stack.endpoint, connection)
+        await connection.setDeadline(Self.actionTimeout)
+        let reply: Reply
+        do {
+            reply = try await decode(
+                Reply.self,
+                connection.call("agent", Self.arguments(stack, action.rawValue) + [.string(service)])
+            )
+        } catch is URLError {
+            throw APIError.custom(Translations.current().dockgeUnconfirmed)
+        }
+        guard reply.ok == true else { throw APIError.custom(reply.msg ?? Translations.current().errorUnknown) }
+    }
+
+    /// The stack's compose file and .env file.
+    func getCompose(_ stack: DockgeStack) async throws -> (yaml: String, env: String) {
+        let connection = try await signedIn()
+        defer { Task { await connection.close() } }
+        await connection.setDeadline(20)
+        try await waitForAgent(stack.endpoint, connection)
+        let reply = try await decode(StackReply.self, connection.call("agent", Self.arguments(stack, "getStack")))
+        guard reply.ok == true, let details = reply.stack else {
+            throw APIError.custom(reply.msg ?? Translations.current().errorUnknown)
+        }
+        return (details.composeYAML ?? "", details.composeENV ?? "")
+    }
+
+    /// Saves the compose file, and with [deploy] also runs `docker compose up` with it.
+    func saveCompose(_ yaml: String, env: String, for stack: DockgeStack, deploy: Bool) async throws {
+        guard stack.isManaged else { throw APIError.custom(Translations.current().dockgeNotManaged) }
+        let connection = try await signedIn()
+        defer { Task { await connection.close() } }
+        await connection.setDeadline(20)
+        try await waitForAgent(stack.endpoint, connection)
+        await connection.setDeadline(deploy ? Self.actionTimeout : 30)
+        let reply: Reply
+        do {
+            reply = try await decode(Reply.self, connection.call("agent", [
+                .string(stack.endpoint), .string(deploy ? "deployStack" : "saveStack"),
+                .string(stack.name), .string(yaml), .string(env), .bool(false)
+            ]))
+        } catch is URLError where deploy {
+            throw APIError.custom(Translations.current().dockgeUnconfirmed)
+        }
+        guard reply.ok == true else { throw APIError.custom(reply.msg ?? Translations.current().errorUnknown) }
+    }
+
+    /// The last lines of the stack's combined log. Opening a stack makes Dockge run
+    /// `docker compose logs -f --tail 100` and send its output, which is collected for a moment.
+    func getLogs(_ stack: DockgeStack) async throws -> String {
+        let connection = try await signedIn()
+        defer { Task { await connection.close() } }
+        await connection.setDeadline(20)
+        try await waitForAgent(stack.endpoint, connection)
+        _ = try await connection.call("agent", Self.arguments(stack, "getStack"))
+        await connection.setDeadline(3)
+        var output = ""
+        do {
+            while true {
+                let event = try await connection.nextEvent()
+                guard event.name == "agent", event.args.count >= 3,
+                      Self.first(String.self, event) == "terminalWrite",
+                      let chunk = try? JSONDecoder().decode(String.self, from: event.args[2]) else { continue }
+                output += chunk
+            }
+        } catch let error as URLError where error.code == .timedOut {
+            // The log keeps streaming; what arrived so far is enough.
+        }
+        return Self.plainText(output)
+    }
+
+    /// Removes the terminal's colour codes and carriage returns.
+    static func plainText(_ terminal: String) -> String {
+        terminal
+            .replacingOccurrences(of: "\u{1B}\\[[0-9;?]*[A-Za-z]", with: "", options: .regularExpression)
+            .replacingOccurrences(of: "\r\n", with: "\n")
+            .replacingOccurrences(of: "\r", with: "\n")
+            .trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
     private static let actionTimeout: TimeInterval = 900
@@ -350,6 +442,17 @@ actor DockgeAPIClient {
                 )
             }
         }
+    }
+
+    private struct StackReply: Decodable {
+        struct Details: Decodable {
+            let composeYAML: String?
+            let composeENV: String?
+        }
+
+        let ok: Bool?
+        let msg: String?
+        let stack: Details?
     }
 
     private struct ServiceList: Decodable {

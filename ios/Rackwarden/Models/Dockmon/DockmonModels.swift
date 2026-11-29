@@ -128,6 +128,30 @@ struct DockmonSummary: Sendable {
     let updateCount: Int
 }
 
+/// A compose stack DockMon keeps, with the hosts it runs on.
+struct DockmonStack: Identifiable, Hashable, Sendable {
+    let name: String
+    let hostIds: [String]
+    let status: String?
+
+    var id: String { name }
+
+    static func list(from data: Data) -> [DockmonStack] {
+        let root = (try? JSONSerialization.jsonObject(with: data))
+        let items = (root as? [[String: Any]]) ?? ((root as? [String: Any])?["stacks"] as? [[String: Any]]) ?? []
+        return items.compactMap { item in
+            guard let name = item["name"] as? String, !name.isEmpty else { return nil }
+            let deployed = item["deployed_to"] as? [Any] ?? []
+            let hosts = deployed.compactMap { entry -> String? in
+                if let id = entry as? String { return id }
+                let object = entry as? [String: Any]
+                return (object?["host_id"] as? String) ?? (object?["id"] as? String)
+            }
+            return DockmonStack(name: name, hostIds: hosts, status: item["status"] as? String)
+        }
+    }
+}
+
 struct DockmonActionResponse: Decodable, Sendable {
     let success: Bool
     let message: String?

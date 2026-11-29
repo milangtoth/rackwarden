@@ -7,6 +7,10 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		088FD5A11A64D8C66297762F /* DockerManagers.swift in Sources */ = {isa = PBXBuildFile; fileRef = 645ABD89676927D847043145 /* DockerManagers.swift */; };
+		F6E700F6B5C0FCEEFB6A127F /* WidgetEditing.swift in Sources */ = {isa = PBXBuildFile; fileRef = C9CE46399EE0A6D89CC95F16 /* WidgetEditing.swift */; };
+		13AC71167B24FAB25C5A179E /* DockerScreens.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE627309A4C57A2591A35E52 /* DockerScreens.swift */; };
+		E4C727C9B3B6E23E394D68EF /* DockerManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3BFC5182455B54B3AADD9AA /* DockerManager.swift */; };
 		248B3C55E229B423EA042983 /* WidgetLayoutTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF446FE997E9153B51034A1B /* WidgetLayoutTests.swift */; };
 		DE9BF8B0E8A7F276FA7F4D18 /* WidgetLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = BACA41F6AB249FCBC1113B31 /* WidgetLayout.swift */; };
 		0E4C9ED9379F817DBA2FF77D /* FeedbackTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19DAABA6876668D2563BEA51 /* FeedbackTests.swift */; };
@@ -97,7 +101,6 @@
 		7870DA23D2B10D1CCAC08453 /* BeszelDetailTypes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0CFC214C2A851C7033ABE815 /* BeszelDetailTypes.swift */; };
 		79B7809501B1B8693D60A364 /* HealthchecksComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3CFE5B253C47730D40039273 /* HealthchecksComponents.swift */; };
 		7A6EF3A0EB57E1035A0132F2 /* RadarrAPIClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 69F4F3A42D23E0520D3EE3D4 /* RadarrAPIClient.swift */; };
-		7D4F9B8A45AF9BC46A6A733F /* DockhandComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 04B5CCA8C815CB0FB9A9B076 /* DockhandComponents.swift */; };
 		7DB62BE1D28FBF60B6BED884 /* Logger.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1BF1197F8BB03BE213E2995 /* Logger.swift */; };
 		7DD0E2200FD122417D07E97F /* NpmCertificateForm.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1432776545071E3C10F37827 /* NpmCertificateForm.swift */; };
 		7E78EE55701AD004992579EF /* Formatters.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1EBFFF57A15B47F78E81D04 /* Formatters.swift */; };
@@ -144,7 +147,6 @@
 		7AC3E5500000000000000BA2 /* AccessProfileTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7AC3E5500000000000000FA2 /* AccessProfileTests.swift */; };
 		A283181CEA487B0C8346D967 /* PiHoleAPIClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = B236EC8434642BB311F3E1A8 /* PiHoleAPIClient.swift */; };
 		A3DF6B4D547020804E10A0C0 /* HealthchecksDashboard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4425B283650DDB0057DE0E75 /* HealthchecksDashboard.swift */; };
-		A3E3BAB096611E807728CA89 /* ContainerListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3116D5544353B573C4C2B0B /* ContainerListView.swift */; };
 		A4503BD3109674FD3018F51C /* ProxmoxCephView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 944D35E4ACAB84F64B2DD3B4 /* ProxmoxCephView.swift */; };
 		A9AED87CFEFFDD6E065E3A0A /* AdGuardHomeAPIClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0F5CFB96CB606EB9EC34EBB /* AdGuardHomeAPIClient.swift */; };
 		AAA9BC382610A55D8E374C95 /* Translations.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7692F78990DA606D426BA429 /* Translations.swift */; };
@@ -181,7 +183,6 @@
 		CE78DBCA639D954A7CCB26D3 /* ServiceErrorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DBB688D017EE8175FB27EC7D /* ServiceErrorView.swift */; };
 		CF0124025064FF55FAD14233 /* BeszelDashboard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 408F0E514FDE46F6A78D0A58 /* BeszelDashboard.swift */; };
 		CFCDE90DDC7DCF5CB7F4A3A6 /* NpmUserForm.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A1C1112D8A8BF86BB78353D /* NpmUserForm.swift */; };
-		CFFCFA6F071D0F46DECAB36B /* ContainerDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC89D463559422B61BC300AF /* ContainerDetailView.swift */; };
 		D2668B335DA6FE0CD64E6594 /* SonarrAPIClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9578616120B5FC6C6CBC942C /* SonarrAPIClient.swift */; };
 		D3AEBA845A23CC41E37074AE /* NpmCertificateCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4589116BA4857CFFC0687E1 /* NpmCertificateCard.swift */; };
 		D3FEA9D2C02EFC910D98FEB9 /* ServiceIconView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0F13CBE9BF5234A3FF34586F /* ServiceIconView.swift */; };
@@ -232,6 +233,10 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		645ABD89676927D847043145 /* DockerManagers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DockerManagers.swift; sourceTree = "<group>"; };
+		C9CE46399EE0A6D89CC95F16 /* WidgetEditing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetEditing.swift; sourceTree = "<group>"; };
+		BE627309A4C57A2591A35E52 /* DockerScreens.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DockerScreens.swift; sourceTree = "<group>"; };
+		F3BFC5182455B54B3AADD9AA /* DockerManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DockerManager.swift; sourceTree = "<group>"; };
 		EF446FE997E9153B51034A1B /* WidgetLayoutTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetLayoutTests.swift; sourceTree = "<group>"; };
 		BACA41F6AB249FCBC1113B31 /* WidgetLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetLayout.swift; sourceTree = "<group>"; };
 		19DAABA6876668D2563BEA51 /* FeedbackTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedbackTests.swift; sourceTree = "<group>"; };
@@ -246,7 +251,6 @@
 		7AC3E5500000000000000FAE /* SocketIO.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SocketIO.swift; path = SocketIO.swift; sourceTree = "<group>"; };
 		7AC3E5500000000000000FAD /* WebSocketChannel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = WebSocketChannel.swift; path = WebSocketChannel.swift; sourceTree = "<group>"; };
 		04940FAEDE28A509EB1E0EEB /* NpmAccessListForm.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NpmAccessListForm.swift; sourceTree = "<group>"; };
-		04B5CCA8C815CB0FB9A9B076 /* DockhandComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DockhandComponents.swift; sourceTree = "<group>"; };
 		0726BE937688EDCEF843DA4A /* MaltrailAPIClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MaltrailAPIClient.swift; sourceTree = "<group>"; };
 		0CFC214C2A851C7033ABE815 /* BeszelDetailTypes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BeszelDetailTypes.swift; sourceTree = "<group>"; };
 		0DB66F8274714A001051F1BE /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
@@ -432,13 +436,11 @@
 		EB16542A93B5FBF0293F8D25 /* ProxmoxFirewallView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProxmoxFirewallView.swift; sourceTree = "<group>"; };
 		EDB703E4CE642EF44D10991B /* PangolinComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PangolinComponents.swift; sourceTree = "<group>"; };
 		EF3DE80965FEEDE327E3AE34 /* PlexAPIClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlexAPIClient.swift; sourceTree = "<group>"; };
-		F3116D5544353B573C4C2B0B /* ContainerListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContainerListView.swift; sourceTree = "<group>"; };
 		F3FB1BDA2DED27825F9D54D0 /* CraftyDashboard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CraftyDashboard.swift; sourceTree = "<group>"; };
 		F4ED2EF6B8B525C2387A59EC /* HealthchecksCheckEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthchecksCheckEditor.swift; sourceTree = "<group>"; };
 		F76B6FE397CB60885626195C /* AdGuardHomeRewritesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdGuardHomeRewritesView.swift; sourceTree = "<group>"; };
 		F887B97554253C51BDFD167F /* EditCategoryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditCategoryView.swift; sourceTree = "<group>"; };
 		FC6C069732CC13919CD60F36 /* Translations+French.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Translations+French.swift"; sourceTree = "<group>"; };
-		FC89D463559422B61BC300AF /* ContainerDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContainerDetailView.swift; sourceTree = "<group>"; };
 		FCD7BB9B1065930082265D21 /* KeychainServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainServiceTests.swift; sourceTree = "<group>"; };
 		7AC3E5500000000000000FA8 /* ForwardAuthTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ForwardAuthTests.swift; sourceTree = "<group>"; };
 		7AC3E5500000000000000FAC /* OAuthTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OAuthTests.swift; sourceTree = "<group>"; };
@@ -710,6 +712,7 @@
 				C226A2E333FD0452D26FF967 /* PiholeDomain.swift */,
 				334BAFC4A25FD83F52E9CDD0 /* ServiceConnection.swift */,
 				BACA41F6AB249FCBC1113B31 /* WidgetLayout.swift */,
+				F3BFC5182455B54B3AADD9AA /* DockerManager.swift */,
 				7E6FEE939313E58D34CE4BDB /* ServiceType.swift */,
 				3A1C2051810E696AD09E6C3B /* AdGuardHome */,
 				9C3998846D55F959084051D2 /* Beszel */,
@@ -768,6 +771,8 @@
 		5A93214C3BDCB9BEC5FCCD73 /* Components */ = {
 			isa = PBXGroup;
 			children = (
+				BE627309A4C57A2591A35E52 /* DockerScreens.swift */,
+				C9CE46399EE0A6D89CC95F16 /* WidgetEditing.swift */,
 				7AC3E5500000000000000FB5 /* LauncherComponents.swift */,
 				DBB688D017EE8175FB27EC7D /* ServiceErrorView.swift */,
 				0F13CBE9BF5234A3FF34586F /* ServiceIconView.swift */,
@@ -1209,7 +1214,6 @@
 		D544ABDB8DF1FE38D7862D8B /* Dockhand */ = {
 			isa = PBXGroup;
 			children = (
-				04B5CCA8C815CB0FB9A9B076 /* DockhandComponents.swift */,
 				2EAECCC0BAEE0321A4DC7951 /* DockhandDashboard.swift */,
 			);
 			path = Dockhand;
@@ -1242,6 +1246,7 @@
 		DB674F5C3563F5D1A5D15342 /* Networking */ = {
 			isa = PBXGroup;
 			children = (
+				645ABD89676927D847043145 /* DockerManagers.swift */,
 				FEF389260911EADF7079A97B /* APIClient.swift */,
 				AB95F4E19C7D3082B4D6484C /* APIError.swift */,
 				7AC3E5500000000000000FA6 /* ForwardAuth.swift */,
@@ -1345,8 +1350,6 @@
 		EB0D5A2B9725AD26C768879F /* Portainer */ = {
 			isa = PBXGroup;
 			children = (
-				FC89D463559422B61BC300AF /* ContainerDetailView.swift */,
-				F3116D5544353B573C4C2B0B /* ContainerListView.swift */,
 				569655DA5311D77756775472 /* PortainerDashboard.swift */,
 			);
 			path = Portainer;
@@ -1509,9 +1512,12 @@
 			buildActionMask = 2147483647;
 			files = (
 				7C8FEC8814BFA679CDB03B94 /* Feedback.swift in Sources */,
+				088FD5A11A64D8C66297762F /* DockerManagers.swift in Sources */,
 				63A39B89AC9B8F48B3BC3147 /* APIClient.swift in Sources */,
 				C86FF5E6A543278A18B16E9B /* APIError.swift in Sources */,
 				7AC3E5500000000000000BA6 /* ForwardAuth.swift in Sources */,
+				13AC71167B24FAB25C5A179E /* DockerScreens.swift in Sources */,
+				F6E700F6B5C0FCEEFB6A127F /* WidgetEditing.swift in Sources */,
 				7AC3E5500000000000000BB5 /* LauncherComponents.swift in Sources */,
 				7AC3E5500000000000000BAB /* OAuth.swift in Sources */,
 				7AC3E5500000000000000BB2 /* DockgeDashboard.swift in Sources */,
@@ -1551,12 +1557,9 @@
 				B5EC1AE9E8F74A570F189E3D /* CalagopusDashboard.swift in Sources */,
 				654B246C79458CB80AEC15D8 /* CategoryFormView.swift in Sources */,
 				91FEB90D9F7C9387B1CD8BA9 /* ConfiguredServicesView.swift in Sources */,
-				CFFCFA6F071D0F46DECAB36B /* ContainerDetailView.swift in Sources */,
-				A3E3BAB096611E807728CA89 /* ContainerListView.swift in Sources */,
 				9F77F33FFB5F27A3D1A8109E /* ContentView.swift in Sources */,
 				106BBFAAA495E7AEACAEE51B /* CraftyAPIClient.swift in Sources */,
 				29E8185E30D00ACA9B5D0C0F /* CraftyDashboard.swift in Sources */,
-				7D4F9B8A45AF9BC46A6A733F /* DockhandComponents.swift in Sources */,
 				BD697C6B1A9C40EE51C53DDF /* DockhandDashboard.swift in Sources */,
 				22CA57F636BE4C6A5EE09760 /* DockmonAPIClient.swift in Sources */,
 				C6542378592F0A5E5B44BFB7 /* DockmonDashboard.swift in Sources */,
@@ -1675,6 +1678,7 @@
 				7AC3E5500000000000000BA9 /* ForwardAuthSection.swift in Sources */,
 				7AC3E5500000000000000BA4 /* TwoFactorSheet.swift in Sources */,
 				DE9BF8B0E8A7F276FA7F4D18 /* WidgetLayout.swift in Sources */,
+				E4C727C9B3B6E23E394D68EF /* DockerManager.swift in Sources */,
 				E6E04DD8242F5252CD32CCAB /* ServiceType.swift in Sources */,
 				BAA4219103CC83A339C434BD /* ServicesStore.swift in Sources */,
 				7EBB5603EC5B23E166D98E33 /* SettingsStore.swift in Sources */,

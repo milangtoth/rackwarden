@@ -215,28 +215,13 @@ struct Translations {
     let done: String
 
     // Portainer
-    let portainerDashboard: String
-    let portainerEndpoints: String
-    let portainerActive: String
     let portainerContainers: String
-    let portainerResources: String
-    let portainerTotal: String
     let portainerRunning: String
     let portainerStopped: String
-    let portainerImages: String
     let portainerVolumes: String
     let portainerCpus: String
-    let portainerMemory: String
-    let portainerViewAll: String
-    let portainerSelectEndpoint: String
-    let portainerServerInfo: String
-    let portainerOnline: String
-    let portainerOffline: String
-    let portainerStacks: String
     let portainerHealthy: String
     let portainerUnhealthy: String
-    let portainerHealthStatus: String
-    let portainerHost: String
 
     // Containers
     let containersSearch: String
@@ -299,93 +284,19 @@ struct Translations {
     let detailComposeLoading: String
 
     // Dockhand
-    let dockhandEnvironments: String
-    let dockhandIssues: String
-    let dockhandNoContainers: String
-    let dockhandStacks: String
-    let dockhandNoStacks: String
-    let dockhandResources: String
-    let dockhandImages: String
-    let dockhandVolumes: String
-    let dockhandNetworks: String
-    let dockhandActivity: String
-    let dockhandSchedules: String
-    let dockhandDisabled: String
-    let dockhandState: String
-    let dockhandStatus: String
-    let dockhandPorts: String
-    let dockhandHealth: String
-    let dockhandLogs: String
-    let dockhandNoLogs: String
-    let dockhandSettingsTitle: String
-    let dockhandSettingsRefresh: String
-    let dockhandSettingsData: String
-    let dockhandAutoRefresh: String
-    let dockhandRefreshInterval: String
-    let dockhandActivityLimit: String
-    let dockhandShowAdvancedActivity: String
     let dockhandLiveStats: String
-    let dockhandShowLess: String
-    let dockhandMoreLines: String
-    let dockhandPlatform: String
-    let dockhandRuntime: String
-    let dockhandDriver: String
-    let dockhandEntrypoint: String
-    let dockhandServicesLabel: String
-    let dockhandSource: String
-    let dockhandSourceType: String
-    let dockhandNextRun: String
-    let dockhandLastRun: String
-    let dockhandDescription: String
-    let dockhandEntity: String
     let dockhandSystemLabel: String
-    let dockhandEnabledLabel: String
-    let dockhandRecentRuns: String
 
     // DockMon
-    let dockmonHosts: String
-    let dockmonAllHosts: String
     let dockmonContainers: String
-    let dockmonAutoRestart: String
-    let dockmonUpdates: String
-    let dockmonUpdateAvailable: String
-    let dockmonNoHosts: String
-    let dockmonNoContainers: String
-    let dockmonOpenLogs: String
-    let dockmonRestartContainer: String
-    let dockmonUpdateContainer: String
-    let dockmonImagePlaceholder: String
-    let dockmonCurrentImage: String
-    let dockmonLatestImage: String
-    let dockmonHost: String
-    let dockmonActionSuccess: String
     let dockmonErrorInvalidCredentials: String
 
     // Komodo
     let komodoApiSecret: String
-    let komodoResources: String
     let komodoContainers: String
-    let komodoContainerStates: String
     let komodoServers: String
     let komodoDeployments: String
     let komodoStacks: String
-    let komodoVersion: String
-    let komodoHealthy: String
-    let komodoUnhealthy: String
-    let komodoPaused: String
-    let komodoRestarting: String
-    let komodoUnknown: String
-    let komodoOpenStacks: String
-    let komodoStackManagement: String
-    let komodoStackManagementSubtitle: String
-    let komodoNoStacks: String
-    let komodoStackServices: String
-    let komodoNoStackServices: String
-    let komodoDeploy: String
-    let komodoStart: String
-    let komodoStop: String
-    let komodoRestart: String
-    let komodoUpdateAvailable: String
     let komodoErrorInvalidCredentials: String
 
     // Maltrail
@@ -1008,6 +919,60 @@ struct Translations {
     let widgetEmptyHint: String
     let widgetYourServices: String
     let widgetAddNewService: String
+    let dockerRunning: String
+    let dockerStopped: String
+    let dockerStacks: String
+    let dockerContainers: String
+    let dockerAll: String
+    let dockerNoStacks: String
+    let dockerNoContainers: String
+    let dockerReadOnly: String
+    let dockerFilter: String
+    let dockerState: String
+    let dockerStatus: String
+    let dockerImage: String
+    let dockerStack: String
+    let dockerPorts: String
+    let dockerCPU: String
+    let dockerMemory: String
+    let dockerWorking: String
+    let dockerCompose: String
+    let dockerLogs: String
+    let dockerSave: String
+    let dockerSaveRedeploy: String
+    let dockerSaved: String
+    let dockerNoLogs: String
+    let dockerUpdateAvailable: String
+    let dockerStart: String
+    let dockerStop: String
+    let dockerRestart: String
+    let dockerUpdate: String
+    let dockerConfirmStop: String
+    let dockerConfirmStopBody: String
+    let dockerConfirmUpdate: String
+    let dockerConfirmUpdateBody: String
+    let dockerConfirmRedeploy: String
+    let dockerConfirmRedeployBody: String
+    let dockerStateRunning: String
+    let dockerStatePartial: String
+    let dockerStateStopped: String
+    let dockerStatePaused: String
+    let dockerStateRestarting: String
+    let dockerStateUnhealthy: String
+    let dockerStateUnknown: String
+    let dockerThisServer: String
+    let dockerResume: String
+    let dockerPause: String
+    let dockerKill: String
+    let dockerConfirmKill: String
+    let dockerRename: String
+    let dockerNewName: String
+    let dockerRemove: String
+    let dockerConfirmRemove: String
+    let dockerUpdateImage: String
+    let dockerSchedules: String
+    let dockerActivity: String
+    let dockerResources: String
     let settingsNoInstances: String
     let settingsInstanceSingular: String
     let settingsInstancePlural: String
@@ -1267,24 +1232,10 @@ struct Translations {
     let serviceDockgeDesc: String
     let loginHintDockge: String
     let dockgeRunningStacks: String
-    let dockgeNoStacks: String
-    let dockgeStacks: String
-    let dockgeServices: String
     let dockgeNotManaged: String
-    let dockgeStart: String
-    let dockgeStop: String
-    let dockgeRestart: String
-    let dockgeUpdate: String
-    let dockgeStopConfirm: String
-    let dockgeUpdateConfirm: String
-    let dockgeWorking: String
     let dockgeUnconfirmed: String
     let dockgeAgentOffline: String
     let dockgeNeedsSetup: String
-    let dockgeStatusRunning: String
-    let dockgeStatusExited: String
-    let dockgeStatusInactive: String
-    let dockgeStatusUnknown: String
     let errorSignInRequired: String
     let forwardAuthTitle: String
     let forwardAuthDesc: String

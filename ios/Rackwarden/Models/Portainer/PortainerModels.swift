@@ -198,6 +198,18 @@ struct ContainerStats: Codable {
     let pids_stats: PidsStats?
 }
 
+extension ContainerStats {
+    /// The share of all CPUs, as Docker's own `docker stats` computes it.
+    var cpuPercent: Double? {
+        guard let cpu = cpu_stats, let previous = precpu_stats else { return nil }
+        let cpuDelta = Double(cpu.cpu_usage.total_usage - previous.cpu_usage.total_usage)
+        let systemDelta = Double((cpu.system_cpu_usage ?? 0) - (previous.system_cpu_usage ?? 0))
+        guard cpuDelta >= 0, systemDelta > 0 else { return nil }
+        let cpus = Double(cpu.online_cpus ?? cpu.cpu_usage.percpu_usage?.count ?? 1)
+        return cpuDelta / systemDelta * cpus * 100
+    }
+}
+
 struct PidsStats: Codable {
     let current: Int?
 }
@@ -255,6 +267,24 @@ struct PortainerStack: Codable, Identifiable {
         case Id, Name, EndpointId, Status, CreationDate, UpdateDate
         case stackType = "Type"
     }
+}
+
+/// The parts of a stack needed to update it without losing its settings.
+struct PortainerStackDetail: Codable {
+    struct EnvVar: Codable {
+        let name: String
+        let value: String
+    }
+
+    struct Git: Codable {
+        let URL: String?
+    }
+
+    let Id: Int
+    let Env: [EnvVar]?
+    let GitConfig: Git?
+
+    var isFromGit: Bool { GitConfig?.URL?.isEmpty == false }
 }
 
 struct PortainerStackFile: Codable {

@@ -59,6 +59,13 @@ data class DockmonDashboardData(
     val autoRestartCount: Int get() = containers.count { it.autoRestart }
 }
 
+/** A compose stack DockMon keeps, with the hosts it runs on. */
+data class DockmonStack(
+    val name: String,
+    val hostIds: List<String>,
+    val status: String?
+)
+
 data class DockmonActionResult(
     val success: Boolean,
     val message: String?
@@ -131,6 +138,65 @@ class DockmonRepository @Inject constructor(
             throw IllegalStateException("DockMon restart failed (${response.code()}).")
         }
         return parseAction(response.body(), fallback = "Container restart requested.")
+    }
+
+    /** Start, stop or restart. Newer versions put the host in the path, older ones do not. */
+    suspend fun containerAction(instanceId: String, containerId: String, hostId: String?, action: String): DockmonActionResult {
+        val id = Uri.encode(containerId)
+        var response = if (!hostId.isNullOrBlank()) {
+            api.hostContainerAction(hostId = Uri.encode(hostId), containerId = id, action = action, instanceId = instanceId)
+        } else {
+            null
+        }
+        if (response == null || response.code() == 404 || response.code() == 405) {
+            response = api.containerAction(containerId = id, action = action, instanceId = instanceId)
+        }
+        if (!response.isSuccessful) {
+            throw IllegalStateException("DockMon $action failed (${response.code()}).")
+        }
+        return parseAction(response.body(), fallback = "Container $action requested.")
+    }
+
+    /** Stacks came with DockMon 2.2.7; older versions simply have none. */
+    suspend fun getStacks(instanceId: String): List<DockmonStack> {
+        val root = runCatching { api.getStacks(instanceId = instanceId) }.getOrNull() ?: return emptyList()
+        val items = (root as? kotlinx.serialization.json.JsonArray)
+            ?: ((root as? kotlinx.serialization.json.JsonObject)?.get("stacks") as? kotlinx.serialization.json.JsonArray)
+            ?: return emptyList()
+        return items.mapNotNull { item ->
+            val obj = item as? kotlinx.serialization.json.JsonObject ?: return@mapNotNull null
+            val name = obj.stringOrNull("name")?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
+            val hosts = (obj["deployed_to"] as? kotlinx.serialization.json.JsonArray).orEmpty().mapNotNull { entry ->
+                (entry as? kotlinx.serialization.json.JsonPrimitive)?.content
+                    ?: (entry as? kotlinx.serialization.json.JsonObject)?.stringOrNull("host_id", "id")
+            }
+            DockmonStack(name = name, hostIds = hosts, status = obj.stringOrNull("status"))
+        }
+    }
+
+    suspend fun getStackCompose(instanceId: String, name: String): String {
+        val root = api.getStack(name = Uri.encode(name), instanceId = instanceId) as? kotlinx.serialization.json.JsonObject
+        return root?.stringOrNull("compose_yaml").orEmpty()
+    }
+
+    suspend fun saveStackCompose(instanceId: String, name: String, yaml: String) {
+        api.saveStack(
+            name = Uri.encode(name),
+            body = kotlinx.serialization.json.buildJsonObject { put("compose_yaml", kotlinx.serialization.json.JsonPrimitive(yaml)) },
+            instanceId = instanceId
+        ).close()
+    }
+
+    /** DockMon runs stacks through deployments: up, down or restart, optionally pulling images. */
+    suspend fun deployStack(instanceId: String, name: String, hostId: String, action: String, pullImages: Boolean) {
+        val body = kotlinx.serialization.json.buildJsonObject {
+            put("stack_name", kotlinx.serialization.json.JsonPrimitive(name))
+            put("host_id", kotlinx.serialization.json.JsonPrimitive(hostId))
+            put("action", kotlinx.serialization.json.JsonPrimitive(action))
+            put("pull_images", kotlinx.serialization.json.JsonPrimitive(pullImages))
+            put("force_recreate", kotlinx.serialization.json.JsonPrimitive(pullImages))
+        }
+        api.deploy(body = body, instanceId = instanceId).close()
     }
 
     suspend fun updateContainer(instanceId: String, containerId: String, image: String?): DockmonActionResult {
