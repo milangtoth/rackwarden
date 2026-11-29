@@ -213,7 +213,10 @@ flowchart LR
 <summary><b>Good to know</b></summary>
 
 - Password autofill is limited and passkeys may not work in the in-app sign-in page.
-- How long you stay signed in depends on your proxy's session settings.
+- How long you stay signed in depends on your proxy's session settings. With Authentik,
+  the proxy cookie lasts as long as the proxy provider's **Token validity** (often a day),
+  and your Authentik sign-in as long as the login stage's **Session duration**. Raise both
+  if you sign in too often, then restart the outpost.
 - The Proxmox console doesn't go through forward auth.
 - For Beszel OAuth, add `rackwarden://oauth` to your provider's redirect URIs.
 
