@@ -29,8 +29,8 @@ jobs:
           import sys
 
           root = pathlib.Path.cwd()
-          gradle = (root / "HomelabAndroid/app/build.gradle.kts").read_text()
-          plist_path = root / "HomelabSwift/Homelab/Info.plist"
+          gradle = (root / "android/app/build.gradle.kts").read_text()
+          plist_path = root / "ios/Rackwarden/Info.plist"
 
           version_name = re.search(r'versionName\s*=\s*"([^"]+)"', gradle)
           version_code = re.search(r'versionCode\s*=\s*(\d+)', gradle)
@@ -72,7 +72,7 @@ jobs:
     timeout-minutes: 20
     defaults:
       run:
-        working-directory: HomelabAndroid
+        working-directory: android
     steps:
       - uses: actions/checkout@v5
 
@@ -92,7 +92,7 @@ jobs:
     timeout-minutes: 20
     defaults:
       run:
-        working-directory: HomelabSwift
+        working-directory: ios
     steps:
       - uses: actions/checkout@v5
 
@@ -110,10 +110,10 @@ jobs:
       - name: Compile iOS app without signing
         run: |
           xcodebuild build \
-            -project Homelab.xcodeproj \
-            -scheme Homelab \
+            -project Rackwarden.xcodeproj \
+            -scheme Rackwarden \
             -configuration Debug \
             -sdk iphoneos \
             -destination 'generic/platform=iOS' \
-            -derivedDataPath "$RUNNER_TEMP/homelab-ios-dd" \
+            -derivedDataPath "$RUNNER_TEMP/rackwarden-ios-dd" \
             CODE_SIGNING_ALLOWED=NO

@@ -26,11 +26,11 @@ This repository is the single working copy for Rackwarden development.
   - `docs: ...`
   - `ci: ...`
   - `chore: ...`
-- Platforms can release separately (v2.0.0 is iOS first). Update the version of each platform being released:
-  - Android: `HomelabAndroid/app/build.gradle.kts`
-  - iOS: `HomelabSwift/Homelab/Info.plist`
+- Platforms can release separately (v2.0.0 shipped on iOS first). Update the version of each platform being released:
+  - Android: `android/app/build.gradle.kts`
+  - iOS: `ios/Rackwarden/Info.plist`
 - When both platforms ship in one release, keep Android `versionCode`/`versionName` aligned with iOS `CFBundleVersion`/`CFBundleShortVersionString`.
-- Never commit a development team; set it in the gitignored `HomelabSwift/Config/Signing.xcconfig`.
+- Never commit a development team; set it in the gitignored `ios/Config/Signing.xcconfig`.
 - Do not commit generated release binaries (`.ipa`, `.apk`, `.aab`) unless explicitly requested.
 
 ## Verification Policy
@@ -48,7 +48,7 @@ This repository is the single working copy for Rackwarden development.
 Android compile check:
 
 ```bash
-cd HomelabAndroid
+cd android
 GRADLE_USER_HOME="$PWD/.gradle-home" \
 JAVA_HOME=$(/usr/libexec/java_home -v 21) \
 ./gradlew :app:compileDebugKotlin --console=plain
@@ -57,14 +57,14 @@ JAVA_HOME=$(/usr/libexec/java_home -v 21) \
 iOS compile check without launching simulators:
 
 ```bash
-cd HomelabSwift
+cd ios
 xcodebuild build \
-  -project Homelab.xcodeproj \
-  -scheme Homelab \
+  -project Rackwarden.xcodeproj \
+  -scheme Rackwarden \
   -configuration Debug \
   -sdk iphoneos \
   -destination 'generic/platform=iOS' \
-  -derivedDataPath /private/tmp/homelab-ios-dd \
+  -derivedDataPath /private/tmp/rackwarden-ios-dd \
   CODE_SIGNING_ALLOWED=NO
 ```
 
@@ -73,25 +73,36 @@ xcodebuild build \
 Android unit tests:
 
 ```bash
-cd HomelabAndroid
+cd android
 GRADLE_USER_HOME="$PWD/.gradle-home" \
 JAVA_HOME=$(/usr/libexec/java_home -v 21) \
 ./gradlew :app:testDebugUnitTest --console=plain
 ```
 
-iOS unit tests require an available iOS simulator:
+Test on real devices, not simulators or emulators. They do not work well on the development Mac.
+
+iOS unit tests run on a connected iPhone. Signing comes from `ios/Config/Signing.xcconfig`:
 
 ```bash
-cd HomelabSwift
+cd ios
+xcrun devicectl list devices
 xcodebuild test \
-  -project Homelab.xcodeproj \
-  -scheme Homelab \
+  -project Rackwarden.xcodeproj \
+  -scheme Rackwarden \
   -configuration Debug \
-  -destination 'platform=iOS Simulator,name=iPhone 17' \
-  -derivedDataPath /private/tmp/homelab-ios-test
+  -destination 'platform=iOS,id=<device UDID>' \
+  -derivedDataPath /private/tmp/rackwarden-ios-test \
+  -allowProvisioningUpdates \
+  PRODUCT_BUNDLE_IDENTIFIER=<your bundle ID>.dev
 ```
 
-If the exact simulator is unavailable, list devices with `xcrun simctl list devices available` and adjust the destination.
+The `.dev` bundle ID keeps the test app apart from the installed Rackwarden and its data.
+Remove it afterwards with `xcrun devicectl device uninstall app --device <device UDID> <your bundle ID>.dev`.
+
+If no iPhone is connected, at least compile the tests with `xcodebuild build-for-testing` and the
+options of the compile check, and say that they did not run.
+
+Try app changes on a real iPhone or Android phone. Android unit tests run on the JVM and need no device.
 
 ## Release Flow
 

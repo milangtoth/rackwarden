@@ -40,15 +40,15 @@ secrets.json
 *.log
 
 # ----------------------------
-# Xcode / Swift (HomelabSwift)
+# Xcode / Swift (ios)
 # ----------------------------
-HomelabSwift/**/xcuserdata/
-HomelabSwift/**/DerivedData/
-HomelabSwift/**/build/
-HomelabSwift/**/*.xcworkspace/xcshareddata/IDEWorkspaceChecks.plist
-HomelabSwift/**/*.xcodeproj/xcuserdata/
-HomelabSwift/**/*.xcodeproj/project.xcworkspace/xcuserdata/
-HomelabSwift/**/*.xcresult/
+ios/**/xcuserdata/
+ios/**/DerivedData/
+ios/**/build/
+ios/**/*.xcworkspace/xcshareddata/IDEWorkspaceChecks.plist
+ios/**/*.xcodeproj/xcuserdata/
+ios/**/*.xcodeproj/project.xcworkspace/xcuserdata/
+ios/**/*.xcresult/
 *.xcuserstate
 *.xccheckout
 *.xcscmblueprint
@@ -61,14 +61,14 @@ HomelabSwift/**/*.xcresult/
 *~.nib
 
 # Swift Package Manager
-HomelabSwift/.build/
-HomelabSwift/.swiftpm/
-HomelabSwift/Packages/
-HomelabSwift/**/*.resolved
-HomelabSwift/Config/Signing.xcconfig
+ios/.build/
+ios/.swiftpm/
+ios/Packages/
+ios/**/*.resolved
+ios/Config/Signing.xcconfig
 
 # XcodeGen generated files (safe to regenerate)
-HomelabSwift/Homelab.xcodeproj/project.xcworkspace/xcuserdata/
+ios/Rackwarden.xcodeproj/project.xcworkspace/xcuserdata/
 
 # Swift linting / formatting
 .swiftlint.yml
@@ -78,20 +78,20 @@ HomelabSwift/Homelab.xcodeproj/project.xcworkspace/xcuserdata/
 .gitea/
 
 # ----------------------------
-# Android / Kotlin (HomelabAndroid)
+# Android / Kotlin (android)
 # ----------------------------
-HomelabAndroid/.gradle/
-HomelabAndroid/.gradle-home/
-HomelabAndroid/**/build/
-HomelabAndroid/app/build/
-HomelabAndroid/build/
-HomelabAndroid/.externalNativeBuild/
-HomelabAndroid/.cxx/
-HomelabAndroid/captures/
-HomelabAndroid/**/local.properties
-HomelabAndroid/.idea/
-HomelabAndroid/**/*.iml
-HomelabAndroid/.kotlin/
+android/.gradle/
+android/.gradle-home/
+android/**/build/
+android/app/build/
+android/build/
+android/.externalNativeBuild/
+android/.cxx/
+android/captures/
+android/**/local.properties
+android/.idea/
+android/**/*.iml
+android/.kotlin/
 
 # Media / Docs (keep screenshots, ignore API docs)
 media-docs/docs-api-services/

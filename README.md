@@ -11,8 +11,8 @@ even when they sit behind a login proxy.
 [![Download](https://img.shields.io/github/v/release/milangtoth/Rackwarden?label=download&color=12D6B3)](https://github.com/milangtoth/Rackwarden/releases/latest)
 [![iOS 26+](https://img.shields.io/badge/iOS-26%2B-000000?logo=apple&logoColor=white)](#ios)
 [![Android 8.0+](https://img.shields.io/badge/Android-8.0%2B-3DDC84?logo=android&logoColor=white)](#android)
-[![SwiftUI](https://img.shields.io/badge/SwiftUI-Swift%206-F05138?logo=swift&logoColor=white)](HomelabSwift)
-[![Jetpack Compose](https://img.shields.io/badge/Jetpack%20Compose-Kotlin-7F52FF?logo=kotlin&logoColor=white)](HomelabAndroid)
+[![SwiftUI](https://img.shields.io/badge/SwiftUI-Swift%206-F05138?logo=swift&logoColor=white)](ios)
+[![Jetpack Compose](https://img.shields.io/badge/Jetpack%20Compose-Kotlin-7F52FF?logo=kotlin&logoColor=white)](android)
 [![36 services](https://img.shields.io/badge/services-36-12D6B3)](#services)
 [![Apache 2.0 License](https://img.shields.io/badge/license-Apache%202.0-blue)](LICENSE)
 
@@ -33,7 +33,6 @@ even when they sit behind a login proxy.
 
 > [!NOTE]
 > Version 2.0.0 is out for iOS and Android.
-> The project folders still use the Homelab name.
 
 ## Why
 
@@ -71,7 +70,7 @@ attention, and the few actions you actually want on the go.
 | <img src="https://cdn.jsdelivr.net/gh/selfhst/icons/png/dockge.png" width="22" alt=""> | **Dockge** | Compose stacks and services, agents, start, stop, restart and update |
 | <img src="https://cdn.jsdelivr.net/gh/selfhst/icons/png/dockhand.png" width="22" alt=""> | **Dockhand** | Container management |
 | <img src="https://cdn.jsdelivr.net/gh/selfhst/icons/png/dockmon.png" width="22" alt=""> | **DockMon** | Docker hosts and containers, logs, restart and update |
-| <img src="HomelabSwift/Homelab/Assets.xcassets/service-komodo.imageset/komodo.png" width="22" alt=""> | **Komodo** | Resources, deployments, stacks and servers |
+| <img src="ios/Rackwarden/Assets.xcassets/service-komodo.imageset/komodo.png" width="22" alt=""> | **Komodo** | Resources, deployments, stacks and servers |
 | <img src="https://cdn.jsdelivr.net/gh/selfhst/icons/png/proxmox.png" width="22" alt=""> | **Proxmox VE** | Nodes, guests, storage, networking, backups and cluster operations |
 | <img src="https://cdn.jsdelivr.net/gh/selfhst/icons/png/truenas-scale.png" width="22" alt=""> | **TrueNAS SCALE / CORE** | Pools, disks, shares, services and alerts |
 | <img src="https://cdn.jsdelivr.net/gh/selfhst/icons/png/scrutiny.png" width="22" alt=""> | **Scrutiny** | Drive health, temperatures, S.M.A.R.T. attributes and archiving |
@@ -96,7 +95,7 @@ attention, and the few actions you actually want on the go.
 | <img src="https://cdn.jsdelivr.net/gh/selfhst/icons/png/technitium.png" width="22" alt=""> | **Technitium DNS** | DNS metrics and health |
 | <img src="https://cdn.jsdelivr.net/gh/selfhst/icons/png/ubiquiti-unifi.png" width="22" alt=""> | **Ubiquiti Network** | Gateways, switches, access points, clients and sites |
 | <img src="https://cdn.jsdelivr.net/gh/selfhst/icons/png/pangolin.png" width="22" alt=""> | **Pangolin / Newt** | Tunnels and peers |
-| <img src="HomelabSwift/Homelab/Assets.xcassets/service-maltrail.imageset/icon.png" width="22" alt=""> | **Maltrail** | Threat detections and daily findings |
+| <img src="ios/Rackwarden/Assets.xcassets/service-maltrail.imageset/icon.png" width="22" alt=""> | **Maltrail** | Threat detections and daily findings |
 
 ### Media and Servarr
 
@@ -156,12 +155,12 @@ You need a Mac with Xcode 26 or later and a device or simulator with iOS 26.
 ```bash
 git clone https://github.com/milangtoth/Rackwarden.git
 cd Rackwarden
-cp HomelabSwift/Config/Signing.xcconfig.example HomelabSwift/Config/Signing.xcconfig
+cp ios/Config/Signing.xcconfig.example ios/Config/Signing.xcconfig
 ```
 
-Put your own bundle ID and development team in `HomelabSwift/Config/Signing.xcconfig`.
+Put your own bundle ID and development team in `ios/Config/Signing.xcconfig`.
 Git ignores that file, so set them there rather than under **Signing & Capabilities**.
-Then open `HomelabSwift/Homelab.xcodeproj`, choose your device and press **⌘R**.
+Then open `ios/Rackwarden.xcodeproj`, choose your device and press **⌘R**.
 
 ### Android
 
@@ -176,7 +175,7 @@ first and import it in Rackwarden.
 <details>
 <summary>Build it yourself</summary>
 
-Open `HomelabAndroid` in Android Studio, let Gradle sync, and run it on a device or
+Open `android` in Android Studio, let Gradle sync, and run it on a device or
 emulator.
 
 </details>
@@ -241,8 +240,8 @@ What changed in each version is in the [changelog](CHANGELOG.md).
 <summary><b>Project layout</b></summary>
 
 ```
-HomelabSwift/      iOS app (Swift 6, SwiftUI) and its tests
-HomelabAndroid/    Android app (Kotlin, Jetpack Compose)
+ios/               iOS app (Swift 6, SwiftUI) and its tests
+android/           Android app (Kotlin, Jetpack Compose)
 docs/              privacy and support pages
 media-docs/        icons and screenshots
 apps.json          AltStore Classic / SideStore source, filled by releases

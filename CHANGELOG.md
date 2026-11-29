@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.1.0 (unreleased)
+
+### Changed
+
+- New backups are `.rackwarden` files. Backups from earlier versions (`.homelab`)
+  can still be imported.
+- The project folders are now `ios/` and `android/`, and the code uses the
+  Rackwarden name throughout. Saved data keeps its place, so updating loses nothing.
+
 ## 2.0.0
 
 The first release under the Rackwarden name, for iOS and Android.
