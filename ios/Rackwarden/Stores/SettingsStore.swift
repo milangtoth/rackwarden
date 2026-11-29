@@ -20,12 +20,6 @@ final class SettingsStore {
         }
     }
 
-    var hiddenServices: Set<String> {
-        didSet {
-            UserDefaults.standard.set(Array(hiddenServices), forKey: Keys.hiddenServices)
-        }
-    }
-
     private(set) var serviceOrder: [ServiceType] {
         didSet {
             UserDefaults.standard.set(serviceOrder.map(\.rawValue), forKey: Keys.serviceOrder)
@@ -114,7 +108,6 @@ final class SettingsStore {
     private enum Keys {
         static let language = "homelab_language"
         static let theme = "homelab_theme"
-        static let hiddenServices = "homelab_hidden_services"
         static let serviceOrder = "homelab_service_order"
         static let biometricEnabled = "homelab_biometric_enabled"
         static let hasCompletedOnboarding = "homelab_has_completed_onboarding"
@@ -147,9 +140,6 @@ final class SettingsStore {
         let savedTheme = UserDefaults.standard.string(forKey: Keys.theme)
         self.theme = savedTheme.flatMap(ThemeMode.init) ?? .system
 
-        let savedHidden = UserDefaults.standard.stringArray(forKey: Keys.hiddenServices) ?? []
-        self.hiddenServices = Set(savedHidden.compactMap(Self.canonicalServiceRawValue))
-
         let savedOrder = UserDefaults.standard.stringArray(forKey: Keys.serviceOrder) ?? []
         self.serviceOrder = Self.normalizedServiceOrder(savedOrder.compactMap(Self.serviceType(fromStoredRawValue:)))
 
@@ -174,62 +164,6 @@ final class SettingsStore {
         }
 
         reconcileCachedUpdateState()
-    }
-
-    // MARK: - Service Visibility
-
-    func isServiceHidden(_ type: ServiceType) -> Bool {
-        hiddenServices.contains(type.rawValue)
-    }
-
-    func toggleServiceVisibility(_ type: ServiceType) {
-        if hiddenServices.contains(type.rawValue) {
-            hiddenServices.remove(type.rawValue)
-        } else {
-            hiddenServices.insert(type.rawValue)
-        }
-    }
-
-    func canMoveService(_ type: ServiceType, offset: Int) -> Bool {
-        guard let index = serviceOrder.firstIndex(of: type) else { return false }
-        let destination = index + offset
-        return serviceOrder.indices.contains(destination)
-    }
-
-    func moveService(_ type: ServiceType, offset: Int) {
-        guard let index = serviceOrder.firstIndex(of: type) else { return }
-        let destination = index + offset
-        guard serviceOrder.indices.contains(destination) else { return }
-        var updated = serviceOrder
-        updated.swapAt(index, destination)
-        serviceOrder = updated
-    }
-
-    func canMoveService(_ type: ServiceType, offset: Int, within allowedTypes: [ServiceType]) -> Bool {
-        let allowedSet = Set(allowedTypes)
-        let filtered = serviceOrder.filter { allowedSet.contains($0) }
-        guard let index = filtered.firstIndex(of: type) else { return false }
-        let destination = index + offset
-        return filtered.indices.contains(destination)
-    }
-
-    func moveService(_ type: ServiceType, offset: Int, within allowedTypes: [ServiceType]) {
-        let allowedSet = Set(allowedTypes)
-        let filtered = serviceOrder.filter { allowedSet.contains($0) }
-        guard let filteredIndex = filtered.firstIndex(of: type) else { return }
-        let filteredDestination = filteredIndex + offset
-        guard filtered.indices.contains(filteredDestination) else { return }
-
-        let sourceType = filtered[filteredIndex]
-        let destinationType = filtered[filteredDestination]
-        guard let sourceGlobal = serviceOrder.firstIndex(of: sourceType),
-              let destinationGlobal = serviceOrder.firstIndex(of: destinationType) else {
-            return
-        }
-
-        var updated = serviceOrder
-        updated.swapAt(sourceGlobal, destinationGlobal)
-        serviceOrder = updated
     }
 
     // MARK: - PIN Security
@@ -432,12 +366,6 @@ final class SettingsStore {
 
     private static func serviceType(fromStoredRawValue rawValue: String) -> ServiceType? {
         ServiceType.fromStoredRawValue(rawValue)
-    }
-
-    private static func canonicalServiceRawValue(_ rawValue: String) -> String? {
-        let trimmed = rawValue.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty else { return nil }
-        return ServiceType.fromStoredRawValue(trimmed)?.rawValue ?? trimmed
     }
 }
 

@@ -104,15 +104,10 @@ fun ConfiguredServicesScreen(
                 }
             } else {
                 items(groupedServices, key = { it.name }) { type ->
-                    val index = serviceOrder.indexOf(type)
                     ServiceSettingsSection(
                         type = type,
                         instances = instancesByType[type].orEmpty(),
                         preferredInstanceId = preferredInstanceIdByType[type],
-                        canMoveUp = index > 0,
-                        canMoveDown = index in 0 until serviceOrder.lastIndex,
-                        onMoveUp = { viewModel.moveService(type, -1) },
-                        onMoveDown = { viewModel.moveService(type, 1) },
                         onAdd = { onNavigateToLogin(type, null) },
                         onEdit = { instance -> onNavigateToLogin(type, instance.id) },
                         onDelete = { instance -> viewModel.deleteInstance(instance.id) },
@@ -189,10 +184,6 @@ fun ServiceSettingsSection(
     type: ServiceType,
     instances: List<ServiceInstance>,
     preferredInstanceId: String?,
-    canMoveUp: Boolean,
-    canMoveDown: Boolean,
-    onMoveUp: () -> Unit,
-    onMoveDown: () -> Unit,
     onAdd: () -> Unit,
     onEdit: (ServiceInstance) -> Unit,
     onDelete: (ServiceInstance) -> Unit,
@@ -260,20 +251,6 @@ fun ServiceSettingsSection(
                     )
                 }
 
-                Row(horizontalArrangement = Arrangement.spacedBy(0.dp)) {
-                    IconButton(onClick = onMoveUp, enabled = canMoveUp) {
-                        Icon(
-                            imageVector = Icons.Default.KeyboardArrowUp,
-                            contentDescription = stringResource(R.string.settings_move_up)
-                        )
-                    }
-                    IconButton(onClick = onMoveDown, enabled = canMoveDown) {
-                        Icon(
-                            imageVector = Icons.Default.KeyboardArrowDown,
-                            contentDescription = stringResource(R.string.settings_move_down)
-                        )
-                    }
-                }
             }
 
             FilledTonalButton(

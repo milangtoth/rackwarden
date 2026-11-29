@@ -157,12 +157,6 @@ class SettingsViewModel @Inject constructor(
         }
     }
 
-    fun moveService(type: ServiceType, offset: Int) {
-        viewModelScope.launch {
-            localPreferencesRepository.moveService(type, offset)
-        }
-    }
-
     fun deleteInstance(instanceId: String) {
         viewModelScope.launch {
             servicesRepository.disconnectInstance(instanceId)

@@ -53,7 +53,6 @@ class LocalPreferencesRepository @Inject constructor(
 
     private val THEME_KEY = stringPreferencesKey("theme_mode")
     private val LANG_KEY = stringPreferencesKey("language_mode")
-    private val HIDDEN_SERVICES_KEY = stringPreferencesKey("hidden_services")
     private val SERVICE_ORDER_KEY = stringPreferencesKey("service_order")
     private val PIN_KEY = stringPreferencesKey("app_pin")
     private val BIOMETRIC_KEY = booleanPreferencesKey("biometric_enabled")
@@ -231,25 +230,6 @@ class LocalPreferencesRepository @Inject constructor(
         dataStore.edit { preferences -> preferences[DOCKHAND_SHOW_RAW_ACTIVITY_KEY] = value }
     }
 
-    val hiddenServices: Flow<Set<String>> = dataStore.data
-        .catch { exception ->
-            if (exception is IOException) {
-                emit(emptyPreferences())
-            } else {
-                throw exception
-            }
-        }
-        .map { preferences ->
-            val raw = preferences[HIDDEN_SERVICES_KEY] ?: ""
-            if (raw.isBlank()) {
-                emptySet()
-            } else {
-                raw.split(",")
-                    .mapNotNull(::canonicalServiceKey)
-                    .toSet()
-            }
-        }
-
     val homeCyberpunkCardsEnabled: Flow<Boolean> = dataStore.data
         .catch { exception ->
             if (exception is IOException) {
@@ -327,75 +307,6 @@ class LocalPreferencesRepository @Inject constructor(
                 .orEmpty()
             normalizeServiceOrder(raw)
         }
-
-    suspend fun toggleServiceVisibility(serviceKey: String) {
-        dataStore.edit { preferences ->
-            val raw = preferences[HIDDEN_SERVICES_KEY] ?: ""
-            val normalizedKey = canonicalServiceKey(serviceKey) ?: return@edit
-            val current = if (raw.isBlank()) {
-                mutableSetOf()
-            } else {
-                raw.split(",")
-                    .mapNotNull(::canonicalServiceKey)
-                    .toMutableSet()
-            }
-            if (current.contains(normalizedKey)) {
-                current.remove(normalizedKey)
-            } else {
-                current.add(normalizedKey)
-            }
-            preferences[HIDDEN_SERVICES_KEY] = current.joinToString(",")
-        }
-    }
-
-    suspend fun moveService(serviceType: ServiceType, offset: Int) {
-        dataStore.edit { preferences ->
-            val current = normalizeServiceOrder(
-                preferences[SERVICE_ORDER_KEY]
-                    ?.split(",")
-                    ?.mapNotNull(::parseStoredServiceType)
-                    .orEmpty()
-            ).toMutableList()
-            val index = current.indexOf(serviceType)
-            if (index == -1) return@edit
-            val destination = index + offset
-            if (destination !in current.indices) return@edit
-            val moved = current.removeAt(index)
-            current.add(destination, moved)
-            preferences[SERVICE_ORDER_KEY] = current.joinToString(",") { it.name }
-        }
-    }
-
-    suspend fun moveServiceWithin(
-        serviceType: ServiceType,
-        offset: Int,
-        within: Set<ServiceType>
-    ) {
-        dataStore.edit { preferences ->
-            val current = normalizeServiceOrder(
-                preferences[SERVICE_ORDER_KEY]
-                    ?.split(",")
-                    ?.mapNotNull(::parseStoredServiceType)
-                    .orEmpty()
-            ).toMutableList()
-
-            if (serviceType !in within) return@edit
-            val scopedOrder = current.filter { it in within }
-            val scopedIndex = scopedOrder.indexOf(serviceType)
-            if (scopedIndex == -1) return@edit
-            val scopedDestination = scopedIndex + offset
-            if (scopedDestination !in scopedOrder.indices) return@edit
-
-            val targetType = scopedOrder[scopedDestination]
-            val fromIndex = current.indexOf(serviceType)
-            val toIndex = current.indexOf(targetType)
-            if (fromIndex == -1 || toIndex == -1 || fromIndex == toIndex) return@edit
-
-            val moved = current.removeAt(fromIndex)
-            current.add(toIndex, moved)
-            preferences[SERVICE_ORDER_KEY] = current.joinToString(",") { it.name }
-        }
-    }
 
     suspend fun setHomeCyberpunkCardsEnabled(enabled: Boolean) {
         dataStore.edit { preferences ->
@@ -619,11 +530,5 @@ class LocalPreferencesRepository @Inject constructor(
     private fun parseStoredServiceType(raw: String): ServiceType? {
         val parsed = ServiceType.fromStoredName(raw)
         return parsed.takeUnless { it == ServiceType.UNKNOWN }
-    }
-
-    private fun canonicalServiceKey(raw: String): String? {
-        val trimmed = raw.trim()
-        if (trimmed.isEmpty()) return null
-        return parseStoredServiceType(trimmed)?.name ?: trimmed
     }
 }

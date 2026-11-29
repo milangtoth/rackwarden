@@ -262,38 +262,6 @@ private struct ServiceGroupConfigurationView: View {
                 }
 
                 Spacer()
-
-                HStack(spacing: 6) {
-                    Button {
-                        settingsStore.moveService(type, offset: -1, within: group.services)
-                        HapticManager.light()
-                    } label: {
-                        Image(systemName: "arrow.up")
-                            .font(.caption.bold())
-                            .foregroundStyle(settingsStore.canMoveService(type, offset: -1, within: group.services) ? AppTheme.accent : .secondary)
-                            .frame(width: 32, height: 32)
-                            .background(Color.secondary.opacity(0.1))
-                            .clipShape(RoundedRectangle(cornerRadius: 8))
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(localizer.t.settingsMoveUp)
-                    .disabled(!settingsStore.canMoveService(type, offset: -1, within: group.services))
-
-                    Button {
-                        settingsStore.moveService(type, offset: 1, within: group.services)
-                        HapticManager.light()
-                    } label: {
-                        Image(systemName: "arrow.down")
-                            .font(.caption.bold())
-                            .foregroundStyle(settingsStore.canMoveService(type, offset: 1, within: group.services) ? AppTheme.accent : .secondary)
-                            .frame(width: 32, height: 32)
-                            .background(Color.secondary.opacity(0.1))
-                            .clipShape(RoundedRectangle(cornerRadius: 8))
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(localizer.t.settingsMoveDown)
-                    .disabled(!settingsStore.canMoveService(type, offset: 1, within: group.services))
-                }
             }
 
             if instances.isEmpty {
