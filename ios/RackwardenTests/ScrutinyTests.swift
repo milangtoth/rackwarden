@@ -82,6 +82,25 @@ final class ScrutinyTests: XCTestCase {
         XCTAssertEqual(details.powerCycles, 9)
     }
 
+    func testAttributeHistoryCoversEveryReportOldestFirst() async throws {
+        let reports = #"{"success":true,"data":{"device":{"device_name":"sda"},"smart_results":[{"date":"2026-01-03T00:00:00Z","attrs":{"194":{"value":64,"transformed_value":36,"status":0},"5":{"value":100,"raw_value":9,"status":4}}},{"date":"2026-01-01T00:00:00Z","attrs":{"194":{"value":66,"transformed_value":34,"status":0},"5":{"value":100,"raw_value":7,"status":0}}},{"date":"0001-01-01T00:00:00Z","attrs":{"194":{"value":1}}}]},"metadata":{"194":{"display_name":"Temperature","display_type":"transformed","transform_value_unit":"°C"},"5":{"display_name":"Reallocated Sectors","display_type":"raw"}}}"#
+        let (mock, client) = try await server([
+            "GET /api/device/\(uuid)/details?duration_key=week": (200, reports),
+            "GET /api/device/\(uuid)/details?duration_key=year": (200, reports)
+        ])
+        defer { mock.stop() }
+        let details = try await client.getDetails(uuid)
+        let temperature = try XCTUnwrap(details.attributes.first { $0.id == "194" })
+        XCTAssertEqual(temperature.history.map(\.value), [34, 36])
+        XCTAssertEqual(temperature.unit, "°C")
+        let sectors = try XCTUnwrap(details.attributes.first { $0.id == "5" })
+        XCTAssertEqual(sectors.history.map(\.value), [7, 9])
+        XCTAssertEqual(sectors.history.map(\.status), [0, 4])
+        XCTAssertNil(sectors.unit)
+        let year = try await client.getAttributeHistory(uuid, duration: "year")
+        XCTAssertEqual(year["194"]?.count, 2)
+    }
+
     func testTemperaturesAreForTheDrive() async throws {
         let (mock, client) = try await server(["GET /api/summary/temp?duration_key=week": (200, #"{"success":true,"data":{"temp_history":{"\#(uuid)":[{"date":"2026-01-02T00:00:00Z","temp":35},{"date":"2026-01-01T00:00:00Z","temp":33},{"date":"2026-01-03T00:00:00Z","temp":0}],"other":[]}}}"#)])
         defer { mock.stop() }

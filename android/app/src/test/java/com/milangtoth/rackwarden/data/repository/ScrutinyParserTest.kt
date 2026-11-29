@@ -62,6 +62,23 @@ class ScrutinyParserTest {
     }
 
     @Test
+    fun `attribute history covers every report oldest first`() {
+        val reports = """{"data":{"smart_results":[{"date":"2026-01-03T00:00:00Z","attrs":{"194":{"value":64,"transformed_value":36,"status":0},"5":{"value":100,"raw_value":9,"status":4}}},
+            {"date":"2026-01-01T00:00:00Z","attrs":{"194":{"value":66,"transformed_value":34,"status":0},"5":{"value":100,"raw_value":7,"status":0}}},
+            {"date":"0001-01-01T00:00:00Z","attrs":{"194":{"value":1}}}]},
+            "metadata":{"194":{"display_name":"Temperature","display_type":"transformed","transform_value_unit":"°C"},"5":{"display_name":"Reallocated Sectors","display_type":"raw"}}}"""
+        val details = ScrutinyParser.details(reports)!!
+        val temperature = details.attributes.first { it.id == "194" }
+        assertEquals(listOf(34.0, 36.0), temperature.history.map { it.value })
+        assertEquals("°C", temperature.unit)
+        val sectors = details.attributes.first { it.id == "5" }
+        assertEquals(listOf(7.0, 9.0), sectors.history.map { it.value })
+        assertEquals(listOf(0, 4), sectors.history.map { it.status })
+        assertNull(sectors.unit)
+        assertEquals(2, ScrutinyParser.history(reports)["194"]?.size)
+    }
+
+    @Test
     fun `temperatures are for the drive and in order`() {
         val found = ScrutinyParser.temperatures(
             """{"data":{"temp_history":{"$uuid":[{"date":"2026-01-02T00:00:00Z","temp":35},{"date":"2026-01-01T00:00:00Z","temp":33},{"date":"2026-01-03T00:00:00Z","temp":0}],"x":[]}}}""",

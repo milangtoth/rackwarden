@@ -1,5 +1,8 @@
 package com.milangtoth.rackwarden.ui.scrutiny
 
+import com.milangtoth.rackwarden.data.repository.ScrutinyAttributePoint
+import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -207,6 +210,24 @@ private fun DriveSheet(
     var temperatures by remember(drive.id) { mutableStateOf<List<ScrutinyTemperature>>(emptyList()) }
     var duration by remember(drive.id) { mutableStateOf("week") }
     var showsPassed by remember(drive.id) { mutableStateOf(false) }
+    var expanded by remember(drive.id) { mutableStateOf<String?>(null) }
+    var historyPeriod by remember(drive.id) { mutableStateOf("week") }
+    // Histories of periods other than the week, loaded when first shown.
+    val histories = remember(drive.id) { mutableStateMapOf<String, Map<String, List<ScrutinyAttributePoint>>>() }
+    LaunchedEffect(drive.id, historyPeriod) {
+        if (historyPeriod != "week" && historyPeriod !in histories) {
+            histories[historyPeriod] = viewModel.attributeHistory(drive.id, historyPeriod)
+        }
+    }
+    @Composable
+    fun Attribute(attribute: ScrutinyAttribute, level: ScrutinyLevel) = AttributeRow(
+        attribute, level,
+        expanded = expanded == attribute.id,
+        onToggle = { expanded = if (expanded == attribute.id) null else attribute.id },
+        period = historyPeriod,
+        onPeriod = { historyPeriod = it },
+        points = if (historyPeriod == "week") attribute.history else histories[historyPeriod]?.let { it[attribute.id].orEmpty() }
+    )
     var confirms by remember { mutableStateOf(false) }
     val health = overview.health(drive)
     val threshold = overview.settings.statusThreshold
@@ -274,7 +295,7 @@ private fun DriveSheet(
                         Text(stringResource(R.string.no_data), color = MaterialTheme.colorScheme.onSurfaceVariant)
                     problems.isEmpty() -> Text(stringResource(R.string.scrutiny_all_passed), color = StatusGreen)
                 }
-                problems.sortedBy { it.level(threshold) }.forEach { AttributeRow(it, it.level(threshold)) }
+                problems.sortedBy { it.level(threshold) }.forEach { Attribute(it, it.level(threshold)) }
                 if (passed.isNotEmpty()) {
                     Row(
                         Modifier.fillMaxWidth().clickable { showsPassed = !showsPassed }.padding(vertical = 6.dp),
@@ -283,7 +304,7 @@ private fun DriveSheet(
                         Text("${stringResource(R.string.scrutiny_passed)} (${passed.size})", modifier = Modifier.weight(1f))
                         Icon(if (showsPassed) Icons.Default.ExpandLess else Icons.Default.ExpandMore, contentDescription = null)
                     }
-                    if (showsPassed) passed.forEach { AttributeRow(it, ScrutinyLevel.PASSED) }
+                    if (showsPassed) passed.forEach { Attribute(it, ScrutinyLevel.PASSED) }
                 }
             }
 
@@ -309,28 +330,107 @@ private fun DriveSheet(
 }
 
 @Composable
-private fun AttributeRow(attribute: ScrutinyAttribute, level: ScrutinyLevel) {
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Column(Modifier.weight(1f)) {
-            Text(attribute.name, style = MaterialTheme.typography.bodyMedium)
-            if (attribute.isCritical) {
-                Text(
-                    stringResource(R.string.scrutiny_critical), style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+private fun AttributeRow(
+    attribute: ScrutinyAttribute,
+    level: ScrutinyLevel,
+    expanded: Boolean,
+    onToggle: () -> Unit,
+    period: String,
+    onPeriod: (String) -> Unit,
+    /** Null while the period is loading. */
+    points: List<ScrutinyAttributePoint>?
+) {
+    val color = when (level) {
+        ScrutinyLevel.FAILED -> StatusRed
+        ScrutinyLevel.WARNING -> StatusOrange
+        ScrutinyLevel.PASSED -> MaterialTheme.colorScheme.onSurfaceVariant
+    }
+    Column(Modifier.fillMaxWidth().clickable(onClickLabel = stringResource(R.string.scrutiny_history), onClick = onToggle)) {
+        Row(
+            Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(attribute.name, style = MaterialTheme.typography.bodyMedium)
+                if (attribute.isCritical) {
+                    Text(
+                        stringResource(R.string.scrutiny_critical), style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                if (level != ScrutinyLevel.PASSED) attribute.reason?.let {
+                    Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
             }
-            if (level != ScrutinyLevel.PASSED) attribute.reason?.let {
-                Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (attribute.history.size > 1) {
+                // Like the history column on Scrutiny's own dashboard.
+                ValueLine(attribute.history, color, Modifier.width(56.dp).height(22.dp), strokeWidth = 1.5f)
+            }
+            Text(attribute.value, color = color)
+        }
+        if (expanded) {
+            Column(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+                    val periods = listOf(
+                        "week" to R.string.scrutiny_week, "month" to R.string.scrutiny_month,
+                        "year" to R.string.scrutiny_year, "forever" to R.string.scrutiny_all
+                    )
+                    periods.forEachIndexed { index, (key, label) ->
+                        SegmentedButton(
+                            selected = period == key, onClick = { onPeriod(key) },
+                            shape = SegmentedButtonDefaults.itemShape(index, periods.size)
+                        ) { Text(stringResource(label), maxLines = 1) }
+                    }
+                }
+                when {
+                    points == null -> CircularProgressIndicator(Modifier.align(Alignment.CenterHorizontally))
+                    points.size < 2 -> Text(stringResource(R.string.no_data), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    else -> {
+                        val unit = attribute.unit?.let { " $it" }.orEmpty()
+                        fun number(value: Double) = if (value % 1.0 == 0.0) "${value.toLong()}$unit" else "%.1f$unit".format(value)
+                        Text(number(points.maxOf { it.value }), style = MaterialTheme.typography.labelSmall)
+                        ValueLine(points, ServiceType.SCRUTINY.primaryColor, Modifier.fillMaxWidth().height(140.dp), marksFailures = true)
+                        Text(number(points.minOf { it.value }), style = MaterialTheme.typography.labelSmall)
+                        val format = DateFormat.getDateInstance(DateFormat.MEDIUM)
+                        Text(
+                            "${format.format(Date.from(points.first().date))} – ${format.format(Date.from(points.last().date))} · ${points.size}",
+                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
             }
         }
-        Text(
-            attribute.value,
-            color = when (level) {
-                ScrutinyLevel.FAILED -> StatusRed
-                ScrutinyLevel.WARNING -> StatusOrange
-                ScrutinyLevel.PASSED -> MaterialTheme.colorScheme.onSurfaceVariant
-            }
+    }
+}
+
+/** A line of values over time; with [marksFailures], reports that failed are dotted in red. */
+@Composable
+private fun ValueLine(
+    points: List<ScrutinyAttributePoint>,
+    color: androidx.compose.ui.graphics.Color,
+    modifier: Modifier,
+    strokeWidth: Float = 2f,
+    marksFailures: Boolean = false
+) {
+    val failed = StatusRed
+    Canvas(modifier) {
+        val start = points.first().date.epochSecond
+        val span = (points.last().date.epochSecond - start).coerceAtLeast(1)
+        val low = points.minOf { it.value }
+        val range = (points.maxOf { it.value } - low).takeIf { it > 0 } ?: 1.0
+        fun at(point: ScrutinyAttributePoint) = Offset(
+            size.width * (point.date.epochSecond - start) / span,
+            // A value that never changes sits in the middle.
+            if (range == 1.0 && points.all { it.value == low }) size.height / 2
+            else (size.height * (1 - (point.value - low) / range)).toFloat()
         )
+        val path = Path()
+        points.forEachIndexed { index, point ->
+            val offset = at(point)
+            if (index == 0) path.moveTo(offset.x, offset.y) else path.lineTo(offset.x, offset.y)
+        }
+        drawPath(path, color, style = Stroke(width = strokeWidth.dp.toPx()))
+        if (marksFailures) points.filter { it.status != 0 }.forEach { drawCircle(failed, 3.dp.toPx(), at(it)) }
     }
 }
 

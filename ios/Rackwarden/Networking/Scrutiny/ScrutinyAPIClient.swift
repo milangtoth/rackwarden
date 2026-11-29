@@ -74,6 +74,13 @@ struct ScrutinyTemperature: Hashable, Sendable {
     let celsius: Int
 }
 
+/// One reported value of an attribute.
+struct ScrutinyAttributePoint: Hashable, Sendable {
+    let date: Date
+    let value: Double
+    let status: Int
+}
+
 struct ScrutinyAttribute: Identifiable, Hashable, Sendable {
     let id: String
     let name: String
@@ -81,6 +88,9 @@ struct ScrutinyAttribute: Identifiable, Hashable, Sendable {
     let isCritical: Bool
     let reason: String?
     let status: Int
+    /// The shown value of every report in the period, oldest first.
+    var history: [ScrutinyAttributePoint] = []
+    var unit: String? = nil
 
     enum Level: Int, Comparable, Sendable {
         case failed, warning, passed
@@ -151,6 +161,12 @@ actor ScrutinyAPIClient {
         // Only affects how results are shown, so a failure must not hide the drives.
         let settings: SettingsResponse? = try? await get("/api/settings")
         return ScrutinyOverview(drives: summary.drives, settings: settings?.value ?? ScrutinySettings())
+    }
+
+    /// Each attribute's values over a period: "week", "month", "year" or "forever".
+    func getAttributeHistory(_ id: String, duration: String) async throws -> [String: [ScrutinyAttributePoint]] {
+        let response: DetailsResponse = try await get("/api/device/\(Self.escape(id))/details?duration_key=\(duration)")
+        return response.history
     }
 
     func getDetails(_ id: String) async throws -> ScrutinyDriveDetails {
@@ -291,6 +307,7 @@ struct DetailsResponse: Decodable {
     var details: ScrutinyDriveDetails {
         // The server lists the newest result first.
         let latest = data.smart_results?.first
+        let history = history
         let attributes = (latest?.attrs ?? [:]).map { id, attribute in
             let info = metadata?[id]
             return ScrutinyAttribute(
@@ -299,7 +316,9 @@ struct DetailsResponse: Decodable {
                 value: Self.display(attribute, info),
                 isCritical: info?.critical == true,
                 reason: attribute.status_reason.flatMap { $0.isEmpty ? nil : $0 },
-                status: attribute.status ?? 0
+                status: attribute.status ?? 0,
+                history: history[id] ?? [],
+                unit: Self.isTransformed(info) ? info?.transform_value_unit.flatMap { $0.isEmpty ? nil : $0 } : nil
             )
         }
         return ScrutinyDriveDetails(
@@ -308,6 +327,29 @@ struct DetailsResponse: Decodable {
             powerCycles: latest?.power_cycle_count,
             attributes: attributes.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
         )
+    }
+
+    /// Every attribute's shown value in each report, oldest first, as Scrutiny's own charts use them.
+    var history: [String: [ScrutinyAttributePoint]] {
+        var points: [String: [ScrutinyAttributePoint]] = [:]
+        for result in data.smart_results ?? [] {
+            guard let date = ScrutinyDate.parse(result.date) else { continue }
+            for (id, attribute) in result.attrs ?? [:] {
+                guard let value = Self.number(attribute, metadata?[id]) else { continue }
+                points[id, default: []].append(ScrutinyAttributePoint(date: date, value: value, status: attribute.status ?? 0))
+            }
+        }
+        return points.mapValues { $0.sorted { $0.date < $1.date } }
+    }
+
+    private static func isTransformed(_ info: Metadata?) -> Bool {
+        info?.display_type == "transformed" || info?.display_transformed == true
+    }
+
+    private static func number(_ attribute: Attribute, _ info: Metadata?) -> Double? {
+        if isTransformed(info) { return attribute.transformed_value.map(Double.init) }
+        if info?.display_type == "raw" { return attribute.raw_value.map(Double.init) }
+        return attribute.value.map(Double.init)
     }
 
     private static func display(_ attribute: Attribute, _ info: Metadata?) -> String {

@@ -89,6 +89,14 @@ class ScrutinyViewModel @Inject constructor(
         emptyList()
     }
 
+    suspend fun attributeHistory(driveId: String, duration: String) = try {
+        repository.getAttributeHistory(instanceId, driveId, duration)
+    } catch (e: CancellationException) {
+        throw e
+    } catch (_: Exception) {
+        emptyMap()
+    }
+
     fun message(error: Throwable): String = ErrorHandler.getMessage(context, error)
 
     fun setArchived(driveId: String, archived: Boolean, onDone: () -> Unit) = work {

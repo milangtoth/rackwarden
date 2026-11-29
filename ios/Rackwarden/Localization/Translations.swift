@@ -1219,6 +1219,8 @@ struct Translations {
     let scrutinyWeek: String
     let scrutinyMonth: String
     let scrutinyYear: String
+    let scrutinyHistory: String
+    let scrutinyAll: String
     let scrutinyAttributes: String
     let scrutinyAllPassed: String
     let scrutinyPassed: String

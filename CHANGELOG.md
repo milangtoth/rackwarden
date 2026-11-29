@@ -10,6 +10,9 @@
 - **Widgets on Home and Servarr:** new installs start empty. Tap the pencil, or press and
   hold a card, to add services, remove them or drag them into place. Each instance of a
   service is its own widget.
+- **Scrutiny attribute history:** each S.M.A.R.T. attribute shows a small line of its recent
+  values. Tap it for a chart over a week, month, year or all reports, with failed reports
+  marked, like on Scrutiny's own dashboard.
 - **One Docker experience:** Portainer, Dockhand, Komodo, DockMon and Dockge share the same
   screens. Each shows its stacks and containers, starts, stops and restarts them, updates
   stacks, shows logs and edits compose files, wherever the tool allows it. Tool-specific

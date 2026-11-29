@@ -1488,6 +1488,8 @@
     <string name="scrutiny_week">Settimana</string>
     <string name="scrutiny_month">Mese</string>
     <string name="scrutiny_year">Anno</string>
+    <string name="scrutiny_history">Cronologia</string>
+    <string name="scrutiny_all">Tutto</string>
     <string name="scrutiny_attributes">Attributi</string>
     <string name="scrutiny_all_passed">Tutti i controlli superati</string>
     <string name="scrutiny_passed">Superato</string>

@@ -73,9 +73,15 @@ data class ScrutinyTemperature(val date: Instant, val celsius: Int)
 
 enum class ScrutinyLevel { FAILED, WARNING, PASSED }
 
+/** One reported value of an attribute. */
+data class ScrutinyAttributePoint(val date: Instant, val value: Double, val status: Int)
+
 data class ScrutinyAttribute(
     val id: String, val name: String, val value: String,
-    val isCritical: Boolean, val reason: String?, val status: Int
+    val isCritical: Boolean, val reason: String?, val status: Int,
+    /** The shown value of every report in the period, oldest first. */
+    val history: List<ScrutinyAttributePoint> = emptyList(),
+    val unit: String? = null
 ) {
     /** Bits: 1 failed by SMART, 2 warning, 4 failed by Scrutiny. */
     fun level(threshold: Int): ScrutinyLevel = when {
@@ -125,6 +131,7 @@ object ScrutinyParser {
 
         @Serializable
         data class Result(
+            val date: String? = null,
             @SerialName("power_cycle_count") val powerCycles: Int? = null,
             val attrs: Map<String, Attribute>? = null
         )
@@ -189,6 +196,7 @@ object ScrutinyParser {
     fun details(text: String): ScrutinyDriveDetails? {
         val details = json.decodeFromString<Details>(text)
         val latest = details.data.results?.firstOrNull() ?: return null
+        val history = history(details)
         val attributes = latest.attrs.orEmpty().map { (id, attribute) ->
             val info = details.metadata?.get(id)
             ScrutinyAttribute(
@@ -197,10 +205,36 @@ object ScrutinyParser {
                 value = display(attribute, info),
                 isCritical = info?.critical == true,
                 reason = attribute.reason?.takeIf { it.isNotBlank() },
-                status = attribute.status ?: 0
+                status = attribute.status ?: 0,
+                history = history[id].orEmpty(),
+                unit = info?.unit?.takeIf { isTransformed(info) && it.isNotBlank() }
             )
         }
         return ScrutinyDriveDetails(latest.powerCycles, attributes.sortedBy { it.name.lowercase() })
+    }
+
+    /** Each attribute's values over the period of a details reply, oldest first. */
+    fun history(text: String): Map<String, List<ScrutinyAttributePoint>> =
+        history(json.decodeFromString<Details>(text))
+
+    private fun history(details: Details): Map<String, List<ScrutinyAttributePoint>> {
+        val points = mutableMapOf<String, MutableList<ScrutinyAttributePoint>>()
+        details.data.results.orEmpty().forEach { result ->
+            val date = date(result.date) ?: return@forEach
+            result.attrs.orEmpty().forEach { (id, attribute) ->
+                val value = number(attribute, details.metadata?.get(id)) ?: return@forEach
+                points.getOrPut(id) { mutableListOf() } += ScrutinyAttributePoint(date, value, attribute.status ?: 0)
+            }
+        }
+        return points.mapValues { (_, list) -> list.sortedBy { it.date } }
+    }
+
+    private fun isTransformed(info: Details.Metadata?) = info?.type == "transformed" || info?.isTransformed == true
+
+    private fun number(attribute: Details.Attribute, info: Details.Metadata?): Double? = when {
+        isTransformed(info) -> attribute.transformed?.toDouble()
+        info?.type == "raw" -> attribute.rawValue?.toDouble()
+        else -> attribute.value?.toDouble()
     }
 
     private fun display(attribute: Details.Attribute, info: Details.Metadata?): String = when {
@@ -273,6 +307,10 @@ class ScrutinyRepository @Inject constructor(
             ?: ScrutinyParser.details(get(instanceId, path + "forever"))
             ?: ScrutinyDriveDetails(null, emptyList())
     }
+
+    /** Each attribute's values over a period: "week", "month", "year" or "forever". */
+    suspend fun getAttributeHistory(instanceId: String, driveId: String, duration: String): Map<String, List<ScrutinyAttributePoint>> =
+        ScrutinyParser.history(get(instanceId, "/api/device/${escape(driveId)}/details?duration_key=$duration"))
 
     suspend fun getTemperatures(instanceId: String, driveId: String, duration: String): List<ScrutinyTemperature> =
         ScrutinyParser.temperatures(get(instanceId, "/api/summary/temp?duration_key=$duration"), driveId)

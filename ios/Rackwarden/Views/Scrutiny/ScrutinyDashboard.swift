@@ -255,6 +255,10 @@ private struct ScrutinyDriveView: View {
     @State private var duration = "week"
     @State private var errorMessage: String?
     @State private var showAllAttributes = false
+    @State private var expandedAttribute: String?
+    @State private var historyPeriod = "week"
+    /// Histories of periods other than the week, loaded when first shown.
+    @State private var histories: [String: [String: [ScrutinyAttributePoint]]] = [:]
     @State private var confirmsArchive = false
     @State private var isWorking = false
 
@@ -292,6 +296,7 @@ private struct ScrutinyDriveView: View {
             }
             .task { await loadDetails() }
             .task(id: duration) { await loadTemperatures() }
+            .task(id: historyPeriod) { await loadHistory() }
         }
     }
 
@@ -353,21 +358,79 @@ private struct ScrutinyDriveView: View {
         }
     }
 
+    @ViewBuilder
     private func attributeRow(_ attribute: ScrutinyAttribute, level: ScrutinyAttribute.Level) -> some View {
-        HStack(alignment: .firstTextBaseline) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(attribute.name)
-                if attribute.isCritical {
-                    Text(localizer.t.scrutinyCritical).font(.caption2).foregroundStyle(AppTheme.textMuted)
+        let isExpanded = expandedAttribute == attribute.id
+        Button {
+            HapticManager.light()
+            withAnimation(.snappy) { expandedAttribute = isExpanded ? nil : attribute.id }
+        } label: {
+            HStack(alignment: .center, spacing: 10) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(attribute.name).foregroundStyle(.primary)
+                    if attribute.isCritical {
+                        Text(localizer.t.scrutinyCritical).font(.caption2).foregroundStyle(AppTheme.textMuted)
+                    }
+                    if level != .passed, let reason = attribute.reason {
+                        Text(reason).font(.caption).foregroundStyle(AppTheme.textSecondary)
+                    }
                 }
-                if level != .passed, let reason = attribute.reason {
-                    Text(reason).font(.caption).foregroundStyle(AppTheme.textSecondary)
+                Spacer()
+                if attribute.history.count > 1 {
+                    ScrutinySparkline(points: attribute.history, color: level.color)
+                        .frame(width: 56, height: 22)
+                        .accessibilityHidden(true)
                 }
+                Text(attribute.value).monospacedDigit().foregroundStyle(level.color)
             }
-            Spacer()
-            Text(attribute.value).monospacedDigit().foregroundStyle(level.color)
+            .font(.subheadline)
+            .contentShape(Rectangle())
         }
-        .font(.subheadline)
+        .buttonStyle(.plain)
+        .accessibilityHint(localizer.t.scrutinyHistory)
+        if isExpanded {
+            attributeHistory(attribute, level: level)
+        }
+    }
+
+    @ViewBuilder
+    private func attributeHistory(_ attribute: ScrutinyAttribute, level: ScrutinyAttribute.Level) -> some View {
+        let points = historyPeriod == "week" ? attribute.history : histories[historyPeriod]?[attribute.id]
+        VStack(alignment: .leading, spacing: 10) {
+            Picker(localizer.t.scrutinyHistory, selection: $historyPeriod) {
+                Text(localizer.t.scrutinyWeek).tag("week")
+                Text(localizer.t.scrutinyMonth).tag("month")
+                Text(localizer.t.scrutinyYear).tag("year")
+                Text(localizer.t.scrutinyAll).tag("forever")
+            }
+            .pickerStyle(.segmented)
+            .labelsHidden()
+            if let points {
+                if points.count > 1 {
+                    Chart(points, id: \.self) { point in
+                        LineMark(x: .value("Date", point.date), y: .value(attribute.name, point.value))
+                            .foregroundStyle(ServiceType.scrutiny.colors.primary)
+                        if point.status != 0 {
+                            PointMark(x: .value("Date", point.date), y: .value(attribute.name, point.value))
+                                .foregroundStyle(AppTheme.danger)
+                        }
+                    }
+                    .chartYScale(domain: .automatic(includesZero: false))
+                    .chartYAxisLabel(attribute.unit ?? "")
+                    .frame(height: 150)
+                    if let first = points.first, let last = points.last {
+                        Text("\(first.date.formatted(date: .abbreviated, time: .omitted)) – \(last.date.formatted(date: .abbreviated, time: .omitted)) · \(points.count)")
+                            .font(.caption)
+                            .foregroundStyle(AppTheme.textMuted)
+                    }
+                } else {
+                    Text(localizer.t.noData).font(.subheadline).foregroundStyle(AppTheme.textMuted)
+                }
+            } else {
+                ProgressView().frame(maxWidth: .infinity)
+            }
+        }
+        .padding(.vertical, 4)
     }
 
     private var archiveSection: some View {
@@ -411,6 +474,14 @@ private struct ScrutinyDriveView: View {
         }
     }
 
+    private func loadHistory() async {
+        let period = historyPeriod
+        guard period != "week", histories[period] == nil,
+              let client = await servicesStore.scrutinyClient(instanceId: instanceId) else { return }
+        let loaded = (try? await client.getAttributeHistory(drive.id, duration: period)) ?? [:]
+        if !Task.isCancelled { histories[period] = loaded }
+    }
+
     private func loadTemperatures() async {
         let requested = duration
         guard let client = await servicesStore.scrutinyClient(instanceId: instanceId) else { return }
@@ -420,6 +491,24 @@ private struct ScrutinyDriveView: View {
 }
 
 // MARK: - Presentation
+
+/// A small line of an attribute's recent values, like the history column on Scrutiny's dashboard.
+private struct ScrutinySparkline: View {
+    let points: [ScrutinyAttributePoint]
+    let color: Color
+
+    var body: some View {
+        Chart(points, id: \.self) { point in
+            LineMark(x: .value("Date", point.date), y: .value("Value", point.value))
+                .foregroundStyle(color == AppTheme.textMuted ? AppTheme.textSecondary : color)
+                .lineStyle(StrokeStyle(lineWidth: 1.5))
+        }
+        .chartXAxis(.hidden)
+        .chartYAxis(.hidden)
+        .chartYScale(domain: .automatic(includesZero: false))
+        .chartLegend(.hidden)
+    }
+}
 
 private enum ScrutinyFormat {
     /// Drives are sold in decimal units.

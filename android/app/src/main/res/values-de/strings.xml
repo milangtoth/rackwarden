@@ -1485,6 +1485,8 @@
     <string name="scrutiny_week">Woche</string>
     <string name="scrutiny_month">Monat</string>
     <string name="scrutiny_year">Jahr</string>
+    <string name="scrutiny_history">Verlauf</string>
+    <string name="scrutiny_all">Alle</string>
     <string name="scrutiny_attributes">Attribute</string>
     <string name="scrutiny_all_passed">Alle Prüfungen bestanden</string>
     <string name="scrutiny_passed">Bestanden</string>

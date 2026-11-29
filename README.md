@@ -73,7 +73,7 @@ attention, and the few actions you actually want on the go.
 | <img src="ios/Rackwarden/Assets.xcassets/service-komodo.imageset/komodo.png" width="22" alt=""> | **Komodo** | Stacks and containers across servers, actions, logs, compose editing and resources |
 | <img src="https://cdn.jsdelivr.net/gh/selfhst/icons/png/proxmox.png" width="22" alt=""> | **Proxmox VE** | Nodes, guests, storage, networking, backups and cluster operations |
 | <img src="https://cdn.jsdelivr.net/gh/selfhst/icons/png/truenas-scale.png" width="22" alt=""> | **TrueNAS SCALE / CORE** | Pools, disks, shares, services and alerts |
-| <img src="https://cdn.jsdelivr.net/gh/selfhst/icons/png/scrutiny.png" width="22" alt=""> | **Scrutiny** | Drive health, temperatures, S.M.A.R.T. attributes and archiving |
+| <img src="https://cdn.jsdelivr.net/gh/selfhst/icons/png/scrutiny.png" width="22" alt=""> | **Scrutiny** | Drive health, temperatures, S.M.A.R.T. attributes with their history, and archiving |
 | <img src="https://cdn.jsdelivr.net/gh/selfhst/icons/png/beszel.png" width="22" alt=""> | **Beszel** | Server monitoring across nodes |
 | <img src="https://cdn.jsdelivr.net/gh/selfhst/icons/png/uptime-kuma.png" width="22" alt=""> | **Uptime Kuma** | Monitor status and incidents |
 | <img src="https://cdn.jsdelivr.net/gh/selfhst/icons/png/healthchecks.png" width="22" alt=""> | **Healthchecks** | Checks and health status |

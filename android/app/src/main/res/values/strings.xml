@@ -1820,6 +1820,8 @@
     <string name="scrutiny_week">Week</string>
     <string name="scrutiny_month">Month</string>
     <string name="scrutiny_year">Year</string>
+    <string name="scrutiny_history">History</string>
+    <string name="scrutiny_all">All</string>
     <string name="scrutiny_attributes">Attributes</string>
     <string name="scrutiny_all_passed">All checks passed</string>
     <string name="scrutiny_passed">Passed</string>

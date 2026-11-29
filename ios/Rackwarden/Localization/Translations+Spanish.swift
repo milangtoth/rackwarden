@@ -1151,6 +1151,8 @@ extension Translations {
         scrutinyWeek: "Semana",
         scrutinyMonth: "Mes",
         scrutinyYear: "Año",
+        scrutinyHistory: "Historial",
+        scrutinyAll: "Todo",
         scrutinyAttributes: "Atributos",
         scrutinyAllPassed: "Todas las comprobaciones superadas",
         scrutinyPassed: "Correcto",
