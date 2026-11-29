@@ -18,7 +18,8 @@ import javax.inject.Singleton
 @Singleton
 class ServiceInstancesRepository @Inject constructor(
     private val dao: ServiceInstanceDao,
-    private val settingsManager: SettingsManager
+    private val settingsManager: SettingsManager,
+    private val widgetLayoutRepository: WidgetLayoutRepository
 ) {
     val allInstances: Flow<List<ServiceInstance>> = dao.observeAll().map { entities ->
         entities.map { it.toDomain() }
@@ -49,6 +50,12 @@ class ServiceInstancesRepository @Inject constructor(
         migrateLegacyDataIfNeeded()
         normalizeStoredInstancesIfNeeded()
         repairAllPreferredInstances()
+        val instances = getAllInstances()
+        widgetLayoutRepository.ensureLayout(
+            // Same order as the tabs listed several instances of one service in before 2.1.0.
+            instancesOfType = { type -> instances.filter { it.type == type }.map { it.id } },
+            instanceIds = instances.map { it.id }.toSet()
+        )
     }
 
     suspend fun getInstance(id: String): ServiceInstance? = dao.getById(id)?.toDomain()
@@ -74,7 +81,12 @@ class ServiceInstancesRepository @Inject constructor(
 
     suspend fun saveInstance(instance: ServiceInstance) {
         val normalized = normalizeInstance(instance)
+        val isNew = dao.getById(normalized.id) == null
         dao.upsert(normalized.toEntity())
+        if (isNew) {
+            // New services show up on their tab, wherever they were added.
+            widgetLayoutRepository.onInstanceAdded(normalized.id, normalized.type)
+        }
         val currentPreferred = settingsManager.preferredInstanceId(normalized.type).first()
         if (currentPreferred.isNullOrBlank()) {
             settingsManager.setPreferredInstanceId(normalized.type, normalized.id)
@@ -85,6 +97,7 @@ class ServiceInstancesRepository @Inject constructor(
         val instance = getInstance(id) ?: return
         dao.deleteById(id)
         repairPreferredInstance(instance.type)
+        widgetLayoutRepository.prune(dao.getAll().map { it.id }.toSet())
     }
 
     suspend fun setPreferredInstance(type: ServiceType, instanceId: String?) {

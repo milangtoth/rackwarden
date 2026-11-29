@@ -12,6 +12,9 @@ import com.milangtoth.rackwarden.data.repository.CraftyRepository
 import com.milangtoth.rackwarden.data.repository.JellystatRepository
 import com.milangtoth.rackwarden.data.repository.KomodoRepository
 import com.milangtoth.rackwarden.data.repository.LocalPreferencesRepository
+import com.milangtoth.rackwarden.data.repository.WidgetLayoutRepository
+import com.milangtoth.rackwarden.domain.model.WidgetLayout
+import com.milangtoth.rackwarden.domain.model.WidgetTab
 import com.milangtoth.rackwarden.data.repository.MaltrailRepository
 import com.milangtoth.rackwarden.data.repository.NginxProxyManagerRepository
 import com.milangtoth.rackwarden.data.repository.HealthchecksRepository
@@ -79,7 +82,8 @@ class HomeViewModel @Inject constructor(
     private val calagopusRepository: CalagopusRepository,
     private val scrutinyRepository: ScrutinyRepository,
     private val dockgeRepository: DockgeRepository,
-    private val localPreferencesRepository: LocalPreferencesRepository
+    private val localPreferencesRepository: LocalPreferencesRepository,
+    private val widgetLayoutRepository: WidgetLayoutRepository
 ) : ViewModel() {
 
     /** Summary info for a single instance card. */
@@ -111,22 +115,12 @@ class HomeViewModel @Inject constructor(
         .map { grouped -> grouped.mapValues { it.value.isNotEmpty() } }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyMap())
 
-    val connectedCount: StateFlow<Int> = instancesByType
-        .map { grouped -> ServiceType.homeTypes.sumOf { grouped[it].orEmpty().size } }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0)
+    /** The widgets on Home and Servarr. */
+    val widgets: StateFlow<WidgetLayout> = widgetLayoutRepository.layout
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), WidgetLayout())
 
     val isTailscaleConnected: StateFlow<Boolean> = servicesRepository.isTailscaleConnected
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
-
-    val hiddenServices: StateFlow<Set<String>> = localPreferencesRepository.hiddenServices
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptySet())
-
-    val serviceOrder: StateFlow<List<ServiceType>> = localPreferencesRepository.serviceOrder
-        .stateIn(
-            viewModelScope,
-            SharingStarted.WhileSubscribed(5000),
-            ServiceType.entries.filter { it != ServiceType.UNKNOWN }
-        )
 
     /** Per-instance summary data, keyed by instance ID. */
     private val _instanceSummaries = MutableStateFlow<Map<String, InstanceSummary>>(emptyMap())
@@ -204,8 +198,11 @@ class HomeViewModel @Inject constructor(
     }
 
     private suspend fun fetchSummaryDataInternal(instancesMap: Map<ServiceType, List<ServiceInstance>>) {
+        // Only services that are on Home need their summary.
+        val onHome = widgetLayoutRepository.current()[WidgetTab.HOME].map { it.instanceId }.toSet()
         val targetInstances = ServiceType.homeTypes
             .flatMap { type -> instancesMap[type].orEmpty().map { instance -> type to instance } }
+            .filter { (_, instance) -> instance.id in onHome }
         val targetIds = targetInstances.map { (_, instance) -> instance.id }.toSet()
         val coldStartIds = targetInstances
             .mapNotNull { (_, instance) ->
@@ -463,15 +460,19 @@ class HomeViewModel @Inject constructor(
         return total
     }
 
-    fun moveService(serviceType: ServiceType, offset: Int) {
-        viewModelScope.launch {
-            localPreferencesRepository.moveService(serviceType, offset)
-        }
+    fun addWidget(instanceId: String, tab: WidgetTab) {
+        viewModelScope.launch { widgetLayoutRepository.addWidget(instanceId, tab) }
     }
 
-    fun toggleServiceVisibility(serviceType: ServiceType) {
-        viewModelScope.launch {
-            localPreferencesRepository.toggleServiceVisibility(serviceType.name)
-        }
+    fun removeWidget(widgetId: String, tab: WidgetTab) {
+        viewModelScope.launch { widgetLayoutRepository.removeWidget(widgetId, tab) }
+    }
+
+    fun moveWidget(widgetId: String, toIndex: Int, tab: WidgetTab) {
+        viewModelScope.launch { widgetLayoutRepository.moveWidget(widgetId, toIndex, tab) }
+    }
+
+    fun moveWidgetBy(widgetId: String, offset: Int, tab: WidgetTab) {
+        viewModelScope.launch { widgetLayoutRepository.moveWidgetBy(widgetId, offset, tab) }
     }
 }

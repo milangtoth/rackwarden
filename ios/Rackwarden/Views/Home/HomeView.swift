@@ -9,9 +9,10 @@ struct HomeView: View {
     @State private var showLogin: ServiceType? = nil
     @State private var signInContext: ServiceEditorContext?
     @State private var proxySignIn: ForwardAuthTarget?
-    @State private var showingServiceOrder = false
-
-    // Summary data (integrated into cards), keyed by instance UUID
+    @State private var isEditing = false
+    @State private var showingAddWidget = false
+    @State private var serviceToAdd: ServiceType?
+    @State private var draggingWidgetId: UUID?
     @State private var summaryData: [UUID: ServiceSummaryInfo] = [:]
     @State private var summaryLoading = false
     @State private var summaryRefreshID = UUID()
@@ -19,60 +20,42 @@ struct HomeView: View {
 
     private let columns = [GridItem(.flexible(), spacing: 14), GridItem(.flexible(), spacing: 14)]
 
-    private var hiddenServiceKeys: Set<String> {
-        settingsStore.hiddenServices
-    }
-
-    private var visibleTypes: [ServiceType] {
-        settingsStore.serviceOrder.filter { ServiceType.homeServices.contains($0) && !hiddenServiceKeys.contains($0.rawValue) }
-    }
-
-    private var hasServices: Bool {
-        visibleTypes.contains { servicesStore.hasInstances(for: $0) }
-    }
-
-    private var connectedHomeCount: Int {
-        visibleTypes.reduce(into: 0) { total, type in
-            total += servicesStore.instances(for: type).count
-        }
-    }
-
-    private var gridEntries: [ServiceGridEntry] {
-        visibleTypes.flatMap { type -> [ServiceGridEntry] in
-            let instances = servicesStore.instances(for: type)
-            if instances.isEmpty {
-                return [ServiceGridEntry.disconnected(type: type)]
-            }
-            return instances.map { instance in
-                ServiceGridEntry.connected(type: type, instance: instance)
-            }
-        }
+    private var entries: [WidgetEntry] {
+        servicesStore.widgetEntries(on: .home)
     }
 
     private var reachabilityHash: String {
-        visibleTypes.flatMap { servicesStore.instances(for: $0) }.map { instance in
-            let r = servicesStore.reachability(for: instance.id)
-            return "\(instance.id.uuidString):\(r.map { $0 ? "1" : "0" } ?? "?")"
+        entries.map { entry in
+            let r = servicesStore.reachability(for: entry.instance.id)
+            return "\(entry.instance.id.uuidString):\(r.map { $0 ? "1" : "0" } ?? "?")"
         }.joined(separator: ",")
     }
 
     private var preferredSelectionHash: String {
-        visibleTypes.map { type in
+        Set(entries.map(\.instance.type)).map { type in
             let instanceId = servicesStore.preferredInstance(for: type)?.id.uuidString ?? "none"
             return "\(type.rawValue):\(instanceId)"
-        }.joined(separator: ",")
+        }.sorted().joined(separator: ",")
     }
 
     var body: some View {
         NavigationStack {
             ScrollView {
                 LazyVStack(spacing: 0) {
-                    LauncherHeader(title: localizer.t.launcherTitle, icon: "bolt.fill", count: connectedHomeCount) {
-                        showingServiceOrder = true
-                    }
+                    LauncherHeader(
+                        title: localizer.t.launcherTitle, icon: "bolt.fill", count: entries.count,
+                        isEditing: isEditing,
+                        onEdit: { withAnimation(.snappy) { isEditing = true } },
+                        onAdd: { showingAddWidget = true },
+                        onDone: { withAnimation(.snappy) { isEditing = false } }
+                    )
                     TailscaleCard()
-                    serviceGrid
-                    LauncherFooter(count: connectedHomeCount)
+                    if entries.isEmpty {
+                        WidgetEmptyState { showingAddWidget = true }
+                    } else {
+                        serviceGrid
+                        LauncherFooter(count: entries.count)
+                    }
                 }
                 .padding(.horizontal, 16)
             }
@@ -89,8 +72,14 @@ struct HomeView: View {
                     Task { await servicesStore.renewProxySession(target.instanceId, access: access) }
                 }
             }
-            .sheet(isPresented: $showingServiceOrder) {
-                ServiceOrderSheet()
+            .sheet(isPresented: $showingAddWidget, onDismiss: {
+                // Sign in only once the list has closed, as only one sheet can show at a time.
+                if let type = serviceToAdd {
+                    serviceToAdd = nil
+                    showLogin = type
+                }
+            }) {
+                AddWidgetSheet(tab: .home) { serviceToAdd = $0 }
             }
             .navigationDestination(for: HomeServiceRoute.self) { route in
                 serviceDestination(for: route)
@@ -99,7 +88,10 @@ struct HomeView: View {
                 isViewVisible = true
                 summaryRefreshID = UUID()
             }
-            .onDisappear { isViewVisible = false }
+            .onDisappear {
+                isViewVisible = false
+                isEditing = false
+            }
             .task(id: summaryRefreshID) {
                 guard isViewVisible else { return }
                 await fetchAllSummaryData()
@@ -108,12 +100,8 @@ struct HomeView: View {
                 if isViewVisible {
                     summaryRefreshID = UUID()
                 }
-                for type in visibleTypes {
-                    for instance in servicesStore.instances(for: type) {
-                        if servicesStore.reachability(for: instance.id) == false {
-                            summaryData.removeValue(forKey: instance.id)
-                        }
-                    }
+                for entry in entries where servicesStore.reachability(for: entry.instance.id) == false {
+                    summaryData.removeValue(forKey: entry.instance.id)
                 }
             }
             .onChange(of: preferredSelectionHash) { _, _ in
@@ -128,65 +116,55 @@ struct HomeView: View {
     private var serviceGrid: some View {
         GlassGroup(spacing: 16) {
             LazyVGrid(columns: columns, spacing: 14) {
-                ForEach(gridEntries) { entry in
-                    switch entry {
-                    case .disconnected(let type):
-                        Button {
-                            HapticManager.medium()
-                            showLogin = type
-                        } label: {
-                            ServiceCardContent(
-                                type: type,
-                                label: type.displayName,
-                                isConnected: false,
-                                isPreferred: false,
-                                reachable: nil,
-                                isPinging: false,
-                                summary: nil,
-                                isSummaryLoading: false,
-                                t: localizer.t
-                            )
-                        }
-                        .buttonStyle(.plain)
-                    case .connected(let type, let instance):
-                        let isPreferred = servicesStore.preferredInstance(for: type)?.id == instance.id
-                        let card = ServiceCardContent(
-                                type: type,
-                                label: instance.displayLabel,
-                                isConnected: true,
-                                isPreferred: isPreferred,
-                                reachable: servicesStore.reachability(for: instance.id),
-                                needsSignIn: servicesStore.needsSignIn(instance.id),
-                                isPinging: servicesStore.isPinging(instanceId: instance.id),
-                                summary: summaryData[instance.id],
-                                isSummaryLoading: summaryData[instance.id] == nil && summaryLoading,
-                                t: localizer.t
-                            ) {
-                                Task { await servicesStore.checkReachability(for: instance.id) }
-                            }
-                        Group {
-                            if servicesStore.needsSignIn(instance.id) {
-                                Button {
-                                    if let url = servicesStore.expiredProxyURL(instance.id),
-                                       let target = ForwardAuthTarget(renewing: url, instance: instance) {
-                                        proxySignIn = target
-                                    } else {
-                                        signInContext = ServiceEditorContext(serviceType: type, instanceId: instance.id)
-                                    }
-                                } label: {
-                                    card
-                                }
-                            } else {
-                                NavigationLink(value: HomeServiceRoute(type: type, instanceId: instance.id)) {
-                                    card
-                                }
-                            }
-                        }
-                        .buttonStyle(.plain)
-                    }
+                ForEach(entries) { entry in
+                    widgetCard(entry.widget, instance: entry.instance)
+                        .widgetEditing(
+                            entry.widget, tab: .home, isEditing: isEditing, draggingId: $draggingWidgetId,
+                            onEnterEditing: { withAnimation(.snappy) { isEditing = true } }
+                        )
                 }
             }
         }
+    }
+
+    @ViewBuilder
+    private func widgetCard(_ widget: Widget, instance: ServiceInstance) -> some View {
+        let type = instance.type
+        let card = ServiceCardContent(
+            type: type,
+            label: instance.displayLabel,
+            isConnected: true,
+            isPreferred: servicesStore.preferredInstance(for: type)?.id == instance.id,
+            reachable: servicesStore.reachability(for: instance.id),
+            needsSignIn: servicesStore.needsSignIn(instance.id),
+            isPinging: servicesStore.isPinging(instanceId: instance.id),
+            summary: summaryData[instance.id],
+            isSummaryLoading: summaryData[instance.id] == nil && summaryLoading,
+            t: localizer.t
+        ) {
+            Task { await servicesStore.checkReachability(for: instance.id) }
+        }
+        Group {
+            if isEditing {
+                card
+            } else if servicesStore.needsSignIn(instance.id) {
+                Button {
+                    if let url = servicesStore.expiredProxyURL(instance.id),
+                       let target = ForwardAuthTarget(renewing: url, instance: instance) {
+                        proxySignIn = target
+                    } else {
+                        signInContext = ServiceEditorContext(serviceType: type, instanceId: instance.id)
+                    }
+                } label: {
+                    card
+                }
+            } else {
+                NavigationLink(value: HomeServiceRoute(type: type, instanceId: instance.id)) {
+                    card
+                }
+            }
+        }
+        .buttonStyle(.plain)
     }
 
     @ViewBuilder
@@ -234,9 +212,7 @@ struct HomeView: View {
         summaryLoading = true
         defer { summaryLoading = false }
 
-        let visibleInstances = visibleTypes.flatMap { type in
-            servicesStore.instances(for: type).map { (type, $0) }
-        }
+        let visibleInstances = entries.map { ($0.instance.type, $0.instance) }
 
         await withTaskGroup(of: (UUID, ServiceSummaryInfo?).self) { group in
             var index = 0
@@ -538,20 +514,6 @@ private struct HomeServiceRoute: Hashable {
     let instanceId: UUID
 }
 
-private enum ServiceGridEntry: Identifiable {
-    case disconnected(type: ServiceType)
-    case connected(type: ServiceType, instance: ServiceInstance)
-
-    var id: String {
-        switch self {
-        case .disconnected(let type):
-            return "disconnected-\(type.rawValue)"
-        case .connected(_, let instance):
-            return "connected-\(instance.id.uuidString)"
-        }
-    }
-}
-
 struct ServiceSummaryInfo {
     let value: String
     let subValue: String?
@@ -561,76 +523,6 @@ struct ServiceSummaryInfo {
         self.value = value
         self.subValue = subValue
         self.label = label
-    }
-}
-
-private struct ServiceOrderSheet: View {
-    @Environment(SettingsStore.self) private var settingsStore
-    @Environment(Localizer.self) private var localizer
-    @Environment(\.dismiss) private var dismiss
-
-    var body: some View {
-        NavigationStack {
-            List {
-                ForEach(settingsStore.serviceOrder.filter { ServiceType.homeServices.contains($0) }) { type in
-                    let isHidden = settingsStore.isServiceHidden(type)
-                    HStack {
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(type.displayName)
-                                .font(.body.weight(.semibold))
-                            if isHidden {
-                                Text(localizer.t.settingsHiddenBadge)
-                                    .font(.caption2.bold())
-                                    .foregroundStyle(.secondary)
-                                    .padding(.horizontal, 8)
-                                    .padding(.vertical, 3)
-                                    .background(Color.secondary.opacity(0.12), in: Capsule())
-                            }
-                        }
-                        Spacer()
-                        HStack(spacing: 12) {
-                            Button {
-                                settingsStore.toggleServiceVisibility(type)
-                                HapticManager.light()
-                            } label: {
-                                Image(systemName: isHidden ? "eye.slash" : "eye")
-                            }
-                            .buttonStyle(.borderless)
-                            .accessibilityLabel(isHidden ? localizer.t.settingsShowServiceGeneric : localizer.t.settingsHideServiceGeneric)
-
-                            Button {
-                                settingsStore.moveService(type, offset: -1, within: ServiceType.homeServices)
-                                HapticManager.light()
-                            } label: {
-                                Image(systemName: "chevron.up")
-                            }
-                            .buttonStyle(.borderless)
-                            .disabled(!settingsStore.canMoveService(type, offset: -1, within: ServiceType.homeServices))
-                            .accessibilityLabel(localizer.t.settingsMoveUp)
-
-                            Button {
-                                settingsStore.moveService(type, offset: 1, within: ServiceType.homeServices)
-                                HapticManager.light()
-                            } label: {
-                                Image(systemName: "chevron.down")
-                            }
-                            .buttonStyle(.borderless)
-                            .disabled(!settingsStore.canMoveService(type, offset: 1, within: ServiceType.homeServices))
-                            .accessibilityLabel(localizer.t.settingsMoveDown)
-                        }
-                    }
-                }
-            }
-            .navigationTitle(localizer.t.homeReorderServices)
-            .listStyle(.insetGrouped)
-            .scrollContentBackground(.hidden)
-            .background(AppTheme.background)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(localizer.t.done) { dismiss() }
-                }
-            }
-        }
     }
 }
 

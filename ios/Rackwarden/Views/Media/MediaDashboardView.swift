@@ -6,11 +6,13 @@ struct MediaDashboardView: View {
     @Environment(Localizer.self) private var localizer
 
     @AppStorage("homelab_media_arr_tutorial_dismissed") private var hasDismissedTutorial = false
-    @State private var quickSetupType: ServiceType?
     @State private var showLogin: ServiceType? = nil
     @State private var signInContext: ServiceEditorContext?
     @State private var proxySignIn: ForwardAuthTarget?
-    @State private var showingMediaServiceOrder = false
+    @State private var isEditing = false
+    @State private var showingAddWidget = false
+    @State private var serviceToAdd: ServiceType?
+    @State private var draggingWidgetId: UUID?
     @State private var cardPreviewsByInstanceId: [UUID: MediaCardPreviewData] = [:]
     @State private var previewLoadingIds: Set<UUID> = []
     @State private var previewErrorIds: Set<UUID> = []
@@ -19,34 +21,8 @@ struct MediaDashboardView: View {
     private let columns = [GridItem(.flexible(), spacing: 14), GridItem(.flexible(), spacing: 14)]
     private let previewMinRefreshInterval: TimeInterval = 90
 
-    private var hiddenServiceKeys: Set<String> {
-        settingsStore.hiddenServices
-    }
-
-    private var mediaServices: [ServiceType] {
-        settingsStore.serviceOrder.filter { ServiceType.mediaServices.contains($0) && !hiddenServiceKeys.contains($0.rawValue) }
-    }
-
-    private var unconfiguredMediaServices: [ServiceType] {
-        mediaServices.filter { !servicesStore.hasInstances(for: $0) }
-    }
-
-    private var connectedMediaCount: Int {
-        mediaServices.reduce(0) { partial, type in
-            partial + servicesStore.instances(for: type).count
-        }
-    }
-
-    private var gridEntries: [MediaGridEntry] {
-        mediaServices.flatMap { type -> [MediaGridEntry] in
-            let instances = servicesStore.instances(for: type)
-            if instances.isEmpty {
-                return [MediaGridEntry.disconnected(type: type)]
-            }
-            return instances.map { instance in
-                MediaGridEntry.connected(type: type, instance: instance)
-            }
-        }
+    private var entries: [WidgetEntry] {
+        servicesStore.widgetEntries(on: .servarr)
     }
 
     private var arr: ArrStrings {
@@ -223,14 +199,7 @@ struct MediaDashboardView: View {
 
     @MainActor
     private func prunePreviewCache() {
-        let validIds = Set(
-            gridEntries.compactMap { entry -> UUID? in
-                if case .connected(_, let instance) = entry {
-                    return instance.id
-                }
-                return nil
-            }
-        )
+        let validIds = Set(entries.map(\.instance.id))
 
         cardPreviewsByInstanceId = cardPreviewsByInstanceId.filter { validIds.contains($0.key) }
         previewLastLoadedAt = previewLastLoadedAt.filter { validIds.contains($0.key) }
@@ -242,9 +211,13 @@ struct MediaDashboardView: View {
         NavigationStack {
             ScrollView {
                 LazyVStack(spacing: 0) {
-                    LauncherHeader(title: localizer.t.tabMedia, icon: "play.fill", count: connectedMediaCount) {
-                        showingMediaServiceOrder = true
-                    }
+                    LauncherHeader(
+                        title: localizer.t.tabMedia, icon: "play.fill", count: entries.count,
+                        isEditing: isEditing,
+                        onEdit: { withAnimation(.snappy) { isEditing = true } },
+                        onAdd: { showingAddWidget = true },
+                        onDone: { withAnimation(.snappy) { isEditing = false } }
+                    )
 
                     if !hasDismissedTutorial {
                         tutorialSection
@@ -253,12 +226,12 @@ struct MediaDashboardView: View {
 
                     TailscaleCard()
 
-                    if gridEntries.isEmpty {
-                        emptyStateSection
+                    if entries.isEmpty {
+                        WidgetEmptyState { showingAddWidget = true }
                     } else {
                         serviceGrid
+                        LauncherFooter(count: entries.count)
                     }
-                    LauncherFooter(count: connectedMediaCount)
                 }
                 .padding(.horizontal, 16)
             }
@@ -266,9 +239,6 @@ struct MediaDashboardView: View {
             .navigationBarHidden(true)
             .navigationDestination(for: MediaServiceRoute.self) { route in
                 mediaServiceDestination(for: route)
-            }
-            .sheet(item: $quickSetupType) { type in
-                ServiceLoginView(serviceType: type)
             }
             .sheet(item: $showLogin) { type in
                 ServiceLoginView(serviceType: type)
@@ -281,10 +251,17 @@ struct MediaDashboardView: View {
                     Task { await servicesStore.renewProxySession(target.instanceId, access: access) }
                 }
             }
-            .sheet(isPresented: $showingMediaServiceOrder) {
-                MediaServiceOrderSheet()
+            .sheet(isPresented: $showingAddWidget, onDismiss: {
+                // Sign in only once the list has closed, as only one sheet can show at a time.
+                if let type = serviceToAdd {
+                    serviceToAdd = nil
+                    showLogin = type
+                }
+            }) {
+                AddWidgetSheet(tab: .servarr) { serviceToAdd = $0 }
             }
-            .onChange(of: gridEntries.map(\.id)) { _, _ in
+            .onDisappear { isEditing = false }
+            .onChange(of: entries.map(\.widget.id)) { _, _ in
                 prunePreviewCache()
             }
             .task {
@@ -311,26 +288,6 @@ struct MediaDashboardView: View {
         }
     }
 
-    private var emptyStateSection: some View {
-        VStack(spacing: 16) {
-            Image(systemName: "play.tv.fill")
-                .font(.system(size: 48))
-                .foregroundStyle(AppTheme.textMuted)
-            
-            Text(localizer.t.settingsNoInstances)
-                .font(.headline)
-            
-            Text(localizer.t.settingsAddInstance)
-                .font(.subheadline)
-                .foregroundStyle(AppTheme.textSecondary)
-                .multilineTextAlignment(.center)
-        }
-        .padding(32)
-        .frame(maxWidth: .infinity)
-        .glassCard()
-        .padding(.top, 40)
-    }
-
     private var tutorialSection: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
@@ -352,9 +309,9 @@ struct MediaDashboardView: View {
             }
 
             HStack(spacing: 10) {
-                if let firstUnconfigured = unconfiguredMediaServices.first {
+                if servicesStore.widgetEntries(on: .servarr).isEmpty {
                     Button {
-                        quickSetupType = firstUnconfigured
+                        showingAddWidget = true
                     } label: {
                         Label(arr.tutorialActionConfigure, systemImage: "plus")
                             .frame(maxWidth: .infinity)
@@ -390,29 +347,12 @@ struct MediaDashboardView: View {
     private var serviceGrid: some View {
         GlassGroup(spacing: 16) {
             LazyVGrid(columns: columns, spacing: 14) {
-                ForEach(gridEntries) { entry in
-                    switch entry {
-                    case .disconnected(let type):
-                        Button {
-                            HapticManager.medium()
-                            showLogin = type
-                        } label: {
-                            ServiceCardContent(
-                                type: type,
-                                label: type.displayName,
-                                isConnected: false,
-                                isPreferred: false,
-                                reachable: nil,
-                                isPinging: false,
-                                summary: nil,
-                                isSummaryLoading: false,
-                                t: localizer.t
-                            )
-                        }
-                        .buttonStyle(.plain)
-                    case .connected(let type, let instance):
-                        connectedCard(type, instance)
-                    }
+                ForEach(entries) { entry in
+                    connectedCard(entry.instance.type, entry.instance)
+                        .widgetEditing(
+                            entry.widget, tab: .servarr, isEditing: isEditing, draggingId: $draggingWidgetId,
+                            onEnterEditing: { withAnimation(.snappy) { isEditing = true } }
+                        )
                 }
             }
         }
@@ -438,7 +378,9 @@ struct MediaDashboardView: View {
             Task { await servicesStore.checkReachability(for: instance.id) }
         }
         Group {
-            if servicesStore.needsSignIn(instance.id) {
+            if isEditing {
+                card
+            } else if servicesStore.needsSignIn(instance.id) {
                 Button {
                     if let url = servicesStore.expiredProxyURL(instance.id),
                        let target = ForwardAuthTarget(renewing: url, instance: instance) {
@@ -458,20 +400,6 @@ struct MediaDashboardView: View {
         .buttonStyle(.plain)
         .task(id: reachable) {
             if reachable != false { await requestCardPreview(for: instance) }
-        }
-    }
-}
-
-private enum MediaGridEntry: Identifiable {
-    case disconnected(type: ServiceType)
-    case connected(type: ServiceType, instance: ServiceInstance)
-
-    var id: String {
-        switch self {
-        case .disconnected(let type):
-            return "disconnected-\(type.rawValue)"
-        case .connected(_, let instance):
-            return "connected-\(instance.id.uuidString)"
         }
     }
 }
@@ -500,75 +428,5 @@ private struct MediaCardPreviewData: Equatable {
     var detail: String {
         let rest = metrics.dropFirst().map { "\($0.label) \($0.value)" }
         return rest.isEmpty ? headline ?? "" : rest.joined(separator: " • ")
-    }
-}
-
-private struct MediaServiceOrderSheet: View {
-    @Environment(SettingsStore.self) private var settingsStore
-    @Environment(Localizer.self) private var localizer
-    @Environment(\.dismiss) private var dismiss
-
-    var body: some View {
-        NavigationStack {
-            List {
-                ForEach(settingsStore.serviceOrder.filter { ServiceType.mediaServices.contains($0) }) { type in
-                    let isHidden = settingsStore.isServiceHidden(type)
-                    HStack {
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(type.displayName)
-                                .font(.body.weight(.semibold))
-                            if isHidden {
-                                Text(localizer.t.settingsHiddenBadge)
-                                    .font(.caption2.bold())
-                                    .foregroundStyle(.secondary)
-                                    .padding(.horizontal, 8)
-                                    .padding(.vertical, 3)
-                                    .background(Color.secondary.opacity(0.12), in: Capsule())
-                            }
-                        }
-                        Spacer()
-                        HStack(spacing: 12) {
-                            Button {
-                                settingsStore.toggleServiceVisibility(type)
-                                HapticManager.light()
-                            } label: {
-                                Image(systemName: isHidden ? "eye.slash" : "eye")
-                            }
-                            .buttonStyle(.borderless)
-                            .accessibilityLabel(isHidden ? localizer.t.settingsShowServiceGeneric : localizer.t.settingsHideServiceGeneric)
-
-                            Button {
-                                settingsStore.moveService(type, offset: -1, within: ServiceType.mediaServices)
-                                HapticManager.light()
-                            } label: {
-                                Image(systemName: "chevron.up")
-                            }
-                            .buttonStyle(.borderless)
-                            .disabled(!settingsStore.canMoveService(type, offset: -1, within: ServiceType.mediaServices))
-                            .accessibilityLabel(localizer.t.settingsMoveUp)
-
-                            Button {
-                                settingsStore.moveService(type, offset: 1, within: ServiceType.mediaServices)
-                                HapticManager.light()
-                            } label: {
-                                Image(systemName: "chevron.down")
-                            }
-                            .buttonStyle(.borderless)
-                            .disabled(!settingsStore.canMoveService(type, offset: 1, within: ServiceType.mediaServices))
-                            .accessibilityLabel(localizer.t.settingsMoveDown)
-                        }
-                    }
-                }
-            }
-            .navigationTitle(localizer.t.homeReorderServices)
-            .listStyle(.insetGrouped)
-            .scrollContentBackground(.hidden)
-            .background(AppTheme.background)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(localizer.t.done) { dismiss() }
-                }
-            }
-        }
     }
 }

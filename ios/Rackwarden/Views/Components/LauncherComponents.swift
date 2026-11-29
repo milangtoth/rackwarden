@@ -1,11 +1,14 @@
 import SwiftUI
 
-/// Title bar shared by the Home and Servarr tabs.
+/// Title bar shared by the Home and Servarr tabs, with the button that edits their widgets.
 struct LauncherHeader: View {
     let title: String
     let icon: String
     let count: Int
-    let onReorder: () -> Void
+    let isEditing: Bool
+    let onEdit: () -> Void
+    let onAdd: () -> Void
+    let onDone: () -> Void
 
     @Environment(Localizer.self) private var localizer
 
@@ -21,34 +24,56 @@ struct LauncherHeader: View {
             Spacer()
 
             HStack(spacing: 8) {
-                HStack(spacing: 5) {
-                    Image(systemName: icon)
-                        .font(.caption2)
-                        .accessibilityHidden(true)
-                    Text("\(count)")
-                        .font(.subheadline.bold())
-                }
-                .foregroundStyle(AppTheme.accent)
-                .padding(.horizontal, 12)
-                .padding(.vertical, 6)
-                .glassCard(cornerRadius: 20, tint: AppTheme.accent.opacity(0.15))
+                if isEditing {
+                    circleButton("plus", label: localizer.t.widgetAdd, action: onAdd)
 
-                Button {
-                    HapticManager.light()
-                    onReorder()
-                } label: {
-                    Image(systemName: "arrow.up.arrow.down")
-                        .font(.subheadline.bold())
-                        .foregroundStyle(AppTheme.accent)
-                        .frame(width: 36, height: 36)
-                        .background(AppTheme.accent.opacity(0.12), in: Circle())
+                    Button {
+                        HapticManager.light()
+                        onDone()
+                    } label: {
+                        Text(localizer.t.done)
+                            .font(.subheadline.bold())
+                            .foregroundStyle(.white)
+                            .padding(.horizontal, 14)
+                            .frame(height: 36)
+                            .background(AppTheme.accent, in: Capsule())
+                    }
+                    .buttonStyle(.plain)
+                } else {
+                    HStack(spacing: 5) {
+                        Image(systemName: icon)
+                            .font(.caption2)
+                            .accessibilityHidden(true)
+                        Text("\(count)")
+                            .font(.subheadline.bold())
+                    }
+                    .foregroundStyle(AppTheme.accent)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 6)
+                    .glassCard(cornerRadius: 20, tint: AppTheme.accent.opacity(0.15))
+
+                    circleButton("pencil", label: localizer.t.widgetEdit, action: onEdit)
                 }
-                .buttonStyle(.plain)
-                .accessibilityLabel(localizer.t.homeReorderServices)
             }
+            .animation(.snappy, value: isEditing)
         }
         .padding(.top, 8)
         .padding(.bottom, 16)
+    }
+
+    private func circleButton(_ symbol: String, label: String, action: @escaping () -> Void) -> some View {
+        Button {
+            HapticManager.light()
+            action()
+        } label: {
+            Image(systemName: symbol)
+                .font(.subheadline.bold())
+                .foregroundStyle(AppTheme.accent)
+                .frame(width: 36, height: 36)
+                .background(AppTheme.accent.opacity(0.12), in: Circle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(label)
     }
 }
 

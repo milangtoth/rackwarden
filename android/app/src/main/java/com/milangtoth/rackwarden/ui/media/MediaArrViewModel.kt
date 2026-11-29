@@ -6,6 +6,9 @@ import com.milangtoth.rackwarden.data.repository.MediaArrCardPreview
 import com.milangtoth.rackwarden.data.repository.MediaArrRepository
 import com.milangtoth.rackwarden.data.repository.LocalPreferencesRepository
 import com.milangtoth.rackwarden.data.repository.ServicesRepository
+import com.milangtoth.rackwarden.data.repository.WidgetLayoutRepository
+import com.milangtoth.rackwarden.domain.model.WidgetLayout
+import com.milangtoth.rackwarden.domain.model.WidgetTab
 import com.milangtoth.rackwarden.domain.model.OriginAccess
 import com.milangtoth.rackwarden.domain.model.ServiceInstance
 import com.milangtoth.rackwarden.util.ServiceType
@@ -31,7 +34,8 @@ data class MediaArrCardPreviewUiState(
 class MediaArrViewModel @Inject constructor(
     private val servicesRepository: ServicesRepository,
     private val localPreferencesRepository: LocalPreferencesRepository,
-    private val mediaArrRepository: MediaArrRepository
+    private val mediaArrRepository: MediaArrRepository,
+    private val widgetLayoutRepository: WidgetLayoutRepository
 ) : ViewModel() {
 
     private val _cardPreviewState = MutableStateFlow<Map<String, MediaArrCardPreviewUiState>>(emptyMap())
@@ -55,11 +59,9 @@ class MediaArrViewModel @Inject constructor(
     val pinging: StateFlow<Map<String, Boolean>> = servicesRepository.pinging
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyMap())
 
-    val hiddenServices: StateFlow<Set<String>> = localPreferencesRepository.hiddenServices
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptySet())
-
-    val serviceOrder: StateFlow<List<ServiceType>> = localPreferencesRepository.serviceOrder
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), ServiceType.entries.filter { it != ServiceType.UNKNOWN })
+    /** The widgets on Home and Servarr. */
+    val widgets: StateFlow<WidgetLayout> = widgetLayoutRepository.layout
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), WidgetLayout())
 
     val tutorialDismissed: StateFlow<Boolean> = localPreferencesRepository.mediaArrTutorialDismissed
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
@@ -67,26 +69,20 @@ class MediaArrViewModel @Inject constructor(
     val isTailscaleConnected: StateFlow<Boolean> = servicesRepository.isTailscaleConnected
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
 
-    val mediaServiceOrder: StateFlow<List<ServiceType>> = combine(serviceOrder, hiddenServices) { order, hidden ->
-        order.filter { it.isArrStack && !hidden.contains(it.name) }
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), ServiceType.arrStackTypes)
-
-    fun moveMediaService(serviceType: ServiceType, offset: Int) {
-        if (!serviceType.isArrStack) return
-        viewModelScope.launch {
-            localPreferencesRepository.moveServiceWithin(
-                serviceType = serviceType,
-                offset = offset,
-                within = ServiceType.arrStackTypes.toSet()
-            )
-        }
+    fun addWidget(instanceId: String) {
+        viewModelScope.launch { widgetLayoutRepository.addWidget(instanceId, WidgetTab.SERVARR) }
     }
 
-    fun toggleServiceVisibility(serviceType: ServiceType) {
-        if (serviceType == ServiceType.UNKNOWN) return
-        viewModelScope.launch {
-            localPreferencesRepository.toggleServiceVisibility(serviceType.name)
-        }
+    fun removeWidget(widgetId: String) {
+        viewModelScope.launch { widgetLayoutRepository.removeWidget(widgetId, WidgetTab.SERVARR) }
+    }
+
+    fun moveWidget(widgetId: String, toIndex: Int) {
+        viewModelScope.launch { widgetLayoutRepository.moveWidget(widgetId, toIndex, WidgetTab.SERVARR) }
+    }
+
+    fun moveWidgetBy(widgetId: String, offset: Int) {
+        viewModelScope.launch { widgetLayoutRepository.moveWidgetBy(widgetId, offset, WidgetTab.SERVARR) }
     }
 
     fun dismissTutorial() {

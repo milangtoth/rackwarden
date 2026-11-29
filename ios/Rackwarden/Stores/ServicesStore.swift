@@ -444,6 +444,8 @@ final class ServicesStore {
     /// Instances whose proxy session ended, with the address that asked for a sign-in.
     private(set) var expiredProxyOrigins: [UUID: AccessOrigin] = [:]
     private(set) var isTailscaleConnected: Bool = false
+    /// The widgets on Home and Servarr.
+    private(set) var widgets = WidgetLayout()
 
     private var lastReachabilityCheck: Date?
     private var reauthenticatingIds: Set<UUID> = []
@@ -504,6 +506,7 @@ final class ServicesStore {
         if didNormalize {
             persistState()
         }
+        loadWidgets()
 
         for instance in allInstances {
             await configureClient(for: instance, refreshPiHoleAuth: true)
@@ -599,6 +602,10 @@ final class ServicesStore {
         let normalized = normalizedInstance(instance)
         let previous = instancesById[normalized.id]
         instancesById[normalized.id] = normalized
+        if previous == nil {
+            // New services show up on their tab, wherever they were added.
+            updateWidgets { $0.append(instanceId: normalized.id, on: .tab(for: normalized.type)) }
+        }
         needsSignInIds.remove(normalized.id)
         expiredProxyOrigins[normalized.id] = nil
 
@@ -629,6 +636,70 @@ final class ServicesStore {
         Task { await ForwardAuthWebData.remove(id, urls: [removed.url, removed.fallbackUrl]) }
         repairPreferredInstance(for: removed.type)
         persistState()
+        updateWidgets { $0.prune(keeping: Set(instancesById.keys)) }
+    }
+
+    // MARK: - Widgets
+
+    /// The tab's widgets with their services, skipping any whose service is gone.
+    func widgetEntries(on tab: WidgetTab) -> [WidgetEntry] {
+        widgets[tab].compactMap { widget in
+            instancesById[widget.instanceId].map { WidgetEntry(widget: widget, instance: $0) }
+        }
+    }
+
+    /// Set-up services of this tab that are not on it yet.
+    func instancesNotOnTab(_ tab: WidgetTab) -> [ServiceInstance] {
+        let types = Set(tab.serviceTypes)
+        return allInstances.filter { types.contains($0.type) && !widgets.contains(instanceId: $0.id, on: tab) }
+    }
+
+    func addWidget(for instanceId: UUID, on tab: WidgetTab) {
+        updateWidgets { $0.append(instanceId: instanceId, on: tab) }
+    }
+
+    func removeWidget(_ widgetId: UUID, from tab: WidgetTab) {
+        updateWidgets { $0.remove(widgetId, from: tab) }
+    }
+
+    func moveWidget(_ widgetId: UUID, to index: Int, on tab: WidgetTab) {
+        updateWidgets { $0.move(widgetId, to: index, on: tab) }
+    }
+
+    func moveWidget(_ widgetId: UUID, by offset: Int, on tab: WidgetTab) {
+        updateWidgets { $0.move(widgetId, by: offset, on: tab) }
+    }
+
+    private static let widgetsKey = "rackwarden_widgets_v1"
+
+    private func updateWidgets(_ change: (inout WidgetLayout) -> Void) {
+        var updated = widgets
+        change(&updated)
+        guard updated != widgets else { return }
+        widgets = updated
+        if let data = try? JSONEncoder().encode(updated) {
+            UserDefaults.standard.set(data, forKey: Self.widgetsKey)
+        }
+    }
+
+    private func loadWidgets() {
+        if let data = UserDefaults.standard.data(forKey: Self.widgetsKey),
+           let saved = try? JSONDecoder().decode(WidgetLayout.self, from: data) {
+            widgets = saved
+            updateWidgets { $0.prune(keeping: Set(instancesById.keys)) }
+            return
+        }
+        // First start of 2.1.0: build the layout from the reorder list of earlier versions.
+        let defaults = UserDefaults.standard
+        let order = (defaults.stringArray(forKey: "homelab_service_order") ?? []).compactMap(ServiceType.fromStoredRawValue)
+        let hidden = Set((defaults.stringArray(forKey: "homelab_hidden_services") ?? []).compactMap(ServiceType.fromStoredRawValue))
+        let migrated = WidgetLayout.migrated(order: order, hidden: hidden) { [self] type in
+            instances(for: type).map(\.id)
+        }
+        updateWidgets { $0 = migrated }
+        if let data = try? JSONEncoder().encode(widgets) {
+            defaults.set(data, forKey: Self.widgetsKey)
+        }
     }
 
     func setPreferredInstance(id: UUID, for type: ServiceType) {

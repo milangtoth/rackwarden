@@ -35,7 +35,6 @@ struct Translations {
     let launcherNotConfigured: String
     let launcherTapToConnect: String
     let launcherServices: String
-    let homeReorderServices: String
 
     // Tailscale
     let tailscaleConnect: String
@@ -1001,11 +1000,14 @@ struct Translations {
     let feedbackCopyDetails: String
     let feedbackCopied: String
     let feedbackFooter: String
-    let settingsHideService: String
-    let settingsShowService: String
-    let settingsHideServiceGeneric: String
-    let settingsShowServiceGeneric: String
-    let settingsHiddenBadge: String
+    let widgetEdit: String
+    let widgetAdd: String
+    let widgetRemove: String
+    let widgetMoveEarlier: String
+    let widgetMoveLater: String
+    let widgetEmptyHint: String
+    let widgetYourServices: String
+    let widgetAddNewService: String
     let settingsNoInstances: String
     let settingsInstanceSingular: String
     let settingsInstancePlural: String

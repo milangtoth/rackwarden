@@ -7,7 +7,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.SwapVert
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -24,9 +26,16 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.milangtoth.rackwarden.R
 
-/** Title bar shared by the Home and Servarr tabs. */
+/** Title bar shared by the Home and Servarr tabs, with the button that edits their widgets. */
 @Composable
-fun LauncherHeader(title: String, count: Int, onReorder: () -> Unit) {
+fun LauncherHeader(
+    title: String,
+    count: Int,
+    isEditing: Boolean,
+    onEdit: () -> Unit,
+    onAdd: () -> Unit,
+    onDone: () -> Unit
+) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -41,17 +50,26 @@ fun LauncherHeader(title: String, count: Int, onReorder: () -> Unit) {
             modifier = Modifier.weight(1f)
         )
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Surface(color = MaterialTheme.colorScheme.primaryContainer, shape = CircleShape) {
-                Text(
-                    text = "$count",
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer,
-                    fontWeight = FontWeight.Bold
-                )
-            }
-            FilledTonalIconButton(onClick = onReorder) {
-                Icon(Icons.Default.SwapVert, contentDescription = stringResource(R.string.home_reorder_services))
+            if (isEditing) {
+                FilledTonalIconButton(onClick = onAdd) {
+                    Icon(Icons.Default.Add, contentDescription = stringResource(R.string.widget_add))
+                }
+                Button(onClick = onDone) {
+                    Text(stringResource(R.string.widget_done))
+                }
+            } else {
+                Surface(color = MaterialTheme.colorScheme.primaryContainer, shape = CircleShape) {
+                    Text(
+                        text = "$count",
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+                FilledTonalIconButton(onClick = onEdit) {
+                    Icon(Icons.Default.Edit, contentDescription = stringResource(R.string.widget_edit))
+                }
             }
         }
     }

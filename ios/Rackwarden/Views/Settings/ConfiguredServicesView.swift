@@ -251,14 +251,6 @@ private struct ServiceGroupConfigurationView: View {
                         Text(type.displayName)
                             .font(.body)
                             .fontWeight(.bold)
-                        if settingsStore.isServiceHidden(type) {
-                            Text(localizer.t.settingsHiddenBadge)
-                                .font(.caption2.bold())
-                                .foregroundStyle(.secondary)
-                                .padding(.horizontal, 8)
-                                .padding(.vertical, 3)
-                                .background(Color.secondary.opacity(0.12), in: Capsule())
-                        }
                     }
                     Text(
                         instances.isEmpty
@@ -270,20 +262,6 @@ private struct ServiceGroupConfigurationView: View {
                 }
 
                 Spacer()
-
-                Button {
-                    settingsStore.toggleServiceVisibility(type)
-                    HapticManager.light()
-                } label: {
-                    Image(systemName: settingsStore.isServiceHidden(type) ? "eye.slash" : "eye")
-                        .font(.caption)
-                        .foregroundStyle(settingsStore.isServiceHidden(type) ? .secondary : AppTheme.accent)
-                        .frame(width: 32, height: 32)
-                        .background(settingsStore.isServiceHidden(type) ? Color.secondary.opacity(0.1) : AppTheme.accent.opacity(0.1))
-                        .clipShape(RoundedRectangle(cornerRadius: 8))
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(settingsStore.isServiceHidden(type) ? localizer.t.settingsShowService : localizer.t.settingsHideService)
 
                 HStack(spacing: 6) {
                     Button {

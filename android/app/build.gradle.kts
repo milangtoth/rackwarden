@@ -63,6 +63,8 @@ dependencies {
     implementation("androidx.compose.material3:material3-window-size-class")
     implementation("androidx.compose.material3:material3-adaptive-navigation-suite")
     implementation("androidx.compose.material:material-icons-extended")
+    // Drag and drop for the widgets on Home and Servarr; check for the latest 2.x when building.
+    implementation("sh.calvin.reorderable:reorderable:2.4.3")
 
     // Navigation
     implementation("androidx.navigation:navigation-compose:2.8.6")

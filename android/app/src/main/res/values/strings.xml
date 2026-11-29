@@ -182,7 +182,6 @@
     <string name="home_verifying">Verifying...</string>
     <string name="home_summary_title">Summary</string>
     <string name="home_summary_count">Services • %d connected</string>
-    <string name="home_reorder_services">Reorder services</string>
 
     <!-- Login Screen -->
     <string name="login_title">Connect %s</string>
@@ -236,6 +235,15 @@
     <string name="feedback_copy_details">Copy app details</string>
     <string name="feedback_copied">Copied</string>
     <string name="feedback_footer">Opens a public GitHub issue with your app version and device filled in. Nothing about your services is included.</string>
+    <string name="widget_edit">Edit widgets</string>
+    <string name="widget_add">Add widget</string>
+    <string name="widget_done">Done</string>
+    <string name="widget_remove">Remove widget</string>
+    <string name="widget_move_earlier">Move earlier</string>
+    <string name="widget_move_later">Move later</string>
+    <string name="widget_empty_hint">No widgets yet. Add your services to see them here.</string>
+    <string name="widget_your_services">Your services</string>
+    <string name="widget_add_new_service">Add a new service</string>
     <string name="settings_contacts_label">Contacts</string>
     <string name="settings_version_label">Version</string>
     <string name="settings_update_banner_title">New version available</string>
@@ -249,8 +257,6 @@
     <string name="settings_debug_logs_desc">View logs to troubleshoot connection and parsing issues.</string>
     <string name="settings_disconnect_confirm_title">Disconnect %s?</string>
     <string name="settings_disconnect_confirm_desc">You will need to log in again by entering URL and API Key.</string>
-    <string name="settings_hide_service">Hidden from Home</string>
-    <string name="settings_show_service">Visible on Home</string>
     <string name="settings_hide_service_generic">Hide service</string>
     <string name="settings_show_service_generic">Show service</string>
 
@@ -650,7 +656,6 @@
     <string name="service_instances_empty">No instances yet. Add one to connect.</string>
     <string name="service_instance_label">Instance</string>
     <string name="service_instance_active">Active</string>
-    <string name="settings_hidden_badge">Hidden</string>
     <string name="settings_add_instance">Add instance</string>
     <string name="settings_set_default">Set default</string>
     <string name="settings_delete_instance_title">Delete %1$s?</string>
@@ -1334,8 +1339,6 @@
     <string name="media_quick_setup_title">Quick setup</string>
     <string name="media_quick_setup_subtitle">Add missing ARR services in one tap.</string>
     <string name="media_more_services">+%1$d more services available</string>
-    <string name="media_empty_title">No media services configured</string>
-    <string name="media_empty_body">Add at least one ARR service or qBittorrent to unlock the Media dashboard.</string>
     <string name="media_instances_count">%1$d instances</string>
     <string name="media_open_dashboard">Open dashboard</string>
     <string name="media_version">Version: %1$s</string>

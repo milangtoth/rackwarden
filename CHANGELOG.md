@@ -7,6 +7,9 @@
 - **Send feedback** in Settings: report a problem or suggest an idea as a GitHub issue,
   with the app version and device already filled in, or copy those details to send
   them some other way.
+- **Widgets on Home and Servarr:** new installs start empty. Tap the pencil, or press and
+  hold a card, to add services, remove them or drag them into place. Each instance of a
+  service is its own widget.
 
 ### Changed
 

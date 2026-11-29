@@ -184,12 +184,12 @@ emulator.
 
 | | |
 |---|---|
-| **Add a service** | Tap its card, enter the address and sign in. |
+| **Add a service** | Tap the pencil, then **+**, pick the service, enter the address and sign in. |
 | **Use a proxy login** | Turn on **Forward auth?** before signing in, then connect. |
 | **Skip the service's own login** | Choose **No separate login**, where the service supports it. |
 | **Sign in with OAuth** | Tap **Sign in with OAuth** (Beszel). |
 | **Share one proxy sign-in** | **Settings → Forward auth**, on by default. |
-| **Rearrange or hide services** | Tap **⇅** on Home or Servarr. |
+| **Arrange your widgets** | Tap the pencil on Home or Servarr to add, remove or drag widgets, or press and hold one. |
 | **Move to another device** | Export and import a backup in **Settings**. |
 
 ### Behind a login proxy

@@ -39,7 +39,6 @@ fun ConfiguredServicesScreen(
 ) {
     val instancesByType by viewModel.instancesByType.collectAsStateWithLifecycle()
     val preferredInstanceIdByType by viewModel.preferredInstanceIdByType.collectAsStateWithLifecycle()
-    val hiddenServices by viewModel.hiddenServices.collectAsStateWithLifecycle()
     val serviceOrder by viewModel.serviceOrder.collectAsStateWithLifecycle()
 
     val groupedServices = when (group) {
@@ -110,10 +109,8 @@ fun ConfiguredServicesScreen(
                         type = type,
                         instances = instancesByType[type].orEmpty(),
                         preferredInstanceId = preferredInstanceIdByType[type],
-                        isHidden = hiddenServices.contains(type.name),
                         canMoveUp = index > 0,
                         canMoveDown = index in 0 until serviceOrder.lastIndex,
-                        onToggleVisibility = { viewModel.toggleServiceVisibility(type) },
                         onMoveUp = { viewModel.moveService(type, -1) },
                         onMoveDown = { viewModel.moveService(type, 1) },
                         onAdd = { onNavigateToLogin(type, null) },
@@ -192,10 +189,8 @@ fun ServiceSettingsSection(
     type: ServiceType,
     instances: List<ServiceInstance>,
     preferredInstanceId: String?,
-    isHidden: Boolean,
     canMoveUp: Boolean,
     canMoveDown: Boolean,
-    onToggleVisibility: () -> Unit,
     onMoveUp: () -> Unit,
     onMoveDown: () -> Unit,
     onAdd: () -> Unit,
@@ -254,24 +249,6 @@ fun ServiceSettingsSection(
                             )
                         }
                     }
-                    if (isHidden) {
-                        Spacer(modifier = Modifier.height(6.dp))
-                        Surface(
-                            shape = RoundedCornerShape(999.dp),
-                            color = MaterialTheme.colorScheme.surfaceContainerHighest
-                        ) {
-                            Text(
-                                text = stringResource(R.string.settings_hidden_badge),
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                fontWeight = FontWeight.Bold,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                softWrap = false
-                            )
-                        }
-                    }
                     Text(
                         text = if (instances.isEmpty()) {
                             stringResource(R.string.service_instances_empty)
@@ -294,12 +271,6 @@ fun ServiceSettingsSection(
                         Icon(
                             imageVector = Icons.Default.KeyboardArrowDown,
                             contentDescription = stringResource(R.string.settings_move_down)
-                        )
-                    }
-                    IconButton(onClick = onToggleVisibility) {
-                        Icon(
-                            imageVector = if (isHidden) Icons.Default.VisibilityOff else Icons.Default.Visibility,
-                            contentDescription = if (isHidden) stringResource(R.string.settings_show_service) else stringResource(R.string.settings_hide_service)
                         )
                     }
                 }

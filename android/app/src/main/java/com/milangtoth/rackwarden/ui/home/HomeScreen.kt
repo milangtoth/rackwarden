@@ -1,5 +1,10 @@
 package com.milangtoth.rackwarden.ui.home
 
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import com.milangtoth.rackwarden.domain.model.WidgetTab
+import sh.calvin.reorderable.ReorderableItem
+import sh.calvin.reorderable.rememberReorderableLazyGridState
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import androidx.compose.animation.core.LinearEasing
@@ -102,10 +107,8 @@ fun HomeScreen(
 ) {
     val reachability by viewModel.reachability.collectAsStateWithLifecycle()
     val pinging by viewModel.pinging.collectAsStateWithLifecycle()
-    val connectedCount by viewModel.connectedCount.collectAsStateWithLifecycle()
+    val widgets by viewModel.widgets.collectAsStateWithLifecycle()
     val isTailscaleConnected by viewModel.isTailscaleConnected.collectAsStateWithLifecycle()
-    val hiddenServices by viewModel.hiddenServices.collectAsStateWithLifecycle()
-    val serviceOrder by viewModel.serviceOrder.collectAsStateWithLifecycle()
     val instancesByType by viewModel.instancesByType.collectAsStateWithLifecycle()
     val preferredInstanceIds by viewModel.preferredInstanceIdByType.collectAsStateWithLifecycle()
     val instanceSummaries by viewModel.instanceSummaries.collectAsStateWithLifecycle()
@@ -114,7 +117,25 @@ fun HomeScreen(
 
     val signInNeeds by viewModel.signInNeeds.collectAsStateWithLifecycle()
     var proxySignIn by remember { mutableStateOf<ForwardAuthTarget?>(null) }
-    var showReorderDialog by rememberSaveable { mutableStateOf(false) }
+    var isEditing by rememberSaveable { mutableStateOf(false) }
+    var showAddWidget by rememberSaveable { mutableStateOf(false) }
+    BackHandler(enabled = isEditing) { isEditing = false }
+
+    val instancesById = instancesByType.values.flatten().associateBy { it.id }
+    // Kept here while dragging, so the cards move at once and the saved order follows.
+    var homeWidgets by remember { mutableStateOf(widgets[WidgetTab.HOME]) }
+    LaunchedEffect(widgets) { homeWidgets = widgets[WidgetTab.HOME] }
+    val entries = homeWidgets.mapNotNull { widget -> instancesById[widget.instanceId]?.let { widget to it } }
+    val connectedCount = entries.size
+    val gridState = rememberLazyGridState()
+    val reorderState = rememberReorderableLazyGridState(gridState) { from, to ->
+        val fromIndex = homeWidgets.indexOfFirst { it.id == from.key }
+        val toIndex = homeWidgets.indexOfFirst { it.id == to.key }
+        if (fromIndex >= 0 && toIndex >= 0) {
+            homeWidgets = homeWidgets.toMutableList().apply { add(toIndex, removeAt(fromIndex)) }
+            viewModel.moveWidget(from.key as String, toIndex, WidgetTab.HOME)
+        }
+    }
 
     val lifecycleOwner = LocalLifecycleOwner.current
     LaunchedEffect(Unit) {
@@ -130,10 +151,9 @@ fun HomeScreen(
     LaunchedEffect(Unit) {
         snapshotFlow {
             // Construct refresh key INSIDE snapshotFlow so Compose tracks all dependencies
-            serviceOrder.map { type ->
-                val id = preferredInstanceIds[type]
-                "${type.name}:$id"
-            }.joinToString("|")
+            entries.map { (_, instance) ->
+                "${instance.id}:${preferredInstanceIds[instance.type]}"
+            }.sorted().joinToString("|")
         }
         .distinctUntilChanged()
         .debounce(1500L)
@@ -143,10 +163,9 @@ fun HomeScreen(
         }
     }
 
-    val visibleTypes = serviceOrder.filter { it.isHomeService && !hiddenServices.contains(it.name) }
     val hasConfiguredPangolin = instancesByType[ServiceType.PANGOLIN].orEmpty().isNotEmpty()
-    val hasUnreachableInstance = visibleTypes
-        .flatMap { instancesByType[it].orEmpty() }
+    val hasUnreachableInstance = entries
+        .map { it.second }
         .any { instance ->
             val r = reachability[instance.id]
             val s = instanceSummaries[instance.id]
@@ -171,6 +190,7 @@ fun HomeScreen(
     ) { paddingValues ->
         LazyVerticalGrid(
             columns = GridCells.Fixed(2),
+            state = gridState,
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues)
@@ -180,7 +200,14 @@ fun HomeScreen(
             contentPadding = PaddingValues(bottom = 24.dp, top = 16.dp)
         ) {
             item(span = { GridItemSpan(maxLineSpan) }) {
-                LauncherHeader(stringResource(R.string.app_name), connectedCount) { showReorderDialog = true }
+                LauncherHeader(
+                    title = stringResource(R.string.app_name),
+                    count = connectedCount,
+                    isEditing = isEditing,
+                    onEdit = { isEditing = true },
+                    onAdd = { showAddWidget = true },
+                    onDone = { isEditing = false }
+                )
             }
 
             if (showVpnShortcut) {
@@ -189,19 +216,24 @@ fun HomeScreen(
                 }
             }
 
-            visibleTypes.forEach { type ->
-                val instances = instancesByType[type].orEmpty()
+            if (entries.isEmpty()) {
+                item(span = { GridItemSpan(maxLineSpan) }) {
+                    WidgetEmptyState(onAdd = { showAddWidget = true })
+                }
+            }
 
-                if (instances.isEmpty()) {
-                    item {
-                        ConnectInstanceCard(
-                            type = type,
-    
-                            onClick = { onNavigateToLogin(type, null) }
-                        )
-                    }
-                } else {
-                    items(instances, key = { it.id }) { instance ->
+            items(entries, key = { it.first.id }) { (widget, instance) ->
+                val type = instance.type
+                ReorderableItem(reorderState, key = widget.id) { isDragging ->
+                    WidgetFrame(
+                        isEditing = isEditing,
+                        isDragging = isDragging,
+                        onEnterEditing = { isEditing = true },
+                        onRemove = { viewModel.removeWidget(widget.id, WidgetTab.HOME) },
+                        onMoveEarlier = { viewModel.moveWidgetBy(widget.id, -1, WidgetTab.HOME) },
+                        onMoveLater = { viewModel.moveWidgetBy(widget.id, 1, WidgetTab.HOME) },
+                        dragHandle = Modifier.longPressDraggableHandle(enabled = isEditing)
+                    ) {
                         InstanceCard(
                             type = type,
                             instance = instance,
@@ -211,6 +243,7 @@ fun HomeScreen(
                             isSummaryLoading = summaryLoadingIds.contains(instance.id),
                             isRefreshing = refreshingInstanceIds.contains(instance.id),
                             onOpen = {
+                                if (isEditing) return@InstanceCard
                                 when (val need = signInNeeds[instance.id]) {
                                     is ServicesRepository.SignInNeed.Proxy -> proxySignIn = need.target
                                     ServicesRepository.SignInNeed.Service -> onNavigateToLogin(type, instance.id)
@@ -218,13 +251,13 @@ fun HomeScreen(
                                 }
                             },
                             needsSignIn = instance.id in signInNeeds,
-                            onRefresh = { viewModel.checkReachability(instance.id, force = true) }
+                            onRefresh = { if (!isEditing) viewModel.checkReachability(instance.id, force = true) }
                         )
                     }
                 }
             }
 
-            item(span = { GridItemSpan(maxLineSpan) }) {
+            if (entries.isNotEmpty()) item(span = { GridItemSpan(maxLineSpan) }) {
                 Text(
                     text = stringResource(R.string.home_summary_count).format(connectedCount),
                     style = MaterialTheme.typography.bodySmall,
@@ -247,14 +280,20 @@ fun HomeScreen(
         )
     }
 
-    if (showReorderDialog) {
-        ServiceOrderDialog(
-            serviceOrder = serviceOrder.filter { it.isHomeService },
-            hiddenServices = hiddenServices,
-            onMoveUp = { type -> viewModel.moveService(type, -1) },
-            onMoveDown = { type -> viewModel.moveService(type, 1) },
-            onToggleVisibility = { type -> viewModel.toggleServiceVisibility(type) },
-            onDismiss = { showReorderDialog = false }
+    if (showAddWidget) {
+        AddWidgetSheet(
+            available = instancesByType.filterKeys { it.isHomeService }.values.flatten()
+                .filterNot { widgets.contains(it.id, WidgetTab.HOME) },
+            serviceTypes = WidgetTab.HOME.serviceTypes,
+            onAddExisting = { instance ->
+                viewModel.addWidget(instance.id, WidgetTab.HOME)
+                showAddWidget = false
+            },
+            onAddNew = { type ->
+                showAddWidget = false
+                onNavigateToLogin(type, null)
+            },
+            onDismiss = { showAddWidget = false }
         )
     }
 }
@@ -489,57 +528,6 @@ internal fun InstanceCard(
 }
 
 @Composable
-internal fun ConnectInstanceCard(
-    type: ServiceType,
-    onClick: () -> Unit
-) {
-    Surface(
-        shape = RoundedCornerShape(18.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerLow
-    ) {
-        Column(
-            modifier = Modifier
-                .clickable(onClick = onClick)
-                .heightIn(min = LauncherCardHeight)
-                .padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                ServiceIcon(
-                    type = type,
-                    size = 52.dp,
-                    cornerRadius = 13.dp,
-                    modifier = Modifier.size(52.dp)
-                )
-
-                Spacer(modifier = Modifier.weight(1f))
-            }
-
-            Column {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Text(
-                        text = stringResource(R.string.home_connect_service, type.displayName),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f, fill = false)
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(6.dp))
-        }
-    }
-}
-
-@Composable
 fun TailscaleCard(isConnected: Boolean) {
     val context = LocalContext.current
 
@@ -626,85 +614,3 @@ fun TailscaleCard(isConnected: Boolean) {
 }
 
 
-@Composable
-private fun ServiceOrderDialog(
-    serviceOrder: List<ServiceType>,
-    hiddenServices: Set<String>,
-    onMoveUp: (ServiceType) -> Unit,
-    onMoveDown: (ServiceType) -> Unit,
-    onToggleVisibility: (ServiceType) -> Unit,
-    onDismiss: () -> Unit
-) {
-    androidx.compose.material3.AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.home_reorder_services)) },
-        text = {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(max = 420.dp)
-                    .verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                serviceOrder.forEachIndexed { index, type ->
-                    val isHidden = hiddenServices.contains(type.name)
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Column(
-                            modifier = Modifier.weight(1f),
-                            verticalArrangement = Arrangement.spacedBy(4.dp)
-                        ) {
-                            Text(
-                                text = type.displayName,
-                                style = MaterialTheme.typography.bodyLarge,
-                                fontWeight = FontWeight.SemiBold
-                            )
-                            if (isHidden) {
-                                Text(
-                                    text = stringResource(R.string.settings_hidden_badge),
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                            }
-                        }
-                        IconButton(onClick = { onToggleVisibility(type) }) {
-                            Icon(
-                                imageVector = if (isHidden) Icons.Default.VisibilityOff else Icons.Default.Visibility,
-                                contentDescription = stringResource(
-                                    if (isHidden) R.string.settings_show_service_generic else R.string.settings_hide_service_generic
-                                )
-                            )
-                        }
-                        IconButton(
-                            onClick = { onMoveUp(type) },
-                            enabled = index > 0
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.KeyboardArrowUp,
-                                contentDescription = stringResource(R.string.settings_move_up)
-                            )
-                        }
-                        IconButton(
-                            onClick = { onMoveDown(type) },
-                            enabled = index < serviceOrder.lastIndex
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.KeyboardArrowDown,
-                                contentDescription = stringResource(R.string.settings_move_down)
-                            )
-                        }
-                    }
-                }
-            }
-        },
-        confirmButton = {
-            androidx.compose.material3.TextButton(onClick = onDismiss) {
-                Text(stringResource(R.string.close))
-            }
-        }
-    )
-}

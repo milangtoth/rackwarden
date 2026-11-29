@@ -97,9 +97,6 @@ class SettingsViewModel @Inject constructor(
     val languageMode: StateFlow<LanguageMode> = localPreferencesRepository.languageMode
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), LanguageMode.ENGLISH)
 
-    val hiddenServices: StateFlow<Set<String>> = localPreferencesRepository.hiddenServices
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptySet())
-
     val appIcon: StateFlow<AppIconOption> = localPreferencesRepository.appIcon
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), AppIconOption.DEFAULT)
 
@@ -157,12 +154,6 @@ class SettingsViewModel @Inject constructor(
             } finally {
                 _appIconApplying.value = false
             }
-        }
-    }
-
-    fun toggleServiceVisibility(type: ServiceType) {
-        viewModelScope.launch {
-            localPreferencesRepository.toggleServiceVisibility(type.name)
         }
     }
 

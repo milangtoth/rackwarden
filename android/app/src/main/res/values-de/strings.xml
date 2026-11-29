@@ -230,7 +230,6 @@
     <string name="home_verifying">Verifizieren...</string>
     <string name="home_summary_title">Zusammenfassung</string>
     <string name="home_summary_count">Dienste • %d verbunden</string>
-    <string name="home_reorder_services">Dienste neu anordnen</string>
 
     <!-- Login Screen -->
     <string name="login_title">%s verbinden</string>
@@ -270,6 +269,15 @@
     <string name="feedback_copy_details">App-Details kopieren</string>
     <string name="feedback_copied">Kopiert</string>
     <string name="feedback_footer">Öffnet ein öffentliches GitHub-Issue mit App-Version und Gerät. Zu deinen Diensten wird nichts mitgeschickt.</string>
+    <string name="widget_edit">Widgets bearbeiten</string>
+    <string name="widget_add">Widget hinzufügen</string>
+    <string name="widget_done">Fertig</string>
+    <string name="widget_remove">Widget entfernen</string>
+    <string name="widget_move_earlier">Nach vorne</string>
+    <string name="widget_move_later">Nach hinten</string>
+    <string name="widget_empty_hint">Noch keine Widgets. Füge deine Dienste hinzu, um sie hier zu sehen.</string>
+    <string name="widget_your_services">Deine Dienste</string>
+    <string name="widget_add_new_service">Neuen Dienst hinzufügen</string>
     <string name="settings_contacts_label">Kontakte</string>
     <string name="settings_version_label">Version</string>
     <string name="settings_update_banner_title">Neue Version verfügbar</string>
@@ -283,8 +291,6 @@
     <string name="settings_debug_logs_desc">Logs anzeigen, um Verbindungs- und Parsing-Probleme zu beheben.</string>
     <string name="settings_disconnect_confirm_title">%s trennen?</string>
     <string name="settings_disconnect_confirm_desc">Sie müssen sich erneut anmelden, indem Sie die URL und den API-Key eingeben.</string>
-    <string name="settings_hide_service">Von Start ausgeblendet</string>
-    <string name="settings_show_service">Auf Start sichtbar</string>
     <string name="settings_hide_service_generic">Dienst ausblenden</string>
     <string name="settings_show_service_generic">Dienst anzeigen</string>
 
@@ -518,7 +524,6 @@
     <string name="service_instances_empty">Noch keine Instanzen. Fügen Sie eine hinzu, um sich zu verbinden.</string>
     <string name="service_instance_label">Instanz</string>
     <string name="service_instance_active">Aktiv</string>
-    <string name="settings_hidden_badge">Ausgeblendet</string>
     <string name="settings_add_instance">Instanz hinzufügen</string>
     <string name="settings_set_default">Als Standard setzen</string>
     <string name="settings_delete_instance_title">%1$s löschen?</string>
@@ -1074,8 +1079,6 @@
     <string name="media_quick_setup_title">Schnellsetup</string>
     <string name="media_quick_setup_subtitle">Fehlende ARR-Dienste mit einem Tap hinzufügen.</string>
     <string name="media_more_services">+%1$d weitere Dienste verfügbar</string>
-    <string name="media_empty_title">Keine Media-Dienste konfiguriert</string>
-    <string name="media_empty_body">Fügen Sie mindestens einen ARR-Dienst oder qBittorrent hinzu, um Media zu aktivieren.</string>
     <string name="media_instances_count">%1$d Instanzen</string>
     <string name="media_open_dashboard">Dashboard öffnen</string>
     <string name="media_version">Version: %1$s</string>

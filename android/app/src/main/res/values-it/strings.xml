@@ -239,7 +239,6 @@
     <string name="home_verifying">Verifica in corso...</string>
     <string name="home_summary_title">Riepilogo</string>
     <string name="home_summary_count">Servizi • %d connessi</string>
-    <string name="home_reorder_services">Riordina servizi</string>
 
     <!-- Login Screen -->
     <string name="login_title">Connetti %s</string>
@@ -277,6 +276,15 @@
     <string name="feedback_copy_details">Copia i dettagli dell\'app</string>
     <string name="feedback_copied">Copiato</string>
     <string name="feedback_footer">Apre una segnalazione pubblica su GitHub con la versione dell\'app e il dispositivo già compilati. Non viene incluso nulla sui tuoi servizi.</string>
+    <string name="widget_edit">Modifica widget</string>
+    <string name="widget_add">Aggiungi widget</string>
+    <string name="widget_done">Fine</string>
+    <string name="widget_remove">Rimuovi widget</string>
+    <string name="widget_move_earlier">Sposta prima</string>
+    <string name="widget_move_later">Sposta dopo</string>
+    <string name="widget_empty_hint">Ancora nessun widget. Aggiungi i tuoi servizi per vederli qui.</string>
+    <string name="widget_your_services">I tuoi servizi</string>
+    <string name="widget_add_new_service">Aggiungi un nuovo servizio</string>
     <string name="settings_contacts_label">Contatti</string>
     <string name="settings_version_label">Versione</string>
     <string name="settings_update_banner_title">Nuova versione disponibile</string>
@@ -290,8 +298,6 @@
     <string name="settings_debug_logs_desc">Visualizza i log per risolvere problemi di connessione e parsing.</string>
     <string name="settings_disconnect_confirm_title">Disconnettere %s?</string>
     <string name="settings_disconnect_confirm_desc">Dovrai rieffettuare l\'accesso inserendo URL e API Key.</string>
-    <string name="settings_hide_service">Nascosto dalla Home</string>
-    <string name="settings_show_service">Visibile nella Home</string>
     <string name="settings_hide_service_generic">Nascondi servizio</string>
     <string name="settings_show_service_generic">Mostra servizio</string>
 
@@ -587,7 +593,6 @@
     <string name="service_instances_empty">Nessuna istanza ancora. Aggiungine una per connetterti.</string>
     <string name="service_instance_label">Istanza</string>
     <string name="service_instance_active">Attiva</string>
-    <string name="settings_hidden_badge">Nascosto</string>
     <string name="settings_add_instance">Aggiungi istanza</string>
     <string name="settings_set_default">Imposta default</string>
     <string name="settings_delete_instance_title">Eliminare %1$s?</string>
@@ -1097,8 +1102,6 @@
     <string name="media_quick_setup_title">Setup rapido</string>
     <string name="media_quick_setup_subtitle">Aggiungi i servizi ARR mancanti con un tap.</string>
     <string name="media_more_services">+%1$d altri servizi disponibili</string>
-    <string name="media_empty_title">Nessun servizio media configurato</string>
-    <string name="media_empty_body">Aggiungi almeno un servizio ARR o qBittorrent per sbloccare la dashboard Media.</string>
     <string name="media_instances_count">%1$d istanze</string>
     <string name="media_open_dashboard">Apri dashboard</string>
     <string name="media_version">Versione: %1$s</string>

@@ -7,6 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		248B3C55E229B423EA042983 /* WidgetLayoutTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF446FE997E9153B51034A1B /* WidgetLayoutTests.swift */; };
+		DE9BF8B0E8A7F276FA7F4D18 /* WidgetLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = BACA41F6AB249FCBC1113B31 /* WidgetLayout.swift */; };
 		0E4C9ED9379F817DBA2FF77D /* FeedbackTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19DAABA6876668D2563BEA51 /* FeedbackTests.swift */; };
 		7C8FEC8814BFA679CDB03B94 /* Feedback.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E921EA059C1D29D6CEC2AC2 /* Feedback.swift */; };
 		7AC3E5500000000000000BB5 /* LauncherComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7AC3E5500000000000000FB5 /* LauncherComponents.swift */; };
@@ -230,6 +232,8 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		EF446FE997E9153B51034A1B /* WidgetLayoutTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetLayoutTests.swift; sourceTree = "<group>"; };
+		BACA41F6AB249FCBC1113B31 /* WidgetLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetLayout.swift; sourceTree = "<group>"; };
 		19DAABA6876668D2563BEA51 /* FeedbackTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedbackTests.swift; sourceTree = "<group>"; };
 		5E921EA059C1D29D6CEC2AC2 /* Feedback.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Feedback.swift; sourceTree = "<group>"; };
 		7AC3E5500000000000000FB5 /* LauncherComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LauncherComponents.swift; sourceTree = "<group>"; };
@@ -705,6 +709,7 @@
 				95AC46B2418C37382FC7EAB9 /* LoadableState.swift */,
 				C226A2E333FD0452D26FF967 /* PiholeDomain.swift */,
 				334BAFC4A25FD83F52E9CDD0 /* ServiceConnection.swift */,
+				BACA41F6AB249FCBC1113B31 /* WidgetLayout.swift */,
 				7E6FEE939313E58D34CE4BDB /* ServiceType.swift */,
 				3A1C2051810E696AD09E6C3B /* AdGuardHome */,
 				9C3998846D55F959084051D2 /* Beszel */,
@@ -1299,6 +1304,7 @@
 				7AC3E5500000000000000FB4 /* DockgeTests.swift */,
 				7AC3E5500000000000000FB3 /* ScrutinyTests.swift */,
 				7AC3E5500000000000000FAA /* TrueNASClientTests.swift */,
+				EF446FE997E9153B51034A1B /* WidgetLayoutTests.swift */,
 				19DAABA6876668D2563BEA51 /* FeedbackTests.swift */,
 				7AC3E5500000000000000FA5 /* TwoFactorTests.swift */,
 				7AC3E5500000000000000FA2 /* AccessProfileTests.swift */,
@@ -1668,6 +1674,7 @@
 				7AC3E5500000000000000BA7 /* ForwardAuthSheet.swift in Sources */,
 				7AC3E5500000000000000BA9 /* ForwardAuthSection.swift in Sources */,
 				7AC3E5500000000000000BA4 /* TwoFactorSheet.swift in Sources */,
+				DE9BF8B0E8A7F276FA7F4D18 /* WidgetLayout.swift in Sources */,
 				E6E04DD8242F5252CD32CCAB /* ServiceType.swift in Sources */,
 				BAA4219103CC83A339C434BD /* ServicesStore.swift in Sources */,
 				7EBB5603EC5B23E166D98E33 /* SettingsStore.swift in Sources */,
@@ -1705,6 +1712,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				248B3C55E229B423EA042983 /* WidgetLayoutTests.swift in Sources */,
 				0E4C9ED9379F817DBA2FF77D /* FeedbackTests.swift in Sources */,
 				83C02FB2B277928F3C9E720A /* BackupModelsTests.swift in Sources */,
 				D76DF8769FE2AE2032847D05 /* FormattersTests.swift in Sources */,

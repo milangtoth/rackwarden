@@ -1,5 +1,13 @@
 package com.milangtoth.rackwarden.ui.media
 
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import com.milangtoth.rackwarden.domain.model.WidgetTab
+import com.milangtoth.rackwarden.ui.home.AddWidgetSheet
+import com.milangtoth.rackwarden.ui.home.WidgetEmptyState
+import com.milangtoth.rackwarden.ui.home.WidgetFrame
+import sh.calvin.reorderable.ReorderableItem
+import sh.calvin.reorderable.rememberReorderableLazyGridState
 import android.content.ClipData
 import android.content.Intent
 import android.widget.Toast
@@ -110,7 +118,6 @@ import com.milangtoth.rackwarden.R
 import com.milangtoth.rackwarden.data.repository.ServicesRepository
 import com.milangtoth.rackwarden.ui.forwardauth.ForwardAuthDialog
 import com.milangtoth.rackwarden.ui.forwardauth.ForwardAuthTarget
-import com.milangtoth.rackwarden.ui.home.ConnectInstanceCard
 import com.milangtoth.rackwarden.ui.home.HomeViewModel
 import com.milangtoth.rackwarden.ui.home.InstanceCard
 import com.milangtoth.rackwarden.ui.home.LauncherHeader
@@ -148,43 +155,42 @@ fun MediaArrScreen(
     val instancesByType by viewModel.instancesByType.collectAsStateWithLifecycle()
     val reachability by viewModel.reachability.collectAsStateWithLifecycle()
     val pinging by viewModel.pinging.collectAsStateWithLifecycle()
-    val hiddenServices by viewModel.hiddenServices.collectAsStateWithLifecycle()
-    val mediaOrder by viewModel.mediaServiceOrder.collectAsStateWithLifecycle()
+    val widgets by viewModel.widgets.collectAsStateWithLifecycle()
     val tutorialDismissed by viewModel.tutorialDismissed.collectAsStateWithLifecycle()
     val tailscaleConnected by viewModel.isTailscaleConnected.collectAsStateWithLifecycle()
     val cardPreviewState by viewModel.cardPreviewState.collectAsStateWithLifecycle()
 
     val signInNeeds by viewModel.signInNeeds.collectAsStateWithLifecycle()
     var proxySignIn by remember { mutableStateOf<ForwardAuthTarget?>(null) }
-    var showReorderDialog by rememberSaveable { mutableStateOf(false) }
+    var isEditing by rememberSaveable { mutableStateOf(false) }
+    var showAddWidget by rememberSaveable { mutableStateOf(false) }
+    BackHandler(enabled = isEditing) { isEditing = false }
 
     LaunchedEffect(Unit) {
         viewModel.refresh()
     }
 
-    val configuredTypes = mediaOrder.filter { instancesByType[it].orEmpty().isNotEmpty() }
-    val unconfiguredTypes = mediaOrder.filter { instancesByType[it].orEmpty().isEmpty() }
-    val firstUnconfiguredType = unconfiguredTypes.firstOrNull()
-    val connectedMediaCount = configuredTypes.sumOf { instancesByType[it].orEmpty().size }
-    val hasUnreachable = configuredTypes
-        .flatMap { instancesByType[it].orEmpty() }
-        .any { reachability[it.id] == false }
-
-    val context = LocalContext.current
-
-    // Build grid entries: each service type becomes either a disconnected card or one card per instance
-    val gridEntries = mediaOrder.flatMap { type ->
-        val instances = instancesByType[type].orEmpty()
-        if (instances.isEmpty()) {
-            listOf(MediaGridEntry.Disconnected(type))
-        } else {
-            instances.map { MediaGridEntry.Connected(type, it) }
+    val instancesById = instancesByType.values.flatten().associateBy { it.id }
+    // Kept here while dragging, so the cards move at once and the saved order follows.
+    var servarrWidgets by remember { mutableStateOf(widgets[WidgetTab.SERVARR]) }
+    LaunchedEffect(widgets) { servarrWidgets = widgets[WidgetTab.SERVARR] }
+    val entries = servarrWidgets.mapNotNull { widget -> instancesById[widget.instanceId]?.let { widget to it } }
+    val connectedMediaCount = entries.size
+    val hasUnreachable = entries.any { reachability[it.second.id] == false }
+    val gridState = rememberLazyGridState()
+    val reorderState = rememberReorderableLazyGridState(gridState) { from, to ->
+        val fromIndex = servarrWidgets.indexOfFirst { it.id == from.key }
+        val toIndex = servarrWidgets.indexOfFirst { it.id == to.key }
+        if (fromIndex >= 0 && toIndex >= 0) {
+            servarrWidgets = servarrWidgets.toMutableList().apply { add(toIndex, removeAt(fromIndex)) }
+            viewModel.moveWidget(from.key as String, toIndex)
         }
     }
 
     Scaffold(containerColor = MaterialTheme.colorScheme.background) { paddingValues ->
         LazyVerticalGrid(
             columns = GridCells.Fixed(2),
+            state = gridState,
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues)
@@ -194,7 +200,14 @@ fun MediaArrScreen(
             contentPadding = PaddingValues(bottom = 24.dp, top = 16.dp)
         ) {
             item(span = { GridItemSpan(maxLineSpan) }) {
-                LauncherHeader(stringResource(R.string.nav_media), connectedMediaCount) { showReorderDialog = true }
+                LauncherHeader(
+                    title = stringResource(R.string.nav_media),
+                    count = connectedMediaCount,
+                    isEditing = isEditing,
+                    onEdit = { isEditing = true },
+                    onAdd = { showAddWidget = true },
+                    onDone = { isEditing = false }
+                )
             }
 
             if (!tutorialDismissed) {
@@ -238,11 +251,8 @@ fun MediaArrScreen(
                                 horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
                                 FilledTonalButton(
-                                    onClick = {
-                                        firstUnconfiguredType?.let { type -> onNavigateToLogin(type, null) }
-                                    },
-                                    modifier = Modifier.weight(1f),
-                                    enabled = firstUnconfiguredType != null
+                                    onClick = { showAddWidget = true },
+                                    modifier = Modifier.weight(1f)
                                 ) {
                                     Text(
                                         text = stringResource(R.string.media_tutorial_action_configure),
@@ -270,55 +280,32 @@ fun MediaArrScreen(
                 item(span = { GridItemSpan(maxLineSpan) }) { TailscaleCard(isConnected = tailscaleConnected) }
             }
 
-            if (gridEntries.isEmpty()) {
+            if (entries.isEmpty()) {
                 item(span = { GridItemSpan(maxLineSpan) }) {
-                    Surface(
-                        shape = RoundedCornerShape(16.dp),
-                        color = MaterialTheme.colorScheme.surfaceContainer
-                    ) {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(22.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            Text(
-                                text = stringResource(R.string.media_empty_title),
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold
-                            )
-                            Text(
-                                text = stringResource(R.string.media_empty_body),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                            FilledTonalButton(onClick = {
-                                firstUnconfiguredType?.let { type -> onNavigateToLogin(type, null) }
-                            }, enabled = firstUnconfiguredType != null) {
-                                Text(stringResource(R.string.settings_add_instance))
-                            }
-                        }
-                    }
+                    WidgetEmptyState(onAdd = { showAddWidget = true })
                 }
             }
 
-            gridItems(gridEntries, key = { it.key }) { entry ->
-                when (entry) {
-                    is MediaGridEntry.Disconnected -> ConnectInstanceCard(
-                        type = entry.type,
-                        onClick = { onNavigateToLogin(entry.type, null) }
-                    )
-                    is MediaGridEntry.Connected -> {
-                        val instance = entry.instance
-                        val previewState = cardPreviewState[instance.id]
-                        val metrics = previewState?.preview?.metrics.orEmpty()
-                        val reachable = reachability[instance.id]
-                        LaunchedEffect(instance.id, reachable) {
-                            if (reachable == true) viewModel.requestCardPreview(instance.id)
-                        }
+            gridItems(entries, key = { it.first.id }) { (widget, instance) ->
+                val type = instance.type
+                val previewState = cardPreviewState[instance.id]
+                val metrics = previewState?.preview?.metrics.orEmpty()
+                val reachable = reachability[instance.id]
+                LaunchedEffect(instance.id, reachable) {
+                    if (reachable == true) viewModel.requestCardPreview(instance.id)
+                }
+                ReorderableItem(reorderState, key = widget.id) { isDragging ->
+                    WidgetFrame(
+                        isEditing = isEditing,
+                        isDragging = isDragging,
+                        onEnterEditing = { isEditing = true },
+                        onRemove = { viewModel.removeWidget(widget.id) },
+                        onMoveEarlier = { viewModel.moveWidgetBy(widget.id, -1) },
+                        onMoveLater = { viewModel.moveWidgetBy(widget.id, 1) },
+                        dragHandle = Modifier.longPressDraggableHandle(enabled = isEditing)
+                    ) {
                         InstanceCard(
-                            type = entry.type,
+                            type = type,
                             instance = instance,
                             isReachable = reachable,
                             isPinging = pinging[instance.id] == true,
@@ -327,13 +314,14 @@ fun MediaArrScreen(
                             isSummaryLoading = previewState?.isLoading == true && metrics.isEmpty(),
                             isRefreshing = false,
                             onOpen = {
+                                if (isEditing) return@InstanceCard
                                 when (val need = signInNeeds[instance.id]) {
                                     is ServicesRepository.SignInNeed.Proxy -> proxySignIn = need.target
-                                    ServicesRepository.SignInNeed.Service -> onNavigateToLogin(entry.type, instance.id)
-                                    null -> onNavigateToService(entry.type, instance.id)
+                                    ServicesRepository.SignInNeed.Service -> onNavigateToLogin(type, instance.id)
+                                    null -> onNavigateToService(type, instance.id)
                                 }
                             },
-                            onRefresh = { viewModel.refreshInstance(instance.id) },
+                            onRefresh = { if (!isEditing) viewModel.refreshInstance(instance.id) },
                             needsSignIn = instance.id in signInNeeds,
                             detail = metrics.drop(1).joinToString(" • ") { "${it.label} ${it.value}" }
                                 .ifEmpty { previewState?.preview?.headline }
@@ -356,104 +344,22 @@ fun MediaArrScreen(
         )
     }
 
-    if (showReorderDialog) {
-        MediaServiceOrderDialog(
-            serviceOrder = viewModel.serviceOrder.collectAsStateWithLifecycle().value.filter { it.isArrStack },
-            hiddenServices = hiddenServices,
-            onMoveUp = { type -> viewModel.moveMediaService(type, -1) },
-            onMoveDown = { type -> viewModel.moveMediaService(type, 1) },
-            onToggleVisibility = { type -> viewModel.toggleServiceVisibility(type) },
-            onDismiss = { showReorderDialog = false }
+    if (showAddWidget) {
+        AddWidgetSheet(
+            available = instancesByType.filterKeys { it.isArrStack }.values.flatten()
+                .filterNot { widgets.contains(it.id, WidgetTab.SERVARR) },
+            serviceTypes = WidgetTab.SERVARR.serviceTypes,
+            onAddExisting = { instance ->
+                viewModel.addWidget(instance.id)
+                showAddWidget = false
+            },
+            onAddNew = { type ->
+                showAddWidget = false
+                onNavigateToLogin(type, null)
+            },
+            onDismiss = { showAddWidget = false }
         )
     }
-}
-
-private sealed class MediaGridEntry(val key: String) {
-    class Disconnected(val type: ServiceType) : MediaGridEntry("disconnected-${type.name}")
-    class Connected(val type: ServiceType, val instance: ServiceInstance) : MediaGridEntry("connected-${instance.id}")
-}
-
-@Composable
-private fun MediaServiceOrderDialog(
-    serviceOrder: List<ServiceType>,
-    hiddenServices: Set<String>,
-    onMoveUp: (ServiceType) -> Unit,
-    onMoveDown: (ServiceType) -> Unit,
-    onToggleVisibility: (ServiceType) -> Unit,
-    onDismiss: () -> Unit
-) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.home_reorder_services)) },
-        text = {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(max = 420.dp)
-                    .verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                serviceOrder.forEachIndexed { index, type ->
-                    val isHidden = hiddenServices.contains(type.name)
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Column(
-                            modifier = Modifier.weight(1f),
-                            verticalArrangement = Arrangement.spacedBy(4.dp)
-                        ) {
-                            Text(
-                                text = mediaServiceDisplayName(type),
-                                style = MaterialTheme.typography.bodyLarge,
-                                fontWeight = FontWeight.SemiBold
-                            )
-                            if (isHidden) {
-                                Text(
-                                    text = stringResource(R.string.settings_hidden_badge),
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                            }
-                        }
-                        IconButton(onClick = { onToggleVisibility(type) }) {
-                            Icon(
-                                imageVector = if (isHidden) Icons.Default.VisibilityOff else Icons.Default.Visibility,
-                                contentDescription = stringResource(
-                                    if (isHidden) R.string.settings_show_service_generic else R.string.settings_hide_service_generic
-                                )
-                            )
-                        }
-                        IconButton(
-                            onClick = { onMoveUp(type) },
-                            enabled = index > 0
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.KeyboardArrowUp,
-                                contentDescription = stringResource(R.string.settings_move_up)
-                            )
-                        }
-                        IconButton(
-                            onClick = { onMoveDown(type) },
-                            enabled = index < serviceOrder.lastIndex
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.KeyboardArrowDown,
-                                contentDescription = stringResource(R.string.settings_move_down)
-                            )
-                        }
-                    }
-                }
-            }
-        },
-        confirmButton = {
-            TextButton(onClick = onDismiss) {
-                Text(stringResource(R.string.close))
-            }
-        }
-    )
 }
 
 @Composable
