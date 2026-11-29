@@ -32,7 +32,7 @@ even when they sit behind a login proxy.
 ---
 
 > [!NOTE]
-> Only the iOS app has a download so far. Version 2.0.0 for Android can be built from source.
+> Version 2.0.0 is out for iOS and Android.
 > The project folders still use the Homelab name.
 
 ## Why
@@ -165,8 +165,21 @@ Then open `HomelabSwift/Homelab.xcodeproj`, choose your device and press **⌘R*
 
 ### Android
 
-There is no download yet. Open `HomelabAndroid` in Android Studio, let Gradle sync, and run it on a device or
-emulator with Android 8.0 or later.
+Download **Rackwarden-x.y.z.apk** from the
+[latest release](https://github.com/milangtoth/Rackwarden/releases/latest) and open it on
+your phone. You need Android 8.0 or later, and Android asks you to allow installing apps
+from your browser or file manager.
+
+Coming from Homelab 1.6.2? Rackwarden is a separate app, so export a backup in Homelab
+first and import it in Rackwarden.
+
+<details>
+<summary>Build it yourself</summary>
+
+Open `HomelabAndroid` in Android Studio, let Gradle sync, and run it on a device or
+emulator.
+
+</details>
 
 ## Usage
 

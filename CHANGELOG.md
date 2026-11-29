@@ -2,8 +2,7 @@
 
 ## 2.0.0
 
-The first release under the Rackwarden name. Released for iOS; the Android version can
-be built from source but has no download yet.
+The first release under the Rackwarden name, for iOS and Android.
 
 ### New
 
@@ -35,8 +34,10 @@ be built from source but has no download yet.
 
 ### Updating from 1.6.2
 
-- Saved services stay when you update an app with the same bundle ID. Otherwise,
-  move them with a backup.
+- On iOS, saved services stay when you update an app with the same bundle ID.
+  Otherwise, move them with a backup.
+- On Android, Rackwarden is a new app (`com.milangtoth.rackwarden`) and does not
+  update Homelab 1.6.2. Move your services with a backup.
 - Backups from 1.6.2 can be imported. Backups from 2.0.0 also open in 1.6.2, which
   skips Scrutiny, Dockge and forward auth settings.
 - Backups keep custom proxy headers but never proxy sessions, so you sign in to the
