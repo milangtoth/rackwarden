@@ -22,6 +22,7 @@ struct SettingsView: View {
     @State private var debugAuthError: String? = nil
     @State private var confirmsProxySignOut = false
     @State private var isSigningOutOfProxies = false
+    @State private var copiedFeedbackDetails = false
     var body: some View {
         NavigationStack {
             ZStack {
@@ -48,6 +49,7 @@ struct SettingsView: View {
                             securitySection
                             forwardAuthSection
                             backupSection
+                            feedbackSection
                             contactsSection
                             debugSection
                             versionSection
@@ -300,6 +302,85 @@ struct SettingsView: View {
         case .green:
             return localizer.t.settingsAppIconGreen
         }
+    }
+
+    private var feedbackSection: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(localizer.t.settingsFeedback.sentenceCased())
+                .font(.caption2)
+                .fontWeight(.bold)
+                .foregroundStyle(AppTheme.accent)
+                .padding(.leading, 8)
+                .padding(.top, 16)
+
+            VStack(spacing: 0) {
+                feedbackRow(localizer.t.feedbackReportProblem, systemImage: "exclamationmark.bubble") {
+                    open(.problem)
+                }
+                Divider().padding(.leading, 72)
+                feedbackRow(localizer.t.feedbackSuggestIdea, systemImage: "lightbulb") {
+                    open(.idea)
+                }
+                Divider().padding(.leading, 72)
+                feedbackRow(
+                    copiedFeedbackDetails ? localizer.t.feedbackCopied : localizer.t.feedbackCopyDetails,
+                    systemImage: copiedFeedbackDetails ? "checkmark" : "doc.on.doc",
+                    showsChevron: false
+                ) {
+                    UIPasteboard.general.string = Feedback.currentDetails
+                    HapticManager.success()
+                    copiedFeedbackDetails = true
+                    Task {
+                        try? await Task.sleep(for: .seconds(2))
+                        copiedFeedbackDetails = false
+                    }
+                }
+            }
+            .glassCard()
+
+            Text(localizer.t.feedbackFooter)
+                .font(.caption)
+                .foregroundStyle(AppTheme.textMuted)
+                .padding(.horizontal, 8)
+        }
+    }
+
+    private func open(_ kind: Feedback.Kind) {
+        guard let url = Feedback.url(for: kind, details: Feedback.currentDetails) else { return }
+        HapticManager.light()
+        UIApplication.shared.open(url)
+    }
+
+    private func feedbackRow(
+        _ title: String, systemImage: String, showsChevron: Bool = true, action: @escaping () -> Void
+    ) -> some View {
+        Button(action: action) {
+            HStack(spacing: 16) {
+                Image(systemName: systemImage)
+                    .font(.title3)
+                    .foregroundStyle(AppTheme.accent)
+                    .frame(width: 40, height: 40)
+                    .background(AppTheme.accent.opacity(0.1), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    .contentTransition(.symbolEffect(.replace))
+
+                Text(title)
+                    .font(.body.weight(.medium))
+                    .foregroundStyle(.primary)
+
+                Spacer()
+
+                if showsChevron {
+                    Image(systemName: "arrow.up.right")
+                        .font(.caption.bold())
+                        .foregroundStyle(AppTheme.textMuted)
+                        .accessibilityHidden(true)
+                }
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 12)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
     }
 
     private var contactsSection: some View {

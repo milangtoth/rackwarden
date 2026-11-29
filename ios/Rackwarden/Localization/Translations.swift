@@ -995,6 +995,12 @@ struct Translations {
     let settingsHomeCyberpunkCardsDesc: String
     let settingsContacts: String
     let settingsContactLinuxUpdate: String
+    let settingsFeedback: String
+    let feedbackReportProblem: String
+    let feedbackSuggestIdea: String
+    let feedbackCopyDetails: String
+    let feedbackCopied: String
+    let feedbackFooter: String
     let settingsHideService: String
     let settingsShowService: String
     let settingsHideServiceGeneric: String

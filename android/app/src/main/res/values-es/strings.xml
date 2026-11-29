@@ -264,6 +264,12 @@
     <string name="settings_not_connected">No conectado</string>
     <string name="settings_disconnect">Desconectar</string>
     <string name="settings_fallback_url">URL de respaldo (p. ej. Cloudflare)</string>
+    <string name="settings_feedback_label">Comentarios</string>
+    <string name="feedback_report_problem">Informar de un problema</string>
+    <string name="feedback_suggest_idea">Sugerir una idea</string>
+    <string name="feedback_copy_details">Copiar datos de la app</string>
+    <string name="feedback_copied">Copiado</string>
+    <string name="feedback_footer">Abre una incidencia pública en GitHub con la versión de la app y el dispositivo ya rellenados. No se incluye nada sobre tus servicios.</string>
     <string name="settings_contacts_label">Contactos</string>
     <string name="settings_version_label">Versión</string>
     <string name="settings_update_banner_title">Nueva versión disponible</string>

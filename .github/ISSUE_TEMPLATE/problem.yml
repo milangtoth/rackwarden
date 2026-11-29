@@ -1,0 +1,42 @@
+name: Report a problem
+description: Something in Rackwarden doesn't work as it should.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the report. Issues are public, so leave out addresses, usernames, tokens and
+        anything else from your setup that you don't want others to see.
+  - type: input
+    id: service
+    attributes:
+      label: Service
+      description: Which service is it about, if any? Its version helps too.
+      placeholder: Beszel 0.12, Dockge 1.5.0, Settings
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happened
+      description: What did you do, and what went wrong?
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+  - type: textarea
+    id: details
+    attributes:
+      label: App details
+      description: Filled in by the app's Send feedback. Otherwise, use Settings → Copy app details.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: >-
+        Optional. Copy them from Settings → Debug logs, and remove addresses and anything
+        private first.
+      render: text

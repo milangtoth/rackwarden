@@ -2,6 +2,12 @@
 
 ## 2.1.0 (unreleased)
 
+### New
+
+- **Send feedback** in Settings: report a problem or suggest an idea as a GitHub issue,
+  with the app version and device already filled in, or copy those details to send
+  them some other way.
+
 ### Changed
 
 - New backups are `.rackwarden` files. Backups from earlier versions (`.homelab`)

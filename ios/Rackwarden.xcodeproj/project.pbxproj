@@ -7,6 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		0E4C9ED9379F817DBA2FF77D /* FeedbackTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19DAABA6876668D2563BEA51 /* FeedbackTests.swift */; };
+		7C8FEC8814BFA679CDB03B94 /* Feedback.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E921EA059C1D29D6CEC2AC2 /* Feedback.swift */; };
 		7AC3E5500000000000000BB5 /* LauncherComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7AC3E5500000000000000FB5 /* LauncherComponents.swift */; };
 		7AC3E5500000000000000BB4 /* DockgeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7AC3E5500000000000000FB4 /* DockgeTests.swift */; };
 		7AC3E5500000000000000BB3 /* ScrutinyTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7AC3E5500000000000000FB3 /* ScrutinyTests.swift */; };
@@ -228,6 +230,8 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		19DAABA6876668D2563BEA51 /* FeedbackTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedbackTests.swift; sourceTree = "<group>"; };
+		5E921EA059C1D29D6CEC2AC2 /* Feedback.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Feedback.swift; sourceTree = "<group>"; };
 		7AC3E5500000000000000FB5 /* LauncherComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LauncherComponents.swift; sourceTree = "<group>"; };
 		7AC3E5500000000000000FB4 /* DockgeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = DockgeTests.swift; path = DockgeTests.swift; sourceTree = "<group>"; };
 		7AC3E5500000000000000FB3 /* ScrutinyTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ScrutinyTests.swift; path = ScrutinyTests.swift; sourceTree = "<group>"; };
@@ -1295,6 +1299,7 @@
 				7AC3E5500000000000000FB4 /* DockgeTests.swift */,
 				7AC3E5500000000000000FB3 /* ScrutinyTests.swift */,
 				7AC3E5500000000000000FAA /* TrueNASClientTests.swift */,
+				19DAABA6876668D2563BEA51 /* FeedbackTests.swift */,
 				7AC3E5500000000000000FA5 /* TwoFactorTests.swift */,
 				7AC3E5500000000000000FA2 /* AccessProfileTests.swift */,
 				94D7A0C04FD3A10D46F836A9 /* ModelDecodingTests.swift */,
@@ -1322,6 +1327,7 @@
 		EB0C2E8A1FE201A265D4FC4A /* Utilities */ = {
 			isa = PBXGroup;
 			children = (
+				5E921EA059C1D29D6CEC2AC2 /* Feedback.swift */,
 				B1EBFFF57A15B47F78E81D04 /* Formatters.swift */,
 				6EF6E7AF1CDC6676B7421A7B /* HapticManager.swift */,
 				A1BF1197F8BB03BE213E2995 /* Logger.swift */,
@@ -1496,6 +1502,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				7C8FEC8814BFA679CDB03B94 /* Feedback.swift in Sources */,
 				63A39B89AC9B8F48B3BC3147 /* APIClient.swift in Sources */,
 				C86FF5E6A543278A18B16E9B /* APIError.swift in Sources */,
 				7AC3E5500000000000000BA6 /* ForwardAuth.swift in Sources */,
@@ -1698,6 +1705,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				0E4C9ED9379F817DBA2FF77D /* FeedbackTests.swift in Sources */,
 				83C02FB2B277928F3C9E720A /* BackupModelsTests.swift in Sources */,
 				D76DF8769FE2AE2032847D05 /* FormattersTests.swift in Sources */,
 				A1B0DB1FF6B1CB2BEB21B2CE /* KeychainServiceTests.swift in Sources */,

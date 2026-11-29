@@ -271,6 +271,12 @@
     <string name="settings_not_connected">Non connesso</string>
     <string name="settings_disconnect">Disconnetti</string>
     <string name="settings_fallback_url">Fallback URL (Es. Cloudflare)</string>
+    <string name="settings_feedback_label">Feedback</string>
+    <string name="feedback_report_problem">Segnala un problema</string>
+    <string name="feedback_suggest_idea">Suggerisci un\'idea</string>
+    <string name="feedback_copy_details">Copia i dettagli dell\'app</string>
+    <string name="feedback_copied">Copiato</string>
+    <string name="feedback_footer">Apre una segnalazione pubblica su GitHub con la versione dell\'app e il dispositivo già compilati. Non viene incluso nulla sui tuoi servizi.</string>
     <string name="settings_contacts_label">Contatti</string>
     <string name="settings_version_label">Versione</string>
     <string name="settings_update_banner_title">Nuova versione disponibile</string>

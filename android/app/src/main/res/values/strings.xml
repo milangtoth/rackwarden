@@ -230,6 +230,12 @@
     <string name="settings_not_connected">Not connected</string>
     <string name="settings_disconnect">Disconnect</string>
     <string name="settings_fallback_url">Fallback URL (e.g. Cloudflare)</string>
+    <string name="settings_feedback_label">Feedback</string>
+    <string name="feedback_report_problem">Report a problem</string>
+    <string name="feedback_suggest_idea">Suggest an idea</string>
+    <string name="feedback_copy_details">Copy app details</string>
+    <string name="feedback_copied">Copied</string>
+    <string name="feedback_footer">Opens a public GitHub issue with your app version and device filled in. Nothing about your services is included.</string>
     <string name="settings_contacts_label">Contacts</string>
     <string name="settings_version_label">Version</string>
     <string name="settings_update_banner_title">New version available</string>

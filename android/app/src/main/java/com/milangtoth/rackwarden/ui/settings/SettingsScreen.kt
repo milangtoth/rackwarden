@@ -3,6 +3,7 @@ package com.milangtoth.rackwarden.ui.settings
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.animation.*
 import androidx.compose.animation.togetherWith
@@ -16,6 +17,7 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.automirrored.filled.ExitToApp
+import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -52,6 +54,7 @@ import com.milangtoth.rackwarden.domain.model.ServiceInstance
 import com.milangtoth.rackwarden.util.AppIconOption
 import com.milangtoth.rackwarden.util.ServiceType
 import kotlinx.coroutines.delay
+import com.milangtoth.rackwarden.util.Feedback
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -793,6 +796,11 @@ fun SettingsScreen(
                 }
             }
 
+            // --- FEEDBACK ---
+            item {
+                FeedbackSection(onOpen = { kind -> uriHandler.openUri(Feedback.url(kind, Feedback.currentDetails())) })
+            }
+
             // --- CONTACTS ---
             item {
                 Text(
@@ -1026,6 +1034,107 @@ private fun ContactChip(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 softWrap = false
+            )
+        }
+    }
+}
+
+@Composable
+private fun FeedbackSection(onOpen: (Feedback.Kind) -> Unit) {
+    val context = LocalContext.current
+    var copied by remember { mutableStateOf(false) }
+    LaunchedEffect(copied) {
+        if (copied) {
+            delay(2000)
+            copied = false
+        }
+    }
+
+    Text(
+        text = stringResource(R.string.settings_feedback_label),
+        style = MaterialTheme.typography.labelMedium,
+        color = MaterialTheme.colorScheme.primary,
+        fontWeight = FontWeight.Bold,
+        modifier = Modifier.padding(top = 16.dp, bottom = 8.dp, start = 8.dp)
+    )
+
+    Surface(
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        tonalElevation = 1.dp,
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column {
+            FeedbackRow(
+                icon = Icons.Default.ReportProblem,
+                title = stringResource(R.string.feedback_report_problem),
+                opensLink = true,
+                onClick = { onOpen(Feedback.Kind.PROBLEM) }
+            )
+            HorizontalDivider(modifier = Modifier.padding(start = 52.dp))
+            FeedbackRow(
+                icon = Icons.Default.Lightbulb,
+                title = stringResource(R.string.feedback_suggest_idea),
+                opensLink = true,
+                onClick = { onOpen(Feedback.Kind.IDEA) }
+            )
+            HorizontalDivider(modifier = Modifier.padding(start = 52.dp))
+            FeedbackRow(
+                icon = if (copied) Icons.Default.Check else Icons.Default.ContentCopy,
+                title = stringResource(if (copied) R.string.feedback_copied else R.string.feedback_copy_details),
+                opensLink = false,
+                onClick = {
+                    val clipboard = context.getSystemService(android.content.ClipboardManager::class.java)
+                    clipboard?.setPrimaryClip(
+                        android.content.ClipData.newPlainText("Rackwarden", Feedback.currentDetails())
+                    )
+                    copied = true
+                }
+            )
+        }
+    }
+
+    Text(
+        text = stringResource(R.string.feedback_footer),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(top = 8.dp, start = 8.dp, end = 8.dp)
+    )
+}
+
+@Composable
+private fun FeedbackRow(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    title: String,
+    opensLink: Boolean,
+    onClick: () -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.size(24.dp)
+        )
+        Text(
+            text = title,
+            style = MaterialTheme.typography.bodyMedium,
+            fontWeight = FontWeight.Medium,
+            modifier = Modifier.weight(1f)
+        )
+        if (opensLink) {
+            Icon(
+                imageVector = Icons.AutoMirrored.Filled.OpenInNew,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(18.dp)
             )
         }
     }
