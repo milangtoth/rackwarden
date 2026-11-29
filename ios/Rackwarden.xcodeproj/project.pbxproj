@@ -7,6 +7,9 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		287141286062C863D159D2A3 /* ArrScreens.swift in Sources */ = {isa = PBXBuildFile; fileRef = 13D8DC54FA0A0A2599EB864E /* ArrScreens.swift */; };
+		8E32F3090F08743E8744C041 /* ArrManagers.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0F1A7037C1AFF33FD9FB3678 /* ArrManagers.swift */; };
+		87C62E11A9B1CB8823D5F617 /* ArrManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4DF72465B427745D3DB282F9 /* ArrManager.swift */; };
 		088FD5A11A64D8C66297762F /* DockerManagers.swift in Sources */ = {isa = PBXBuildFile; fileRef = 645ABD89676927D847043145 /* DockerManagers.swift */; };
 		F6E700F6B5C0FCEEFB6A127F /* WidgetEditing.swift in Sources */ = {isa = PBXBuildFile; fileRef = C9CE46399EE0A6D89CC95F16 /* WidgetEditing.swift */; };
 		13AC71167B24FAB25C5A179E /* DockerScreens.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE627309A4C57A2591A35E52 /* DockerScreens.swift */; };
@@ -233,6 +236,9 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		13D8DC54FA0A0A2599EB864E /* ArrScreens.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArrScreens.swift; sourceTree = "<group>"; };
+		0F1A7037C1AFF33FD9FB3678 /* ArrManagers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArrManagers.swift; sourceTree = "<group>"; };
+		4DF72465B427745D3DB282F9 /* ArrManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArrManager.swift; sourceTree = "<group>"; };
 		645ABD89676927D847043145 /* DockerManagers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DockerManagers.swift; sourceTree = "<group>"; };
 		C9CE46399EE0A6D89CC95F16 /* WidgetEditing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetEditing.swift; sourceTree = "<group>"; };
 		BE627309A4C57A2591A35E52 /* DockerScreens.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DockerScreens.swift; sourceTree = "<group>"; };
@@ -713,6 +719,7 @@
 				334BAFC4A25FD83F52E9CDD0 /* ServiceConnection.swift */,
 				BACA41F6AB249FCBC1113B31 /* WidgetLayout.swift */,
 				F3BFC5182455B54B3AADD9AA /* DockerManager.swift */,
+				4DF72465B427745D3DB282F9 /* ArrManager.swift */,
 				7E6FEE939313E58D34CE4BDB /* ServiceType.swift */,
 				3A1C2051810E696AD09E6C3B /* AdGuardHome */,
 				9C3998846D55F959084051D2 /* Beszel */,
@@ -773,6 +780,7 @@
 			children = (
 				BE627309A4C57A2591A35E52 /* DockerScreens.swift */,
 				C9CE46399EE0A6D89CC95F16 /* WidgetEditing.swift */,
+				13D8DC54FA0A0A2599EB864E /* ArrScreens.swift */,
 				7AC3E5500000000000000FB5 /* LauncherComponents.swift */,
 				DBB688D017EE8175FB27EC7D /* ServiceErrorView.swift */,
 				0F13CBE9BF5234A3FF34586F /* ServiceIconView.swift */,
@@ -1247,6 +1255,7 @@
 			isa = PBXGroup;
 			children = (
 				645ABD89676927D847043145 /* DockerManagers.swift */,
+				0F1A7037C1AFF33FD9FB3678 /* ArrManagers.swift */,
 				FEF389260911EADF7079A97B /* APIClient.swift */,
 				AB95F4E19C7D3082B4D6484C /* APIError.swift */,
 				7AC3E5500000000000000FA6 /* ForwardAuth.swift */,
@@ -1513,11 +1522,13 @@
 			files = (
 				7C8FEC8814BFA679CDB03B94 /* Feedback.swift in Sources */,
 				088FD5A11A64D8C66297762F /* DockerManagers.swift in Sources */,
+				8E32F3090F08743E8744C041 /* ArrManagers.swift in Sources */,
 				63A39B89AC9B8F48B3BC3147 /* APIClient.swift in Sources */,
 				C86FF5E6A543278A18B16E9B /* APIError.swift in Sources */,
 				7AC3E5500000000000000BA6 /* ForwardAuth.swift in Sources */,
 				13AC71167B24FAB25C5A179E /* DockerScreens.swift in Sources */,
 				F6E700F6B5C0FCEEFB6A127F /* WidgetEditing.swift in Sources */,
+				287141286062C863D159D2A3 /* ArrScreens.swift in Sources */,
 				7AC3E5500000000000000BB5 /* LauncherComponents.swift in Sources */,
 				7AC3E5500000000000000BAB /* OAuth.swift in Sources */,
 				7AC3E5500000000000000BB2 /* DockgeDashboard.swift in Sources */,
@@ -1679,6 +1690,7 @@
 				7AC3E5500000000000000BA4 /* TwoFactorSheet.swift in Sources */,
 				DE9BF8B0E8A7F276FA7F4D18 /* WidgetLayout.swift in Sources */,
 				E4C727C9B3B6E23E394D68EF /* DockerManager.swift in Sources */,
+				87C62E11A9B1CB8823D5F617 /* ArrManager.swift in Sources */,
 				E6E04DD8242F5252CD32CCAB /* ServiceType.swift in Sources */,
 				BAA4219103CC83A339C434BD /* ServicesStore.swift in Sources */,
 				7EBB5603EC5B23E166D98E33 /* SettingsStore.swift in Sources */,

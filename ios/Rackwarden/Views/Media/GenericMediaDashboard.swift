@@ -1765,7 +1765,7 @@ struct ArrRequestConfigurationSheet: View {
     }
 }
 
-private struct ServiceArtworkView<Placeholder: View>: View {
+struct ServiceArtworkView<Placeholder: View>: View {
     let url: URL?
     let headers: [String: String]
     let instance: ServiceInstance?
@@ -1798,7 +1798,7 @@ private struct ServiceArtworkView<Placeholder: View>: View {
 }
 
 @MainActor
-private final class ServiceArtworkLoader: ObservableObject {
+final class ServiceArtworkLoader: ObservableObject {
     @Published private(set) var image: UIImage?
 
     private static let cache = NSCache<NSString, UIImage>()

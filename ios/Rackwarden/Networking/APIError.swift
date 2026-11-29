@@ -1,6 +1,6 @@
 import Foundation
 
-public struct ArrRequestOption: Identifiable, Equatable, Sendable {
+public struct ArrRequestOption: Identifiable, Hashable, Sendable {
     public let key: String
     public let label: String
     public let idValue: Int?

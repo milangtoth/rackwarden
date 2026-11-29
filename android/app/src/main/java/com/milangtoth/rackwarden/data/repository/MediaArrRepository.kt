@@ -213,6 +213,33 @@ class MediaArrRepository @Inject constructor(
     private val tlsClientSelector: TlsClientSelector
 ) {
 
+    /**
+     * Requests to one Lidarr, Sonarr or Radarr instance for the shared Servarr screens, with the
+     * API key and forward auth handled as for every other request here.
+     */
+    class ArrConnection(
+        val request: suspend (path: String, method: String, body: String?) -> String,
+        /** Artwork addresses for an item, best first, from its JSON. */
+        val posters: (json: String) -> List<String>
+    )
+
+    suspend fun arrConnection(instanceId: String): ArrConnection {
+        val instance = serviceInstancesRepository.getInstance(instanceId)
+            ?: throw IllegalArgumentException("Service instance not found")
+        return ArrConnection(
+            request = { path, method, body ->
+                withContext(Dispatchers.IO) {
+                    requestInstance(
+                        instance, path, method, body,
+                        extraHeaders = if (body != null) mapOf("Content-Type" to "application/json") else emptyMap(),
+                        expectJson = false
+                    ).body
+                }
+            },
+            posters = { json -> runCatching { extractPosterCandidates(instance, JSONObject(json)) }.getOrDefault(emptyList()) }
+        )
+    }
+
     suspend fun authenticateWithApiKey(
         url: String,
         serviceType: ServiceType,

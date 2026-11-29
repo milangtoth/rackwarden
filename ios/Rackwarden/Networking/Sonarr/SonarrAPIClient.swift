@@ -324,6 +324,27 @@ actor SonarrAPIClient {
         throw lastError ?? APIError.custom("Failed to run command")
     }
 
+    // MARK: - Shared Servarr screens
+
+    /// Any request to the API. Bodies are sent as JSON.
+    func send(_ path: String, method: String = "GET", body: Data? = nil) async throws -> Data {
+        var headers = authHeaders()
+        if body != nil { headers["Content-Type"] = "application/json" }
+        return try await engine.requestData(
+            baseURL: baseURL, fallbackURL: fallbackURL, path: path, method: method, headers: headers, body: body
+        )
+    }
+
+    /// A full address for artwork, which the server may give as a path that needs the API key.
+    func artworkURL(_ candidate: String?) -> String? {
+        resolvedServiceArtworkURL(candidate, baseURL: baseURL, fallbackURL: fallbackURL, apiKey: apiKey)
+    }
+
+    /// Quality, metadata or language profiles, or root folders, for adding something.
+    func options(_ path: String) async throws -> [ArrRequestOption] {
+        try await requestOptions(path: path)
+    }
+
     private func authHeaders() -> [String: String] {
         return [
             "X-Api-Key": self.apiKey,
