@@ -402,7 +402,8 @@ struct KomodoDockerManager: DockerManager {
             }
         )
         for server in servers where server.isOnline {
-            let items = (try? await client.getContainers(server: server.id)) ?? []
+            let data = (try? await client.getContainers(server: server.id)) ?? Data()
+            let items = ((try? JSONSerialization.jsonObject(with: data)) as? [[String: Any]]) ?? []
             snapshot.containers += items.compactMap { Self.container($0, server: server.id) }
         }
         if let dashboard = try? await dashboardTask {

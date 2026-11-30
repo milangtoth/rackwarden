@@ -1,6 +1,6 @@
 package com.milangtoth.rackwarden.data.repository
 
-import android.net.Uri
+import com.milangtoth.rackwarden.util.encodePathSegment
 import com.milangtoth.rackwarden.data.remote.api.DockhandApi
 import com.milangtoth.rackwarden.data.remote.TlsClientSelector
 import com.milangtoth.rackwarden.util.ServiceType
@@ -495,7 +495,7 @@ class DockhandRepository @Inject constructor(
 
     suspend fun getStackDetail(instanceId: String, env: String?, stackName: String): DockhandStackDetail {
         val normalizedEnv = normalizeEnvironmentId(env)
-        val encoded = Uri.encode(stackName)
+        val encoded = encodePathSegment(stackName)
         var detailObject = findStackObject(instanceId = instanceId, env = normalizedEnv, stackName = stackName)
 
         val stack = parseStackObject(detailObject, normalizedEnv) ?: DockhandStack(
@@ -539,7 +539,7 @@ class DockhandRepository @Inject constructor(
         compose: String
     ): DockhandActionResult {
         val normalizedEnv = normalizeEnvironmentId(env)
-        val encoded = Uri.encode(stackName)
+        val encoded = encodePathSegment(stackName)
         val candidatePaths = listOf(
             "/api/stacks/$encoded/compose",
             "/api/stacks/$encoded/docker-compose",
@@ -647,7 +647,7 @@ class DockhandRepository @Inject constructor(
         action: DockhandStackAction
     ): DockhandActionResult {
         val normalizedEnv = normalizeEnvironmentId(env)
-        val encoded = Uri.encode(stackName)
+        val encoded = encodePathSegment(stackName)
         val response = when (action) {
             DockhandStackAction.START -> api.startStack(stackName = encoded, instanceId = instanceId, env = normalizedEnv)
             DockhandStackAction.STOP -> api.stopStack(stackName = encoded, instanceId = instanceId, env = normalizedEnv)
@@ -1037,7 +1037,7 @@ class DockhandRepository @Inject constructor(
     /** Pulls new images and recreates the stack, like Dockhand's Redeploy with "Pull images". */
     suspend fun redeployStack(instanceId: String, env: String?, stackName: String, pull: Boolean = true): DockhandActionResult {
         val response = api.deployStack(
-            stackName = Uri.encode(stackName),
+            stackName = encodePathSegment(stackName),
             instanceId = instanceId,
             env = normalizeEnvironmentId(env),
             body = kotlinx.serialization.json.buildJsonObject {
@@ -1528,7 +1528,7 @@ class DockhandRepository @Inject constructor(
     private fun appendEnvQuery(path: String, env: String?): String {
         if (env.isNullOrBlank()) return path
         val separator = if (path.contains("?")) "&" else "?"
-        return "$path${separator}env=${Uri.encode(env)}"
+        return "$path${separator}env=${encodePathSegment(env)}"
     }
 
     private fun escapeJson(value: String): String {

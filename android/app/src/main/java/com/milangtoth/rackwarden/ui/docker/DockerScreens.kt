@@ -487,7 +487,7 @@ private fun ContainerPage(
             }
             items(manager.extraActions(container), key = { it.id }) { extra ->
                 ActionButton(extra.title, runner.running == extra.id, runner.running != null) {
-                    runner.ask(
+                    runner.askForText(
                         extra.confirmation?.let { DockerConfirmation(it, "", extra.title) }, extra.id, extra.isDestructive,
                         textPrompt = extra.textPrompt?.let { it to container.name }
                     ) { text ->
@@ -633,7 +633,8 @@ private class DockerRunner(private val viewModel: DockerViewModel, private val l
         val work: suspend (String?) -> Unit
     )
 
-    fun ask(
+    /** Like [ask], but can first ask for a line of text, which [work] receives. */
+    fun askForText(
         confirmation: DockerConfirmation?, id: String, destructive: Boolean,
         textPrompt: Pair<String, String>? = null, work: suspend (String?) -> Unit
     ) {
@@ -643,7 +644,7 @@ private class DockerRunner(private val viewModel: DockerViewModel, private val l
     }
 
     fun ask(confirmation: DockerConfirmation?, id: String, destructive: Boolean, work: suspend () -> Unit) =
-        ask(confirmation, id, destructive, null) { work() }
+        askForText(confirmation, id, destructive, null) { work() }
 
     fun run(id: String, text: String?, work: suspend (String?) -> Unit) {
         running = id

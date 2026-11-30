@@ -1,6 +1,6 @@
 package com.milangtoth.rackwarden.data.repository
 
-import android.net.Uri
+import com.milangtoth.rackwarden.util.encodePathSegment
 import com.milangtoth.rackwarden.data.remote.TlsClientSelector
 import com.milangtoth.rackwarden.data.remote.api.DockmonApi
 import javax.inject.Inject
@@ -123,7 +123,7 @@ class DockmonRepository @Inject constructor(
 
     suspend fun getContainerLogs(instanceId: String, containerId: String, tail: Int = 200): String {
         return api.getContainerLogs(
-            containerId = Uri.encode(containerId),
+            containerId = encodePathSegment(containerId),
             instanceId = instanceId,
             tail = tail
         ).string()
@@ -131,7 +131,7 @@ class DockmonRepository @Inject constructor(
 
     suspend fun restartContainer(instanceId: String, containerId: String): DockmonActionResult {
         val response = api.restartContainer(
-            containerId = Uri.encode(containerId),
+            containerId = encodePathSegment(containerId),
             instanceId = instanceId
         )
         if (!response.isSuccessful) {
@@ -142,9 +142,9 @@ class DockmonRepository @Inject constructor(
 
     /** Start, stop or restart. Newer versions put the host in the path, older ones do not. */
     suspend fun containerAction(instanceId: String, containerId: String, hostId: String?, action: String): DockmonActionResult {
-        val id = Uri.encode(containerId)
+        val id = encodePathSegment(containerId)
         var response = if (!hostId.isNullOrBlank()) {
-            api.hostContainerAction(hostId = Uri.encode(hostId), containerId = id, action = action, instanceId = instanceId)
+            api.hostContainerAction(hostId = encodePathSegment(hostId), containerId = id, action = action, instanceId = instanceId)
         } else {
             null
         }
@@ -175,13 +175,13 @@ class DockmonRepository @Inject constructor(
     }
 
     suspend fun getStackCompose(instanceId: String, name: String): String {
-        val root = api.getStack(name = Uri.encode(name), instanceId = instanceId) as? kotlinx.serialization.json.JsonObject
+        val root = api.getStack(name = encodePathSegment(name), instanceId = instanceId) as? kotlinx.serialization.json.JsonObject
         return root?.stringOrNull("compose_yaml").orEmpty()
     }
 
     suspend fun saveStackCompose(instanceId: String, name: String, yaml: String) {
         api.saveStack(
-            name = Uri.encode(name),
+            name = encodePathSegment(name),
             body = kotlinx.serialization.json.buildJsonObject { put("compose_yaml", kotlinx.serialization.json.JsonPrimitive(yaml)) },
             instanceId = instanceId
         ).close()
@@ -202,7 +202,7 @@ class DockmonRepository @Inject constructor(
     suspend fun updateContainer(instanceId: String, containerId: String, image: String?): DockmonActionResult {
         val body = image?.trim()?.takeIf { it.isNotBlank() }?.let { mapOf("image" to it) } ?: emptyMap()
         val response = api.updateContainer(
-            containerId = Uri.encode(containerId),
+            containerId = encodePathSegment(containerId),
             body = body,
             instanceId = instanceId
         )

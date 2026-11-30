@@ -831,7 +831,7 @@ struct BookmarkStatusLabel: View {
 }
 
 @MainActor
-func bookmarkStatusText(_ status: BookmarkStatusChecker.Status, _ t: Translations) -> String {
+func bookmarkStatusText(_ status: BookmarkStatusChecker.Status, _ t: TranslationCatalog) -> String {
     switch status {
     case .checking: return t.bookmarkStatusChecking
     case .up(_, let milliseconds): return String(format: t.bookmarkStatusUp, milliseconds)

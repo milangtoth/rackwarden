@@ -16,15 +16,18 @@ extension LidarrAPIClient: ArrClient {}
 extension SonarrAPIClient: ArrClient {}
 extension RadarrAPIClient: ArrClient {}
 
+// Encoded before the call, so only `Data` crosses into the client's actor.
 private extension ArrClient {
-    func get(_ path: String) async throws -> Data { try await send(path, method: "GET", body: nil) }
+    nonisolated func get(_ path: String) async throws -> Data { try await send(path, method: "GET", body: nil) }
 
-    func post(_ path: String, _ object: Any) async throws -> Data {
-        try await send(path, method: "POST", body: J.body(object))
+    nonisolated func post(_ path: String, _ object: Any) async throws -> Data {
+        let body = try J.body(object)
+        return try await send(path, method: "POST", body: body)
     }
 
-    func put(_ path: String, _ object: Any) async throws -> Data {
-        try await send(path, method: "PUT", body: J.body(object))
+    nonisolated func put(_ path: String, _ object: Any) async throws -> Data {
+        let body = try J.body(object)
+        return try await send(path, method: "PUT", body: body)
     }
 }
 

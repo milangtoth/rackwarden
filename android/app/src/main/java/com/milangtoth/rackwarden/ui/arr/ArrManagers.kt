@@ -53,7 +53,8 @@ internal object ArrJson {
     fun JsonObject.child(key: String): JsonObject? = this[key] as? JsonObject
     fun JsonObject.list(key: String): List<JsonElement> = (this[key] as? JsonArray).orEmpty()
     fun JsonObject.strings(key: String): List<String> = list(key).mapNotNull { (it as? JsonPrimitive)?.contentOrNull }
-    fun JsonObject.date(key: String): Instant? = str(key)?.let(::date)
+    // `ArrJson.` is needed: a bare `date(text)` here would call this function again.
+    fun JsonObject.date(key: String): Instant? = str(key)?.let { text -> ArrJson.date(text) }
 
     fun date(text: String): Instant? =
         runCatching { OffsetDateTime.parse(text).toInstant() }.getOrNull()

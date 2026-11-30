@@ -129,8 +129,9 @@ actor KomodoAPIClient {
         }
     }
 
-    /// The containers of one server. Named `ListDockerContainers` before Komodo 2.3.
-    func getContainers(server: String) async throws -> [[String: Any]] {
+    /// The containers of one server, as JSON data so it can leave the actor.
+    /// Named `ListDockerContainers` before Komodo 2.3.
+    func getContainers(server: String) async throws -> Data {
         let body = ["server": server]
         let json: Any
         do {
@@ -138,7 +139,8 @@ actor KomodoAPIClient {
         } catch {
             json = try await readJSON(path: "/read/ListDockerContainers", body: body)
         }
-        return (json as? [[String: Any]]) ?? KomodoJSON.arrayPayload(from: json).compactMap { $0 as? [String: Any] }
+        let list = (json as? [[String: Any]]) ?? KomodoJSON.arrayPayload(from: json).compactMap { $0 as? [String: Any] }
+        return try JSONSerialization.data(withJSONObject: list)
     }
 
     func containerAction(server: String, container: String, action: String) async throws {
