@@ -919,6 +919,64 @@ struct Translations {
     let widgetEmptyHint: String
     let widgetYourServices: String
     let widgetAddNewService: String
+    let arrLibrary: String
+    let arrActivity: String
+    let arrWanted: String
+    let arrUpcoming: String
+    let arrAdd: String
+    let arrCommands: String
+    let arrCommandStarted: String
+    let arrVersion: String
+    let arrFilter: String
+    let arrSortName: String
+    let arrSortAdded: String
+    let arrSortMissing: String
+    let arrEmptyLibrary: String
+    let arrMonitored: String
+    let arrDownloaded: String
+    let arrMissing: String
+    let arrSearch: String
+    let arrSearchMissing: String
+    let arrSearchStarted: String
+    let arrPickRelease: String
+    let arrAlbums: String
+    let arrEPs: String
+    let arrSingles: String
+    let arrOther: String
+    let arrSeasons: String
+    let arrSpecials: String
+    let arrSeason: String
+    let arrMonitor: String
+    let arrUnmonitor: String
+    let arrGrab: String
+    let arrGrabQuestion: String
+    let arrGrabRejected: String
+    let arrGrabbed: String
+    let arrAskingIndexers: String
+    let arrNoReleases: String
+    let arrQueue: String
+    let arrEmptyQueue: String
+    let arrHistory: String
+    let arrCutoff: String
+    let arrNothingWanted: String
+    let arrSearchAll: String
+    let arrNothingUpcoming: String
+    let arrSearchToAdd: String
+    let arrJustThisRelease: String
+    let arrJustThisReleaseHint: String
+    let arrInLibrary: String
+    let arrStartSearch: String
+    let arrMonitorAll: String
+    let arrMonitorFuture: String
+    let arrMonitorMissing: String
+    let arrMonitorExisting: String
+    let arrMonitorLatest: String
+    let arrMonitorFirst: String
+    let arrMonitorPilot: String
+    let arrMonitorFirstSeason: String
+    let arrMonitorLastSeason: String
+    let arrMonitorMovie: String
+    let arrMonitorNone: String
     let dockerRunning: String
     let dockerStopped: String
     let dockerStacks: String

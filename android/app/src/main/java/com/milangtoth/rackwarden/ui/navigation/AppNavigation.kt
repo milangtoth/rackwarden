@@ -1329,10 +1329,25 @@ fun AppNavigation() {
             ) { backStackEntry ->
                 val typeName = backStackEntry.arguments?.getString("serviceType") ?: return@composable
                 val mediaType = ServiceType.fromStoredName(typeName)
-                com.milangtoth.rackwarden.ui.media.MediaServiceDashboardScreen(
-                    serviceType = mediaType,
-                    onNavigateBack = { navController.popBackStack() }
-                )
+                if (mediaType == ServiceType.LIDARR || mediaType == ServiceType.SONARR || mediaType == ServiceType.RADARR) {
+                    val instanceId = backStackEntry.arguments?.getString("instanceId") ?: return@composable
+                    com.milangtoth.rackwarden.ui.arr.ArrDashboardScreen(
+                        title = mediaType.displayName,
+                        onNavigateBack = { navController.popBackStack() },
+                        onNavigateToInstance = { newInstanceId ->
+                            if (newInstanceId != instanceId) {
+                                navController.navigate(dashboardRoute(mediaType, newInstanceId)) {
+                                    popUpTo("media/$typeName/$instanceId/dashboard") { inclusive = true }
+                                }
+                            }
+                        }
+                    )
+                } else {
+                    com.milangtoth.rackwarden.ui.media.MediaServiceDashboardScreen(
+                        serviceType = mediaType,
+                        onNavigateBack = { navController.popBackStack() }
+                    )
+                }
             }
 
             composable(

@@ -103,9 +103,9 @@ attention, and the few actions you actually want on the go.
 |:-:|---|---|
 | <img src="https://cdn.jsdelivr.net/gh/selfhst/icons/png/plex.png" width="22" alt=""> | **Plex** | Libraries, sessions and recently added media |
 | <img src="https://cdn.jsdelivr.net/gh/selfhst/icons/png/jellystat.png" width="22" alt=""> | **Jellystat** | Jellyfin activity, streams and usage |
-| <img src="https://cdn.jsdelivr.net/gh/selfhst/icons/png/sonarr.png" width="22" alt=""> | **Sonarr** | TV library, queue, health and upcoming episodes |
-| <img src="https://cdn.jsdelivr.net/gh/selfhst/icons/png/radarr.png" width="22" alt=""> | **Radarr** | Movie library, queue, health and upcoming releases |
-| <img src="https://cdn.jsdelivr.net/gh/selfhst/icons/png/lidarr.png" width="22" alt=""> | **Lidarr** | Music library, queue, health and upcoming releases |
+| <img src="https://cdn.jsdelivr.net/gh/selfhst/icons/png/sonarr.png" width="22" alt=""> | **Sonarr** | Browse series by season and episode, monitor, search or pick a release, queue, wanted and upcoming, add series |
+| <img src="https://cdn.jsdelivr.net/gh/selfhst/icons/png/radarr.png" width="22" alt=""> | **Radarr** | Browse movies, monitor, search or pick a release, queue, wanted and upcoming, add movies |
+| <img src="https://cdn.jsdelivr.net/gh/selfhst/icons/png/lidarr.png" width="22" alt=""> | **Lidarr** | Browse artists by albums, EPs and singles, monitor, search or pick a release, queue, wanted and upcoming, add an artist or just one release |
 | <img src="https://cdn.jsdelivr.net/gh/selfhst/icons/png/prowlarr.png" width="22" alt=""> | **Prowlarr** | Indexers, connected apps and issues |
 | <img src="https://cdn.jsdelivr.net/gh/selfhst/icons/png/bazarr.png" width="22" alt=""> | **Bazarr** | Subtitles, providers and issues |
 | <img src="https://cdn.jsdelivr.net/gh/selfhst/icons/png/jellyseerr.png" width="22" alt=""> | **Jellyseerr** | Requests and availability |

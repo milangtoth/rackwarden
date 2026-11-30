@@ -4,6 +4,10 @@
 
 ### New
 
+- **Lidarr, Sonarr and Radarr, rebuilt for the phone:** tabs for Library, Activity, Wanted and
+  Upcoming. Open an artist to see albums, EPs and singles apart, or a series by season and
+  episode. Monitor, search or pick a release yourself from what the indexers offer. In Lidarr,
+  add just one album, EP or single without monitoring the rest of the artist.
 - **Send feedback** in Settings: report a problem or suggest an idea as a GitHub issue,
   with the app version and device already filled in, or copy those details to send
   them some other way.

@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		4197BC2AA9E3E32DC76A708E /* ArrTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 354AB8009585260D607FCDBC /* ArrTests.swift */; };
 		287141286062C863D159D2A3 /* ArrScreens.swift in Sources */ = {isa = PBXBuildFile; fileRef = 13D8DC54FA0A0A2599EB864E /* ArrScreens.swift */; };
 		8E32F3090F08743E8744C041 /* ArrManagers.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0F1A7037C1AFF33FD9FB3678 /* ArrManagers.swift */; };
 		87C62E11A9B1CB8823D5F617 /* ArrManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4DF72465B427745D3DB282F9 /* ArrManager.swift */; };
@@ -236,6 +237,7 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		354AB8009585260D607FCDBC /* ArrTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArrTests.swift; sourceTree = "<group>"; };
 		13D8DC54FA0A0A2599EB864E /* ArrScreens.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArrScreens.swift; sourceTree = "<group>"; };
 		0F1A7037C1AFF33FD9FB3678 /* ArrManagers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArrManagers.swift; sourceTree = "<group>"; };
 		4DF72465B427745D3DB282F9 /* ArrManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArrManager.swift; sourceTree = "<group>"; };
@@ -1316,6 +1318,7 @@
 				7AC3E5500000000000000FA8 /* ForwardAuthTests.swift */,
 				7AC3E5500000000000000FAC /* OAuthTests.swift */,
 				7AC3E5500000000000000FB4 /* DockgeTests.swift */,
+				354AB8009585260D607FCDBC /* ArrTests.swift */,
 				7AC3E5500000000000000FB3 /* ScrutinyTests.swift */,
 				7AC3E5500000000000000FAA /* TrueNASClientTests.swift */,
 				EF446FE997E9153B51034A1B /* WidgetLayoutTests.swift */,
@@ -1736,6 +1739,7 @@
 				7AC3E5500000000000000BA8 /* ForwardAuthTests.swift in Sources */,
 				7AC3E5500000000000000BAC /* OAuthTests.swift in Sources */,
 				7AC3E5500000000000000BB4 /* DockgeTests.swift in Sources */,
+				4197BC2AA9E3E32DC76A708E /* ArrTests.swift in Sources */,
 				7AC3E5500000000000000BB3 /* ScrutinyTests.swift in Sources */,
 				7AC3E5500000000000000BAA /* TrueNASClientTests.swift in Sources */,
 				7AC3E5500000000000000BA5 /* TwoFactorTests.swift in Sources */,
