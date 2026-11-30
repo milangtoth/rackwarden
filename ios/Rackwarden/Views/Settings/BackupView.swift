@@ -471,6 +471,8 @@ struct BackupView: View {
         case .pangolin: return ServiceType.pangolin.displayName
         case .patchmon: return localizer.t.servicePatchmon
         case .jellystat: return localizer.t.serviceJellystat
+        case .jellyfin: return ServiceType.jellyfin.displayName
+        case .immich: return ServiceType.immich.displayName
         case .plex: return localizer.t.servicePlex
         case .radarr: return localizer.t.serviceRadarr
         case .sonarr: return localizer.t.serviceSonarr

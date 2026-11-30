@@ -7,6 +7,12 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		D26501E66A14AC8D5F483574 /* JellyfinImmichTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9E819883EF3CC7C055D3B8F /* JellyfinImmichTests.swift */; };
+		49D596D11D738E408D5CF03F /* BookmarkStatusChecker.swift in Sources */ = {isa = PBXBuildFile; fileRef = F95A834337AD7CDC44D4BF93 /* BookmarkStatusChecker.swift */; };
+		C939D7AD628521E571CDB59B /* ImmichDashboard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7DDAD3B6C706087D9F8F0332 /* ImmichDashboard.swift */; };
+		2575FD215256CA6064048124 /* JellyfinDashboard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 68B22E6AF7DC9D69C03E61B1 /* JellyfinDashboard.swift */; };
+		2576F5D1017C79D5CB225A56 /* ImmichAPIClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = A02F0C4B8C2C94EC226FCF68 /* ImmichAPIClient.swift */; };
+		A2DEE405ED218F1F1C15D57E /* JellyfinAPIClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1FA5EDC930B1E3589FA05FF6 /* JellyfinAPIClient.swift */; };
 		4197BC2AA9E3E32DC76A708E /* ArrTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 354AB8009585260D607FCDBC /* ArrTests.swift */; };
 		287141286062C863D159D2A3 /* ArrScreens.swift in Sources */ = {isa = PBXBuildFile; fileRef = 13D8DC54FA0A0A2599EB864E /* ArrScreens.swift */; };
 		8E32F3090F08743E8744C041 /* ArrManagers.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0F1A7037C1AFF33FD9FB3678 /* ArrManagers.swift */; };
@@ -237,6 +243,12 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		E9E819883EF3CC7C055D3B8F /* JellyfinImmichTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JellyfinImmichTests.swift; sourceTree = "<group>"; };
+		F95A834337AD7CDC44D4BF93 /* BookmarkStatusChecker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BookmarkStatusChecker.swift; sourceTree = "<group>"; };
+		7DDAD3B6C706087D9F8F0332 /* ImmichDashboard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ImmichDashboard.swift; path = Immich/ImmichDashboard.swift; sourceTree = "<group>"; };
+		68B22E6AF7DC9D69C03E61B1 /* JellyfinDashboard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = JellyfinDashboard.swift; path = Jellyfin/JellyfinDashboard.swift; sourceTree = "<group>"; };
+		A02F0C4B8C2C94EC226FCF68 /* ImmichAPIClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ImmichAPIClient.swift; path = Immich/ImmichAPIClient.swift; sourceTree = "<group>"; };
+		1FA5EDC930B1E3589FA05FF6 /* JellyfinAPIClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = JellyfinAPIClient.swift; path = Jellyfin/JellyfinAPIClient.swift; sourceTree = "<group>"; };
 		354AB8009585260D607FCDBC /* ArrTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArrTests.swift; sourceTree = "<group>"; };
 		13D8DC54FA0A0A2599EB864E /* ArrScreens.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArrScreens.swift; sourceTree = "<group>"; };
 		0F1A7037C1AFF33FD9FB3678 /* ArrManagers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArrManagers.swift; sourceTree = "<group>"; };
@@ -649,6 +661,7 @@
 		34CF45919C322CA4B3EF1E3B /* Store */ = {
 			isa = PBXGroup;
 			children = (
+				F95A834337AD7CDC44D4BF93 /* BookmarkStatusChecker.swift */,
 				BA8931C718CFC9019DCFF462 /* BookmarkManager.swift */,
 			);
 			path = Store;
@@ -1126,6 +1139,8 @@
 				ECAF9E33BDB4EE0FFFF630D0 /* Bookmarks */,
 				2A11C19BD60250B7E009AD55 /* Calagopus */,
 				7AC3E5500000000000000FB2 /* DockgeDashboard.swift */,
+				68B22E6AF7DC9D69C03E61B1 /* JellyfinDashboard.swift */,
+				7DDAD3B6C706087D9F8F0332 /* ImmichDashboard.swift */,
 				7AC3E5500000000000000FB1 /* ScrutinyDashboard.swift */,
 				5A93214C3BDCB9BEC5FCCD73 /* Components */,
 				766B8D5D15CBF16824D30AD0 /* Crafty */,
@@ -1263,6 +1278,8 @@
 				7AC3E5500000000000000FA6 /* ForwardAuth.swift */,
 				7AC3E5500000000000000FAB /* OAuth.swift */,
 				7AC3E5500000000000000FB0 /* DockgeAPIClient.swift */,
+				1FA5EDC930B1E3589FA05FF6 /* JellyfinAPIClient.swift */,
+				A02F0C4B8C2C94EC226FCF68 /* ImmichAPIClient.swift */,
 				7AC3E5500000000000000FAF /* ScrutinyAPIClient.swift */,
 				7AC3E5500000000000000FAE /* SocketIO.swift */,
 				7AC3E5500000000000000FAD /* WebSocketChannel.swift */,
@@ -1319,6 +1336,7 @@
 				7AC3E5500000000000000FAC /* OAuthTests.swift */,
 				7AC3E5500000000000000FB4 /* DockgeTests.swift */,
 				354AB8009585260D607FCDBC /* ArrTests.swift */,
+				E9E819883EF3CC7C055D3B8F /* JellyfinImmichTests.swift */,
 				7AC3E5500000000000000FB3 /* ScrutinyTests.swift */,
 				7AC3E5500000000000000FAA /* TrueNASClientTests.swift */,
 				EF446FE997E9153B51034A1B /* WidgetLayoutTests.swift */,
@@ -1535,6 +1553,10 @@
 				7AC3E5500000000000000BB5 /* LauncherComponents.swift in Sources */,
 				7AC3E5500000000000000BAB /* OAuth.swift in Sources */,
 				7AC3E5500000000000000BB2 /* DockgeDashboard.swift in Sources */,
+				A2DEE405ED218F1F1C15D57E /* JellyfinAPIClient.swift in Sources */,
+				2576F5D1017C79D5CB225A56 /* ImmichAPIClient.swift in Sources */,
+				2575FD215256CA6064048124 /* JellyfinDashboard.swift in Sources */,
+				C939D7AD628521E571CDB59B /* ImmichDashboard.swift in Sources */,
 				7AC3E5500000000000000BB1 /* ScrutinyDashboard.swift in Sources */,
 				7AC3E5500000000000000BB0 /* DockgeAPIClient.swift in Sources */,
 				7AC3E5500000000000000BAF /* ScrutinyAPIClient.swift in Sources */,
@@ -1565,6 +1587,7 @@
 				45563EB6F51F8EF1867CF1DC /* BeszelSystemDetail.swift in Sources */,
 				F08A9289C496B8D4A6810332 /* Bookmark.swift in Sources */,
 				1FEB8EB133A5749EBE928E1C /* BookmarkFormView.swift in Sources */,
+				49D596D11D738E408D5CF03F /* BookmarkStatusChecker.swift in Sources */,
 				62EF5383568C38878FAB5623 /* BookmarkManager.swift in Sources */,
 				DF86CB1FB4E3E32A79142588 /* BookmarksView.swift in Sources */,
 				CC8DE4D3D830FF7F610EDF1B /* CalagopusAPIClient.swift in Sources */,
@@ -1740,6 +1763,7 @@
 				7AC3E5500000000000000BAC /* OAuthTests.swift in Sources */,
 				7AC3E5500000000000000BB4 /* DockgeTests.swift in Sources */,
 				4197BC2AA9E3E32DC76A708E /* ArrTests.swift in Sources */,
+				D26501E66A14AC8D5F483574 /* JellyfinImmichTests.swift in Sources */,
 				7AC3E5500000000000000BB3 /* ScrutinyTests.swift in Sources */,
 				7AC3E5500000000000000BAA /* TrueNASClientTests.swift in Sources */,
 				7AC3E5500000000000000BA5 /* TwoFactorTests.swift in Sources */,

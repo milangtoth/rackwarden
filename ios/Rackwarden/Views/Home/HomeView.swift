@@ -189,6 +189,8 @@ struct HomeView: View {
         case .pangolin:          PangolinDashboard(instanceId: route.instanceId)
         case .patchmon:          PatchmonDashboard(instanceId: route.instanceId)
         case .jellystat:         JellystatDashboard(instanceId: route.instanceId)
+        case .jellyfin:          JellyfinDashboard(instanceId: route.instanceId)
+        case .immich:            ImmichDashboard(instanceId: route.instanceId)
         case .plex:              PlexDashboard(instanceId: route.instanceId)
         case .qbittorrent:       QbittorrentDashboard(instanceId: route.instanceId)
         case .radarr:            RadarrDashboard(instanceId: route.instanceId)
@@ -377,6 +379,25 @@ struct HomeView: View {
                 guard let client = await servicesStore.jellystatClient(instanceId: instanceId) else { return nil }
                 let summary = try await client.getWatchSummary(days: 7)
                 return ServiceSummaryInfo(value: formatWatchTime(summary.totalHours), label: localizer.t.jellystatWatchTimeHome)
+            case .jellyfin:
+                guard let client = await servicesStore.jellyfinClient(instanceId: instanceId) else { return nil }
+                let summary = try await client.summary()
+                if summary.playing > 0 {
+                    return ServiceSummaryInfo(value: "\(summary.playing)", label: localizer.t.jellyfinPlayingNow)
+                }
+                return ServiceSummaryInfo(
+                    value: Formatters.formatNumber(summary.counts.movies),
+                    subValue: "· \(Formatters.formatNumber(summary.counts.series))",
+                    label: localizer.t.jellyfinMoviesSeries
+                )
+            case .immich:
+                guard let client = await servicesStore.immichClient(instanceId: instanceId) else { return nil }
+                let summary = try await client.summary()
+                if summary.activeJobs > 0 || summary.statistics == nil {
+                    return ServiceSummaryInfo(value: "\(summary.activeJobs)", label: localizer.t.immichActiveJobs)
+                }
+                let stats = summary.statistics!
+                return ServiceSummaryInfo(value: Formatters.formatNumber(stats.photos + stats.videos), label: localizer.t.immichPhotosVideos)
             case .plex:
                 guard let client = await servicesStore.plexClient(instanceId: instanceId) else { return nil }
                 let libs = try await client.getLibraries()

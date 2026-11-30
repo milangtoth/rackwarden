@@ -58,6 +58,8 @@ enum BackupServiceTypeMapper {
         case .pangolin:          return "pangolin"
         case .patchmon:          return "patchmon"
         case .jellystat:         return "jellystat"
+        case .jellyfin:          return "jellyfin"
+        case .immich:            return "immich"
         case .plex:              return "plex"
         case .radarr:            return "radarr"
         case .sonarr:            return "sonarr"
@@ -115,6 +117,8 @@ enum BackupServiceTypeMapper {
         case "pangolin":             return .pangolin
         case "patchmon":             return .patchmon
         case "jellystat":            return .jellystat
+        case "jellyfin":             return .jellyfin
+        case "immich":               return .immich
         case "plex":                 return .plex
         case "radarr":               return .radarr
         case "sonarr":               return .sonarr

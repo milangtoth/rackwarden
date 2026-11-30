@@ -172,3 +172,45 @@ struct ServiceDashboardLayout<T, Content: View>: View {
 // MARK: - Two-column grid helper
 
 let twoColumnGrid = [GridItem(.flexible()), GridItem(.flexible())]
+
+/// The list of instances to switch between, shown when there is more than one.
+struct ServiceInstancePickerSection: View {
+    let type: ServiceType
+    @Binding var selectedId: UUID
+    let accent: Color
+    var onChange: () -> Void = {}
+
+    @Environment(ServicesStore.self) private var servicesStore
+    @Environment(Localizer.self) private var localizer
+
+    var body: some View {
+        let instances = servicesStore.instances(for: type)
+        if instances.count > 1 {
+            VStack(alignment: .leading, spacing: 12) {
+                Text(localizer.t.dashboardInstances)
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(AppTheme.textMuted)
+                    .textCase(.uppercase)
+                ForEach(instances) { instance in
+                    Button {
+                        HapticManager.light()
+                        onChange()
+                        selectedId = instance.id
+                        servicesStore.setPreferredInstance(id: instance.id, for: type)
+                    } label: {
+                        HStack(spacing: 10) {
+                            Circle()
+                                .fill(instance.id == selectedId ? accent : AppTheme.textMuted.opacity(0.4))
+                                .frame(width: 10, height: 10)
+                            Text(instance.displayLabel).font(.subheadline.weight(.semibold))
+                            Spacer()
+                        }
+                        .padding(14)
+                        .glassCard(tint: instance.id == selectedId ? accent.opacity(0.1) : nil)
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+        }
+    }
+}

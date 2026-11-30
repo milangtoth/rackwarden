@@ -22,6 +22,8 @@ private final class ServiceClientManager {
     private var pangolinClients: [UUID: PangolinAPIClient] = [:]
     private var patchmonClients: [UUID: PatchmonAPIClient] = [:]
     private var jellystatClients: [UUID: JellystatAPIClient] = [:]
+    private var jellyfinClients: [UUID: JellyfinAPIClient] = [:]
+    private var immichClients: [UUID: ImmichAPIClient] = [:]
     private var plexClients: [UUID: PlexAPIClient] = [:]
     private var qbittorrentClients: [UUID: QbittorrentAPIClient] = [:]
     private var radarrClients: [UUID: RadarrAPIClient] = [:]
@@ -207,6 +209,20 @@ private final class ServiceClientManager {
         return client
     }
 
+    func jellyfinClient(id: UUID) -> JellyfinAPIClient {
+        if let client = jellyfinClients[id] { return client }
+        let client = JellyfinAPIClient(instanceId: id)
+        jellyfinClients[id] = client
+        return client
+    }
+
+    func immichClient(id: UUID) -> ImmichAPIClient {
+        if let client = immichClients[id] { return client }
+        let client = ImmichAPIClient(instanceId: id)
+        immichClients[id] = client
+        return client
+    }
+
     func plexClient(id: UUID) -> PlexAPIClient {
         if let client = plexClients[id] {
             return client
@@ -363,6 +379,10 @@ private final class ServiceClientManager {
             patchmonClients.removeValue(forKey: id)
         case .jellystat:
             jellystatClients.removeValue(forKey: id)
+        case .jellyfin:
+            jellyfinClients.removeValue(forKey: id)
+        case .immich:
+            immichClients.removeValue(forKey: id)
         case .plex:
             plexClients.removeValue(forKey: id)
         case .qbittorrent:
@@ -414,6 +434,8 @@ private final class ServiceClientManager {
         pangolinClients = pangolinClients.filter { knownInstanceIds.contains($0.key) }
         patchmonClients = patchmonClients.filter { knownInstanceIds.contains($0.key) }
         jellystatClients = jellystatClients.filter { knownInstanceIds.contains($0.key) }
+        jellyfinClients = jellyfinClients.filter { knownInstanceIds.contains($0.key) }
+        immichClients = immichClients.filter { knownInstanceIds.contains($0.key) }
         plexClients = plexClients.filter { knownInstanceIds.contains($0.key) }
         qbittorrentClients = qbittorrentClients.filter { knownInstanceIds.contains($0.key) }
         radarrClients = radarrClients.filter { knownInstanceIds.contains($0.key) }
@@ -820,6 +842,16 @@ final class ServicesStore {
         return clientManager.jellystatClient(id: instance.id)
     }
 
+    func jellyfinClient(instanceId: UUID) async -> JellyfinAPIClient? {
+        guard let instance = instancesById[instanceId], instance.type == .jellyfin else { return nil }
+        return clientManager.jellyfinClient(id: instance.id)
+    }
+
+    func immichClient(instanceId: UUID) async -> ImmichAPIClient? {
+        guard let instance = instancesById[instanceId], instance.type == .immich else { return nil }
+        return clientManager.immichClient(id: instance.id)
+    }
+
     func plexClient(instanceId: UUID) async -> PlexAPIClient? {
         guard let instance = instancesById[instanceId], instance.type == .plex else { return nil }
         return clientManager.plexClient(id: instance.id)
@@ -935,6 +967,10 @@ final class ServicesStore {
             ok = await clientManager.patchmonClient(id: instanceId).ping()
         case .jellystat:
             ok = await clientManager.jellystatClient(id: instanceId).ping()
+        case .jellyfin:
+            ok = await clientManager.jellyfinClient(id: instanceId).ping()
+        case .immich:
+            ok = await clientManager.immichClient(id: instanceId).ping()
         case .plex:
             ok = await clientManager.plexClient(id: instanceId).ping()
         case .qbittorrent:
@@ -1454,6 +1490,18 @@ final class ServicesStore {
                 apiKey: instance.apiKey ?? "",
                 fallbackUrl: instance.fallbackUrl
             , allowSelfSigned: instance.allowSelfSigned)
+
+        case .jellyfin:
+            await clientManager.jellyfinClient(id: instance.id).configure(
+                url: instance.url, apiKey: instance.apiKey ?? "",
+                fallbackUrl: instance.fallbackUrl, allowSelfSigned: instance.allowSelfSigned
+            )
+
+        case .immich:
+            await clientManager.immichClient(id: instance.id).configure(
+                url: instance.url, apiKey: instance.apiKey ?? "",
+                fallbackUrl: instance.fallbackUrl, allowSelfSigned: instance.allowSelfSigned
+            )
 
         case .wakapi:
             let client = clientManager.wakapiClient(id: instance.id)

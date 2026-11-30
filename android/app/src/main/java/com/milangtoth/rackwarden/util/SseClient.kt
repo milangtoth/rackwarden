@@ -58,6 +58,8 @@ class SseClient @Inject constructor(
                 ServiceType.CALAGOPUS -> "Calagopus"
                 ServiceType.SCRUTINY -> "Scrutiny"
                 ServiceType.DOCKGE -> "Dockge"
+                ServiceType.JELLYFIN -> "Jellyfin"
+                ServiceType.IMMICH -> "Immich"
                 ServiceType.UNKNOWN -> "Unknown"
             })
             .build()

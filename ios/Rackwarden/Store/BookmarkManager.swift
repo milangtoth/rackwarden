@@ -83,7 +83,7 @@ final class BookmarkManager {
     }
     
     // MARK: - Bookmarks
-    func addBookmark(title: String, description: String? = nil, url: String, categoryId: UUID, iconType: BookmarkIconType, iconValue: String, tags: [String] = []) {
+    func addBookmark(title: String, description: String? = nil, url: String, categoryId: UUID, iconType: BookmarkIconType, iconValue: String, tags: [String] = [], checksStatus: Bool = false) {
         let filtered = bookmarks.filter { $0.categoryId == categoryId }
         let maxSort = filtered.map { $0.sortOrder }.max() ?? -1
         let newBookmark = Bookmark(
@@ -94,13 +94,14 @@ final class BookmarkManager {
             iconType: iconType,
             iconValue: iconValue,
             tags: tags,
-            sortOrder: maxSort + 1
+            sortOrder: maxSort + 1,
+            checksStatus: checksStatus
         )
         bookmarks.append(newBookmark)
         saveData()
     }
     
-    func updateBookmark(_ bookmark: Bookmark, newTitle: String, newDescription: String?, newUrl: String, newCategoryId: UUID, newIconType: BookmarkIconType, newIconValue: String, newTags: [String]) {
+    func updateBookmark(_ bookmark: Bookmark, newTitle: String, newDescription: String?, newUrl: String, newCategoryId: UUID, newIconType: BookmarkIconType, newIconValue: String, newTags: [String], checksStatus: Bool? = nil) {
         if let index = bookmarks.firstIndex(where: { $0.id == bookmark.id }) {
             bookmarks[index].title = newTitle
             bookmarks[index].description = newDescription
@@ -109,6 +110,7 @@ final class BookmarkManager {
             bookmarks[index].iconType = newIconType
             bookmarks[index].iconValue = newIconValue
             bookmarks[index].tags = newTags
+            if let checksStatus { bookmarks[index].checksStatus = checksStatus }
             saveData()
         }
     }

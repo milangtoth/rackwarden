@@ -68,6 +68,8 @@ struct ServiceLoginView: View {
             || serviceType == .dockmon
             || serviceType == .pangolin
             || serviceType == .jellystat
+            || serviceType == .jellyfin
+            || serviceType == .immich
             || serviceType == .plex
             || serviceType == .unifiNetwork
             || serviceType == .radarr
@@ -581,6 +583,8 @@ struct ServiceLoginView: View {
         case .healthchecks:      return localizer.t.loginHintHealthchecks
         case .patchmon:          return localizer.t.loginHintPatchmon
         case .jellystat:         return localizer.t.loginHintJellystat
+        case .jellyfin:          return localizer.t.loginHintJellyfin
+        case .immich:            return localizer.t.loginHintImmich
         case .plex:              return localizer.t.loginHintPlex
         case .gluetun:
                                  return localizer.t.loginHintGluetun
@@ -1470,6 +1474,32 @@ struct ServiceLoginView: View {
             return ServiceInstance(
                 id: existingInstanceId ?? draftInstanceId,
                 type: .jellystat,
+                label: label,
+                url: url,
+                token: "",
+                username: existingInstance?.username,
+                apiKey: key,
+                fallbackUrl: fallbackUrl,
+                allowSelfSigned: allowSelfSigned
+            )
+
+        case .jellyfin, .immich:
+            let key = normalizedOptional(apiKey) ?? existingInstance?.apiKey
+            guard let key, !key.isEmpty else {
+                throw APIError.custom(localizer.t.loginErrorCredentials)
+            }
+            if serviceType == .jellyfin {
+                let client = JellyfinAPIClient(instanceId: draftInstanceId)
+                await client.configure(url: url, apiKey: key, fallbackUrl: fallbackUrl, allowSelfSigned: allowSelfSigned)
+                try await client.authenticate(url: url, apiKey: key, fallbackUrl: fallbackUrl)
+            } else {
+                let client = ImmichAPIClient(instanceId: draftInstanceId)
+                await client.configure(url: url, apiKey: key, fallbackUrl: fallbackUrl, allowSelfSigned: allowSelfSigned)
+                try await client.authenticate(url: url, apiKey: key, fallbackUrl: fallbackUrl)
+            }
+            return ServiceInstance(
+                id: existingInstanceId ?? draftInstanceId,
+                type: serviceType,
                 label: label,
                 url: url,
                 token: "",

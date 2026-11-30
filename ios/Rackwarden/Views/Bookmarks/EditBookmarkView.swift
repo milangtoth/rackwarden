@@ -7,7 +7,8 @@ struct EditBookmarkView: View {
     let categories: [BookmarkCategory]
     let editingBookmark: Bookmark?
     let preselectedCategory: UUID?
-    let onSave: (String, String?, String, UUID, BookmarkIconType, String, [String]) -> Void
+    let onSave: (String, String?, String, UUID, BookmarkIconType, String, [String], Bool) -> Void
+    @State private var checksStatus = false
 
     @State private var title: String = ""
     @State private var description: String = ""
@@ -19,7 +20,7 @@ struct EditBookmarkView: View {
     @State private var selfhstService: String = ""
     @State private var customImageUrl: String = ""
 
-    init(categories: [BookmarkCategory], editingBookmark: Bookmark? = nil, preselectedCategory: UUID? = nil, onSave: @escaping (String, String?, String, UUID, BookmarkIconType, String, [String]) -> Void) {
+    init(categories: [BookmarkCategory], editingBookmark: Bookmark? = nil, preselectedCategory: UUID? = nil, onSave: @escaping (String, String?, String, UUID, BookmarkIconType, String, [String], Bool) -> Void) {
         self.categories = categories
         self.editingBookmark = editingBookmark
         self.preselectedCategory = preselectedCategory
@@ -32,6 +33,7 @@ struct EditBookmarkView: View {
         _description = State(initialValue: editingBookmark?.description ?? "")
         _url = State(initialValue: editingBookmark?.url ?? "https://")
         _tagsText = State(initialValue: editingBookmark?.tags.joined(separator: ", ") ?? "")
+        _checksStatus = State(initialValue: editingBookmark?.checksStatus ?? false)
         _categoryId = State(initialValue: editingBookmark?.categoryId ?? preselectedCategory ?? categories.first?.id)
         _iconType = State(initialValue: initialIconType)
         _selfhstService = State(initialValue: initialIconType == .selfhst ? initialIconValue : "")
@@ -50,6 +52,12 @@ struct EditBookmarkView: View {
 
                     TextField(localizer.t.bookmarkDesc, text: $description)
                     TextField(localizer.t.bookmarkTags, text: $tagsText)
+                }
+
+                Section {
+                    Toggle(localizer.t.bookmarkChecksStatus, isOn: $checksStatus)
+                } footer: {
+                    Text(localizer.t.bookmarkChecksStatusHint)
                 }
 
                 Section(header: Text(localizer.t.bookmarkCategory)) {
@@ -228,7 +236,8 @@ struct EditBookmarkView: View {
                                 catId,
                                 iconType,
                                 iconValueForSelection,
-                                parsedTags
+                                parsedTags,
+                                checksStatus
                             )
                             dismiss()
                         }

@@ -81,6 +81,8 @@ class HomeViewModel @Inject constructor(
     private val pterodactylRepository: PterodactylRepository,
     private val calagopusRepository: CalagopusRepository,
     private val scrutinyRepository: ScrutinyRepository,
+    private val jellyfinRepository: com.milangtoth.rackwarden.data.repository.JellyfinRepository,
+    private val immichRepository: com.milangtoth.rackwarden.data.repository.ImmichRepository,
     private val dockgeRepository: DockgeRepository,
     private val localPreferencesRepository: LocalPreferencesRepository,
     private val widgetLayoutRepository: WidgetLayoutRepository
@@ -400,6 +402,16 @@ class HomeViewModel @Inject constructor(
             ServiceType.DOCKGE -> {
                 val overview = dockgeRepository.getOverview(instanceId)
                 InstanceSummary("${overview.runningCount}", "/ ${overview.stacks.size}", "dockge_running_stacks")
+            }
+            ServiceType.JELLYFIN -> {
+                val (playing, counts) = jellyfinRepository.getSummary(instanceId)
+                if (playing > 0) InstanceSummary("$playing", null, "jellyfin_playing")
+                else InstanceSummary("${counts.movies}", "· ${counts.series}", "jellyfin_movies_series")
+            }
+            ServiceType.IMMICH -> {
+                val (statistics, activeJobs) = immichRepository.getSummary(instanceId)
+                if (statistics == null || activeJobs > 0) InstanceSummary("$activeJobs", null, "immich_active_jobs")
+                else InstanceSummary("${statistics.photos + statistics.videos}", null, "immich_photos_videos")
             }
             else -> null
         }

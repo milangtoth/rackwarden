@@ -18,5 +18,7 @@ data class Bookmark(
     val iconType: IconType = IconType.FAVICON,
     val iconValue: String = "",
     val tags: List<String> = emptyList(),
-    val sortOrder: Int = 0
+    val sortOrder: Int = 0,
+    /** Whether the Bookmarks tab checks that the address answers. */
+    val checksStatus: Boolean = false
 )

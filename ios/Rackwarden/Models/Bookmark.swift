@@ -68,8 +68,11 @@ struct Bookmark: Identifiable, Codable, Hashable {
     var iconValue: String // URL or SF Symbol name
     var tags: [String]
     var sortOrder: Int
+    /// Whether the Bookmarks tab checks that the address answers.
+    var checksStatus: Bool = false
 
-    init(id: UUID = UUID(), categoryId: UUID, title: String, description: String? = nil, url: String, iconType: BookmarkIconType = .favicon, iconValue: String = "", tags: [String] = [], sortOrder: Int = 0) {
+    init(id: UUID = UUID(), categoryId: UUID, title: String, description: String? = nil, url: String, iconType: BookmarkIconType = .favicon, iconValue: String = "", tags: [String] = [], sortOrder: Int = 0, checksStatus: Bool = false) {
+        self.checksStatus = checksStatus
         self.id = id
         self.categoryId = categoryId
         self.title = title
@@ -126,6 +129,9 @@ struct Bookmark: Identifiable, Codable, Hashable {
         return Self.normalizeRemoteImageUrl(iconValue)
     }
 
+    /// The address to check, with `https://` added when it has no scheme.
+    var statusURL: URL? { normalizedUrl }
+
     private var normalizedUrl: URL? {
         let trimmed = url.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return nil }
@@ -156,5 +162,27 @@ struct Bookmark: Identifiable, Codable, Hashable {
         }
 
         return nil
+    }
+}
+
+
+extension Bookmark {
+    private enum CodingKeys: String, CodingKey {
+        case id, categoryId, title, description, url, iconType, iconValue, tags, sortOrder, checksStatus
+    }
+
+    /// Bookmarks saved before the status check existed have it off.
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        id = try container.decode(UUID.self, forKey: .id)
+        categoryId = try container.decode(UUID.self, forKey: .categoryId)
+        title = try container.decode(String.self, forKey: .title)
+        description = try container.decodeIfPresent(String.self, forKey: .description)
+        url = try container.decode(String.self, forKey: .url)
+        iconType = try container.decode(BookmarkIconType.self, forKey: .iconType)
+        iconValue = try container.decode(String.self, forKey: .iconValue)
+        tags = try container.decodeIfPresent([String].self, forKey: .tags) ?? []
+        sortOrder = try container.decodeIfPresent(Int.self, forKey: .sortOrder) ?? 0
+        checksStatus = try container.decodeIfPresent(Bool.self, forKey: .checksStatus) ?? false
     }
 }

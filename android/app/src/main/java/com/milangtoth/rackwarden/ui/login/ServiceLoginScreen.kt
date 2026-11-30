@@ -285,6 +285,8 @@ fun ServiceLoginScreen(
                 ServiceType.CALAGOPUS -> stringResource(R.string.login_hint_calagopus)
                 ServiceType.SCRUTINY -> stringResource(R.string.login_hint_scrutiny)
                 ServiceType.DOCKGE -> stringResource(R.string.login_hint_dockge)
+                ServiceType.JELLYFIN -> stringResource(R.string.login_hint_jellyfin)
+                ServiceType.IMMICH -> stringResource(R.string.login_hint_immich)
                 else -> null
             }
 
@@ -545,6 +547,8 @@ fun ServiceLoginScreen(
                 serviceType == ServiceType.KOMODO ||
                 serviceType == ServiceType.UNIFI_NETWORK ||
                 serviceType == ServiceType.JELLYSTAT ||
+                serviceType == ServiceType.JELLYFIN ||
+                serviceType == ServiceType.IMMICH ||
                 serviceType == ServiceType.PLEX ||
                 serviceType == ServiceType.RADARR ||
                 serviceType == ServiceType.SONARR ||

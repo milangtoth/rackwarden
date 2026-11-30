@@ -376,6 +376,8 @@ internal fun serviceDisplayNameForSettings(type: ServiceType): String {
         ServiceType.CALAGOPUS -> stringResource(R.string.service_calagopus)
         ServiceType.SCRUTINY -> ServiceType.SCRUTINY.displayName
         ServiceType.DOCKGE -> ServiceType.DOCKGE.displayName
+        ServiceType.JELLYFIN -> ServiceType.JELLYFIN.displayName
+        ServiceType.IMMICH -> ServiceType.IMMICH.displayName
         ServiceType.UNKNOWN -> type.displayName
     }
 }

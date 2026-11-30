@@ -69,6 +69,7 @@ fun BookmarkFormDialog(
     var description by remember { mutableStateOf(bookmark?.description ?: "") }
     var url by remember { mutableStateOf(bookmark?.url ?: "https://") }
     var tagsText by remember { mutableStateOf(bookmark?.tags?.joinToString(", ") ?: "") }
+    var checksStatus by remember { mutableStateOf(bookmark?.checksStatus ?: false) }
     var categoryId by remember { mutableStateOf(initialCategoryId) }
 
     var iconType by remember { mutableStateOf(bookmark?.iconType ?: IconType.FAVICON) }
@@ -145,6 +146,18 @@ fun BookmarkFormDialog(
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
+
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(stringResource(R.string.bookmark_checks_status))
+                        Text(
+                            stringResource(R.string.bookmark_checks_status_hint),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    androidx.compose.material3.Switch(checked = checksStatus, onCheckedChange = { checksStatus = it })
+                }
 
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(
@@ -378,7 +391,8 @@ fun BookmarkFormDialog(
                             iconType = iconType,
                             iconValue = iconValue,
                             tags = parsedTags,
-                            sortOrder = bookmark?.sortOrder ?: 0
+                            sortOrder = bookmark?.sortOrder ?: 0,
+                            checksStatus = checksStatus
                         )
                         onSave(newBookmark)
                     }

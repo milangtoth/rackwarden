@@ -97,6 +97,8 @@ class ServiceLoginViewModel @Inject constructor(
     private val pterodactylRepository: PterodactylRepository,
     private val calagopusRepository: CalagopusRepository,
     private val scrutinyRepository: ScrutinyRepository,
+    private val jellyfinRepository: com.milangtoth.rackwarden.data.repository.JellyfinRepository,
+    private val immichRepository: com.milangtoth.rackwarden.data.repository.ImmichRepository,
     private val dockgeRepository: DockgeRepository,
     private val accessProfileStore: AccessProfileStore,
     private val forwardAuthProber: ForwardAuthProber
@@ -803,6 +805,22 @@ class ServiceLoginViewModel @Inject constructor(
                                 token = token,
                                 username = trimmedUsername,
                                 password = authPassword,
+                                fallbackUrl = cleanFallbackUrl
+                            )
+                        }
+                        ServiceType.JELLYFIN, ServiceType.IMMICH -> {
+                            require(trimmedApiKey.isNotBlank()) { context.getString(R.string.login_error_api_key_required) }
+                            if (serviceType == ServiceType.JELLYFIN) {
+                                jellyfinRepository.validate(cleanUrl, cleanFallbackUrl, trimmedApiKey, allowSelfSigned)
+                            } else {
+                                immichRepository.validate(cleanUrl, cleanFallbackUrl, trimmedApiKey, allowSelfSigned)
+                            }
+                            ServiceInstance(
+                                id = instanceId,
+                                type = serviceType,
+                                label = normalizedLabel,
+                                url = cleanUrl,
+                                apiKey = trimmedApiKey,
                                 fallbackUrl = cleanFallbackUrl
                             )
                         }

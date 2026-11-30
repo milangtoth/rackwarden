@@ -3,6 +3,7 @@ package com.milangtoth.rackwarden.ui.theme
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Dns
+import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Hub
 import androidx.compose.material.icons.filled.LocalFireDepartment
@@ -66,6 +67,8 @@ val ServiceType.primaryColor: Color
         ServiceType.CALAGOPUS -> Color(0xFF16A34A)
         ServiceType.SCRUTINY -> Color(0xFF6366F1)
         ServiceType.DOCKGE -> Color(0xFF1D9BD1)
+        ServiceType.JELLYFIN -> Color(0xFFAA5CC3)
+        ServiceType.IMMICH -> Color(0xFF4250AF)
         ServiceType.TRUENAS -> if (isThemeDark()) Color(0xFF0095D5) else Color(0xFF0078B0)
         ServiceType.UNKNOWN -> if (isThemeDark()) Color.LightGray else Color.Gray
     }
@@ -108,6 +111,8 @@ val ServiceType.backgroundColor: Color
         ServiceType.CALAGOPUS -> Color(0xFF16A34A).copy(alpha = 0.12f)
         ServiceType.SCRUTINY -> Color(0xFF6366F1).copy(alpha = 0.12f)
         ServiceType.DOCKGE -> Color(0xFF1D9BD1).copy(alpha = 0.12f)
+        ServiceType.JELLYFIN -> Color(0xFFAA5CC3).copy(alpha = 0.12f)
+        ServiceType.IMMICH -> Color(0xFF4250AF).copy(alpha = 0.12f)
         ServiceType.TRUENAS -> (if (isThemeDark()) Color(0xFF0095D5) else Color(0xFF0078B0)).copy(alpha = 0.12f)
         ServiceType.UNKNOWN -> if (isThemeDark()) Color(0xFF334155) else Color(0xFFF1F5F9)
     }
@@ -149,6 +154,8 @@ val ServiceType.iconUrl: String
         ServiceType.CALAGOPUS -> "https://cdn.jsdelivr.net/gh/selfhst/icons/png/calagopus.png"
         ServiceType.SCRUTINY -> "https://cdn.jsdelivr.net/gh/selfhst/icons/png/scrutiny.png"
         ServiceType.DOCKGE -> "https://cdn.jsdelivr.net/gh/selfhst/icons/png/dockge.png"
+        ServiceType.JELLYFIN -> "https://cdn.jsdelivr.net/gh/selfhst/icons/png/jellyfin.png"
+        ServiceType.IMMICH -> "https://cdn.jsdelivr.net/gh/selfhst/icons/png/immich.png"
         ServiceType.TRUENAS -> "https://cdn.jsdelivr.net/gh/selfhst/icons/png/truenas-scale.png"
         ServiceType.UNKNOWN -> ""
     }
@@ -255,5 +262,7 @@ val ServiceType.fallbackIcon: ImageVector
         ServiceType.CALAGOPUS -> Icons.Default.Dns
         ServiceType.SCRUTINY -> Icons.Default.Storage
         ServiceType.DOCKGE -> Icons.Default.Dns
+        ServiceType.JELLYFIN -> Icons.Default.Movie
+        ServiceType.IMMICH -> Icons.Default.PhotoLibrary
         ServiceType.UNKNOWN -> Icons.Default.Widgets
     }

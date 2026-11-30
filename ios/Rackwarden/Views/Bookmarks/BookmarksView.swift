@@ -4,6 +4,8 @@ import UniformTypeIdentifiers
 struct BookmarksView: View {
     @Environment(Localizer.self) private var localizer
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.scenePhase) private var scenePhase
+    @Environment(ServicesStore.self) private var servicesStore
     @Bindable private var bookmarkManager = BookmarkManager.shared
 
     @State private var editingCategory: BookmarkCategory?
@@ -62,6 +64,7 @@ struct BookmarksView: View {
                                                         ForEach(bookmarks) { bookmark in
                                                             BookmarkRow(bookmark: bookmark, accentColor: category.categoryColor, isGrid: true)
                                                                 .contextMenu {
+                                                                    BookmarkStatusLabel(bookmark: bookmark)
                                                                     Button {
                                                                         editingBookmark = bookmark
                                                                     } label: {
@@ -81,6 +84,7 @@ struct BookmarksView: View {
                                                         ForEach(bookmarks) { bookmark in
                                                             BookmarkRow(bookmark: bookmark, accentColor: category.categoryColor, isGrid: false)
                                                                 .contextMenu {
+                                                                    BookmarkStatusLabel(bookmark: bookmark)
                                                                     Button {
                                                                         editingBookmark = bookmark
                                                                     } label: {
@@ -119,6 +123,17 @@ struct BookmarksView: View {
                 }
             }
             .navigationBarHidden(true)
+            // Status checks run only while this tab is on screen and the app is in front.
+            .task(id: scenePhase == .active) {
+                guard scenePhase == .active else { return }
+                await BookmarkStatusChecker.shared.run(
+                    bookmarks: { bookmarkManager.bookmarks },
+                    instances: { servicesStore.allInstances }
+                )
+            }
+            .onChange(of: bookmarkManager.bookmarks.filter(\.checksStatus).map(\.id)) {
+                Task { await BookmarkStatusChecker.shared.checkAll(bookmarkManager.bookmarks, instances: servicesStore.allInstances) }
+            }
             .sheet(isPresented: $showingReorderSheet) {
                 BookmarksReorderView(bookmarkManager: bookmarkManager)
             }
@@ -136,16 +151,16 @@ struct BookmarksView: View {
                 EditBookmarkView(
                     categories: bookmarkManager.categories,
                     preselectedCategory: preselectedCategoryIdForNewBookmark
-                ) { title, desc, url, catId, type, val_, tags in
-                    bookmarkManager.addBookmark(title: title, description: desc, url: url, categoryId: catId, iconType: type, iconValue: val_, tags: tags)
+                ) { title, desc, url, catId, type, val_, tags, checksStatus in
+                    bookmarkManager.addBookmark(title: title, description: desc, url: url, categoryId: catId, iconType: type, iconValue: val_, tags: tags, checksStatus: checksStatus)
                 }
             }
             .sheet(item: $editingBookmark) { bookmark in
                 EditBookmarkView(
                     categories: bookmarkManager.categories,
                     editingBookmark: bookmark
-                ) { title, desc, url, catId, type, val_, tags in
-                    bookmarkManager.updateBookmark(bookmark, newTitle: title, newDescription: desc, newUrl: url, newCategoryId: catId, newIconType: type, newIconValue: val_, newTags: tags)
+                ) { title, desc, url, catId, type, val_, tags, checksStatus in
+                    bookmarkManager.updateBookmark(bookmark, newTitle: title, newDescription: desc, newUrl: url, newCategoryId: catId, newIconType: type, newIconValue: val_, newTags: tags, checksStatus: checksStatus)
                 }
             }
             .alert(localizer.t.categoryDelete, isPresented: .init(
@@ -402,6 +417,7 @@ struct BookmarkRow: View {
             HStack {
                 iconView
                     .frame(width: 40, height: 40)
+                    .overlay(alignment: .bottomTrailing) { BookmarkStatusDot(bookmark: bookmark) }
                 Spacer()
                 Image(systemName: "arrow.up.right")
                     .font(.system(size: 10, weight: .semibold))
@@ -439,6 +455,7 @@ struct BookmarkRow: View {
         HStack(spacing: 12) {
             iconView
                 .frame(width: 40, height: 40)
+                .overlay(alignment: .bottomTrailing) { BookmarkStatusDot(bookmark: bookmark) }
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(bookmark.title)
@@ -771,4 +788,54 @@ private struct BookmarksReorderView: View {
         bookmarkManager.moveCategory(from: source, to: destination)
     }
 
+}
+
+
+// MARK: - Status
+
+/// Green when the address answers, red when it does not, grey while checking.
+struct BookmarkStatusDot: View {
+    let bookmark: Bookmark
+    @Environment(Localizer.self) private var localizer
+
+    var body: some View {
+        if let status = BookmarkStatusChecker.shared.status(of: bookmark) {
+            Circle()
+                .fill(color(status))
+                .frame(width: 11, height: 11)
+                .overlay(Circle().stroke(Color(.systemBackground), lineWidth: 2))
+                .offset(x: 3, y: 3)
+                .accessibilityLabel(bookmarkStatusText(status, localizer.t))
+        }
+    }
+
+    private func color(_ status: BookmarkStatusChecker.Status) -> Color {
+        switch status {
+        case .checking: return AppTheme.textMuted
+        case .up: return AppTheme.running
+        case .down: return AppTheme.danger
+        }
+    }
+}
+
+/// The status in words, for the long-press menu.
+struct BookmarkStatusLabel: View {
+    let bookmark: Bookmark
+    @Environment(Localizer.self) private var localizer
+
+    var body: some View {
+        if let status = BookmarkStatusChecker.shared.status(of: bookmark) {
+            Text(bookmarkStatusText(status, localizer.t))
+        }
+    }
+}
+
+@MainActor
+func bookmarkStatusText(_ status: BookmarkStatusChecker.Status, _ t: Translations) -> String {
+    switch status {
+    case .checking: return t.bookmarkStatusChecking
+    case .up(_, let milliseconds): return String(format: t.bookmarkStatusUp, milliseconds)
+    case .down(let code?): return String(format: t.bookmarkStatusDownCode, code)
+    case .down(nil): return t.bookmarkStatusNoAnswer
+    }
 }

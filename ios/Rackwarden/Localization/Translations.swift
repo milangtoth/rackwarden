@@ -1291,6 +1291,57 @@ struct Translations {
     let scrutinyActionFailed: String
     let serviceDockgeDesc: String
     let loginHintDockge: String
+    let serviceJellyfinDesc: String
+    let serviceImmichDesc: String
+    let loginHintJellyfin: String
+    let loginHintImmich: String
+    let jellyfinMovies: String
+    let jellyfinSeries: String
+    let jellyfinAlbums: String
+    let jellyfinBooks: String
+    let jellyfinEpisodes: String
+    let jellyfinSongs: String
+    let jellyfinNowPlaying: String
+    let jellyfinNothingPlaying: String
+    let jellyfinPaused: String
+    let jellyfinTranscoding: String
+    let jellyfinLibraries: String
+    let jellyfinScanAll: String
+    let jellyfinScanStarted: String
+    let jellyfinRecentlyAdded: String
+    let jellyfinTasks: String
+    let jellyfinRun: String
+    let jellyfinRunning: String
+    let jellyfinTaskStarted: String
+    let jellyfinLastRun: String
+    let jellyfinPlayingNow: String
+    let jellyfinMoviesSeries: String
+    let immichVersion: String
+    let immichUpdateAvailable: String
+    let immichPhotos: String
+    let immichVideos: String
+    let immichStorage: String
+    let immichDisk: String
+    let immichUsers: String
+    let immichNeedsAdmin: String
+    let immichJobs: String
+    let immichJobCounts: String
+    let immichFailed: String
+    let immichPaused: String
+    let immichPause: String
+    let immichResume: String
+    let immichRunMissing: String
+    let immichRunAll: String
+    let immichRunAllQuestion: String
+    let immichRunAllMessage: String
+    let immichActiveJobs: String
+    let immichPhotosVideos: String
+    let bookmarkChecksStatus: String
+    let bookmarkChecksStatusHint: String
+    let bookmarkStatusChecking: String
+    let bookmarkStatusUp: String
+    let bookmarkStatusDownCode: String
+    let bookmarkStatusNoAnswer: String
     let dockgeRunningStacks: String
     let dockgeNotManaged: String
     let dockgeUnconfirmed: String

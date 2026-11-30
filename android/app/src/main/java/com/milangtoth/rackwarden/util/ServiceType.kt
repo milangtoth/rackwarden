@@ -42,6 +42,8 @@ enum class ServiceType(val displayName: String) {
     CALAGOPUS("Calagopus"),
     SCRUTINY("Scrutiny"),
     DOCKGE("Dockge"),
+    JELLYFIN("Jellyfin"),
+    IMMICH("Immich"),
     UNKNOWN("Unknown");
 
     companion object {

@@ -37,6 +37,8 @@ public enum ServiceType: String, CaseIterable, Identifiable, Codable, Hashable, 
     case calagopus
     case scrutiny
     case dockge
+    case jellyfin
+    case immich
 
     public var id: String { rawValue }
 
@@ -89,6 +91,10 @@ public enum ServiceType: String, CaseIterable, Identifiable, Codable, Hashable, 
             return .scrutiny
         case "dockge":
             return .dockge
+        case "jellyfin":
+            return .jellyfin
+        case "immich":
+            return .immich
         default:
             return nil
         }
@@ -169,6 +175,8 @@ public enum ServiceType: String, CaseIterable, Identifiable, Codable, Hashable, 
         case .calagopus:          return "Calagopus"
         case .scrutiny:          return "Scrutiny"
         case .dockge:          return "Dockge"
+        case .jellyfin:        return "Jellyfin"
+        case .immich:          return "Immich"
         }
     }
 
@@ -210,6 +218,8 @@ public enum ServiceType: String, CaseIterable, Identifiable, Codable, Hashable, 
         case .calagopus:          return t.serviceCalagopusDesc
         case .scrutiny:          return t.serviceScrutinyDesc
         case .dockge:          return t.serviceDockgeDesc
+        case .jellyfin:        return t.serviceJellyfinDesc
+        case .immich:          return t.serviceImmichDesc
         }
     }
 
@@ -256,6 +266,8 @@ public enum ServiceType: String, CaseIterable, Identifiable, Codable, Hashable, 
         case .calagopus:          return "bird.fill"
         case .scrutiny:          return "internaldrive.fill"
         case .dockge:          return "square.stack.3d.up.fill"
+        case .jellyfin:        return "play.tv.fill"
+        case .immich:          return "photo.on.rectangle.angled"
         }
     }
 
@@ -297,6 +309,8 @@ public enum ServiceType: String, CaseIterable, Identifiable, Codable, Hashable, 
         case .calagopus:          return "https://cdn.jsdelivr.net/gh/selfhst/icons/png/calagopus.png"
         case .scrutiny:          return "https://cdn.jsdelivr.net/gh/selfhst/icons/png/scrutiny.png"
         case .dockge:          return "https://cdn.jsdelivr.net/gh/selfhst/icons/png/dockge.png"
+        case .jellyfin:        return "https://cdn.jsdelivr.net/gh/selfhst/icons/png/jellyfin.png"
+        case .immich:          return "https://cdn.jsdelivr.net/gh/selfhst/icons/png/immich.png"
         }
     }
 
@@ -344,6 +358,8 @@ public enum ServiceType: String, CaseIterable, Identifiable, Codable, Hashable, 
         case .calagopus:          slug = "calagopus"
         case .scrutiny:          slug = "scrutiny"
         case .dockge:          slug = "dockge"
+        case .jellyfin:        slug = "jellyfin"
+        case .immich:          slug = "immich"
         }
         var orderedCandidates: [String] = []
         let primary = iconUrl.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -399,6 +415,8 @@ public enum ServiceType: String, CaseIterable, Identifiable, Codable, Hashable, 
         case .calagopus:          return "service-calagopus"
         case .scrutiny:          return "service-scrutiny"
         case .dockge:          return "service-dockge"
+        case .jellyfin:        return "service-jellyfin"
+        case .immich:          return "service-immich"
         }
     }
 
@@ -440,6 +458,8 @@ public enum ServiceType: String, CaseIterable, Identifiable, Codable, Hashable, 
         case .calagopus:          return ServiceColorSet(primary: Color(hex: "#16A34A"), dark: Color(hex: "#15803D"), bg: Color(hex: "#16A34A").opacity(0.09))
         case .scrutiny:          return ServiceColorSet(primary: Color(hex: "#4F46E5"), dark: Color(hex: "#3730A3"), bg: Color(hex: "#4F46E5").opacity(0.09))
         case .dockge:          return ServiceColorSet(primary: Color(hex: "#1D9BD1"), dark: Color(hex: "#15749D"), bg: Color(hex: "#1D9BD1").opacity(0.09))
+        case .jellyfin:        return ServiceColorSet(primary: Color(hex: "#AA5CC3"), dark: Color(hex: "#7B3F91"), bg: Color(hex: "#AA5CC3").opacity(0.09))
+        case .immich:          return ServiceColorSet(primary: Color(hex: "#4250AF"), dark: Color(hex: "#2F3A85"), bg: Color(hex: "#4250AF").opacity(0.09))
         }
     }
 }

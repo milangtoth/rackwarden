@@ -58,7 +58,7 @@ attention, and the few actions you actually want on the go.
   password-protected file.
 - **Made to feel at home:** light and dark mode, alternate icons, and English,
   German, French, Italian and Spanish.
-- **Beyond services:** bookmarks, plus a shortcut to Tailscale when you need it.
+- **Beyond services:** bookmarks, with an optional up/down dot for each one (checked only while the Bookmarks tab is open), plus a shortcut to Tailscale when you need it.
 
 ## Services
 
@@ -102,6 +102,8 @@ attention, and the few actions you actually want on the go.
 | | Service | What you get |
 |:-:|---|---|
 | <img src="https://cdn.jsdelivr.net/gh/selfhst/icons/png/plex.png" width="22" alt=""> | **Plex** | Libraries, sessions and recently added media |
+| <img src="https://cdn.jsdelivr.net/gh/selfhst/icons/png/jellyfin.png" width="22" alt=""> | **Jellyfin** | What's playing, libraries, recently added, scheduled tasks and library scans |
+| <img src="https://cdn.jsdelivr.net/gh/selfhst/icons/png/immich.png" width="22" alt=""> | **Immich** | Version and updates, photo, video and storage counts, and background jobs to pause, resume or run |
 | <img src="https://cdn.jsdelivr.net/gh/selfhst/icons/png/jellystat.png" width="22" alt=""> | **Jellystat** | Jellyfin activity, streams and usage |
 | <img src="https://cdn.jsdelivr.net/gh/selfhst/icons/png/sonarr.png" width="22" alt=""> | **Sonarr** | Browse series by season and episode, monitor, search or pick a release, queue, wanted and upcoming, add series |
 | <img src="https://cdn.jsdelivr.net/gh/selfhst/icons/png/radarr.png" width="22" alt=""> | **Radarr** | Browse movies, monitor, search or pick a release, queue, wanted and upcoming, add movies |

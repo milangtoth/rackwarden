@@ -240,6 +240,8 @@ class ServicesRepository @Inject constructor(
                     ServiceType.TRUENAS -> listOf("/api/current", "/ui", "")
                     ServiceType.SCRUTINY -> listOf("/api/health")
                     ServiceType.DOCKGE -> listOf("/socket.io/?EIO=4&transport=polling")
+                    ServiceType.JELLYFIN -> listOf("/System/Info/Public")
+                    ServiceType.IMMICH -> listOf("/api/server/ping")
                     else -> listOf("")
                 }
 

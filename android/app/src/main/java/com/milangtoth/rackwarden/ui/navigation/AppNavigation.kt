@@ -104,6 +104,8 @@ private fun dashboardRoute(type: ServiceType, instanceId: String): String {
         ServiceType.CALAGOPUS -> "calagopus/$instanceId/dashboard"
         ServiceType.SCRUTINY -> "scrutiny/$instanceId/dashboard"
         ServiceType.DOCKGE -> "dockge/$instanceId/dashboard"
+        ServiceType.JELLYFIN -> "jellyfin/$instanceId/dashboard"
+        ServiceType.IMMICH -> "immich/$instanceId/dashboard"
         ServiceType.RADARR,
         ServiceType.SONARR,
         ServiceType.LIDARR,
@@ -1412,6 +1414,40 @@ fun AppNavigation() {
                         if (newInstanceId != instanceId) {
                             navController.navigate(dashboardRoute(ServiceType.DOCKGE, newInstanceId)) {
                                 popUpTo("dockge/$instanceId/dashboard") { inclusive = true }
+                            }
+                        }
+                    }
+                )
+            }
+
+            composable(
+                route = "jellyfin/{instanceId}/dashboard",
+                arguments = listOf(androidx.navigation.navArgument("instanceId") { type = NavType.StringType })
+            ) { backStackEntry ->
+                val instanceId = backStackEntry.arguments?.getString("instanceId") ?: return@composable
+                com.milangtoth.rackwarden.ui.jellyfin.JellyfinDashboardScreen(
+                    onNavigateBack = { navController.popBackStack() },
+                    onNavigateToInstance = { newInstanceId ->
+                        if (newInstanceId != instanceId) {
+                            navController.navigate(dashboardRoute(ServiceType.JELLYFIN, newInstanceId)) {
+                                popUpTo("jellyfin/$instanceId/dashboard") { inclusive = true }
+                            }
+                        }
+                    }
+                )
+            }
+
+            composable(
+                route = "immich/{instanceId}/dashboard",
+                arguments = listOf(androidx.navigation.navArgument("instanceId") { type = NavType.StringType })
+            ) { backStackEntry ->
+                val instanceId = backStackEntry.arguments?.getString("instanceId") ?: return@composable
+                com.milangtoth.rackwarden.ui.immich.ImmichDashboardScreen(
+                    onNavigateBack = { navController.popBackStack() },
+                    onNavigateToInstance = { newInstanceId ->
+                        if (newInstanceId != instanceId) {
+                            navController.navigate(dashboardRoute(ServiceType.IMMICH, newInstanceId)) {
+                                popUpTo("immich/$instanceId/dashboard") { inclusive = true }
                             }
                         }
                     }

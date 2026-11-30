@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.util.UUID
 import javax.inject.Inject
+import kotlinx.coroutines.flow.first
 
 data class BookmarksUiState(
     val categories: List<Category> = emptyList(),
@@ -22,8 +23,17 @@ data class BookmarksUiState(
 
 @HiltViewModel
 class BookmarksViewModel @Inject constructor(
-    private val repository: BookmarksRepository
+    private val repository: BookmarksRepository,
+    private val statusChecker: com.milangtoth.rackwarden.data.repository.BookmarkStatusChecker
 ) : ViewModel() {
+
+    /** Results of the status checks, by bookmark id. */
+    val statuses = statusChecker.statuses
+
+    /** Checks the bookmarks that have the status check switched on. */
+    suspend fun checkStatuses() {
+        statusChecker.checkAll(repository.bookmarks.first())
+    }
 
     val uiState: StateFlow<BookmarksUiState> = combine(
         repository.categories,

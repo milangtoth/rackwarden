@@ -4,6 +4,12 @@
 
 ### New
 
+- **Jellyfin:** see what's playing, your libraries and what was added lately, run scheduled
+  tasks and scan the libraries.
+- **Immich:** version and available updates, photo, video and storage counts per user, and the
+  background jobs, which you can pause, resume or run.
+- **Is it up?** Switch on a status check for a bookmark to get a green or red dot. Checks run
+  every minute, only while the Bookmarks tab is open.
 - **Lidarr, Sonarr and Radarr, rebuilt for the phone:** tabs for Library, Activity, Wanted and
   Upcoming. Open an artist to see albums, EPs and singles apart, or a series by season and
   episode. Monitor, search or pick a release yourself from what the indexers offer. In Lidarr,

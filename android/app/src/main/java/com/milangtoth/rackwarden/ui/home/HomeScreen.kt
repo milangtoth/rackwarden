@@ -369,6 +369,10 @@ internal fun InstanceCard(
             "truenas_healthy_pools" -> stringResource(R.string.truenas_healthy_pools)
             "scrutiny_healthy_drives" -> stringResource(R.string.scrutiny_healthy_drives)
             "dockge_running_stacks" -> stringResource(R.string.dockge_running_stacks)
+            "jellyfin_playing" -> stringResource(R.string.jellyfin_playing_now)
+            "jellyfin_movies_series" -> stringResource(R.string.jellyfin_movies_series)
+            "immich_active_jobs" -> stringResource(R.string.immich_active_jobs)
+            "immich_photos_videos" -> stringResource(R.string.immich_photos_videos)
             else -> s.label.lowercase()
         }
     }

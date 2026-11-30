@@ -53,6 +53,19 @@ import com.milangtoth.rackwarden.R
 import com.milangtoth.rackwarden.data.model.Bookmark
 import com.milangtoth.rackwarden.data.model.Category
 import com.milangtoth.rackwarden.data.model.IconType
+import com.milangtoth.rackwarden.data.repository.BookmarkStatus
+import com.milangtoth.rackwarden.data.repository.BookmarkStatusChecker
+import com.milangtoth.rackwarden.ui.theme.StatusGreen
+import com.milangtoth.rackwarden.ui.theme.StatusRed
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.runtime.LaunchedEffect
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
+import kotlinx.coroutines.delay
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
@@ -60,7 +73,21 @@ fun BookmarksScreen(
     viewModel: BookmarksViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    val statuses by viewModel.statuses.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
+    val checkedIds = uiState.bookmarks.filter { it.checksStatus }.map { it.id to it.url }
+
+    // Status checks run only while this screen is shown and the app is in front.
+    LaunchedEffect(lifecycleOwner, checkedIds) {
+        if (checkedIds.isEmpty()) return@LaunchedEffect
+        lifecycleOwner.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            while (true) {
+                viewModel.checkStatuses()
+                delay(BookmarkStatusChecker.INTERVAL_MILLIS)
+            }
+        }
+    }
 
     var bookmarkToEdit by remember { mutableStateOf<Bookmark?>(null) }
     var categoryToEdit by remember { mutableStateOf<Category?>(null) }
@@ -254,6 +281,7 @@ fun BookmarksScreen(
                                             BookmarkGridCard(
                                                 bookmark = bookmark,
                                                 accentColor = categoryColor ?: MaterialTheme.colorScheme.primary,
+                                                status = if (bookmark.checksStatus) statuses[bookmark.id] else null,
                                                 onClick = {
                                                     try {
                                                         context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(normalizeWebUrl(bookmark.url))))
@@ -286,6 +314,7 @@ fun BookmarksScreen(
                                             BookmarkListCard(
                                                 bookmark = bookmark,
                                                 accentColor = categoryColor ?: MaterialTheme.colorScheme.primary,
+                                                status = if (bookmark.checksStatus) statuses[bookmark.id] else null,
                                                 onClick = {
                                                     try {
                                                         context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(normalizeWebUrl(bookmark.url))))
@@ -549,7 +578,8 @@ fun BookmarkListCard(
     bookmark: Bookmark,
     accentColor: Color,
     onClick: () -> Unit,
-    onEdit: () -> Unit
+    onEdit: () -> Unit,
+    status: BookmarkStatus? = null
 ) {
     Row(
         modifier = Modifier
@@ -559,7 +589,10 @@ fun BookmarkListCard(
             .padding(horizontal = 4.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        BookmarkIcon(bookmark = bookmark, accentColor = accentColor)
+        Box {
+            BookmarkIcon(bookmark = bookmark, accentColor = accentColor)
+            StatusDot(status, Modifier.align(Alignment.BottomEnd))
+        }
 
         Spacer(modifier = Modifier.width(12.dp))
 
@@ -591,6 +624,7 @@ fun BookmarkListCard(
                     overflow = TextOverflow.Ellipsis
                 )
             }
+            status?.let { StatusText(it) }
 
             if (bookmark.tags.isNotEmpty()) {
                 Row(
@@ -640,7 +674,8 @@ fun BookmarkGridCard(
     bookmark: Bookmark,
     accentColor: Color,
     onClick: () -> Unit,
-    onEdit: () -> Unit
+    onEdit: () -> Unit,
+    status: BookmarkStatus? = null
 ) {
     Column(
         modifier = Modifier
@@ -654,7 +689,10 @@ fun BookmarkGridCard(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.Top
         ) {
-            BookmarkIcon(bookmark = bookmark, accentColor = accentColor, size = 22)
+            Box {
+                BookmarkIcon(bookmark = bookmark, accentColor = accentColor, size = 22)
+                StatusDot(status, Modifier.align(Alignment.BottomEnd))
+            }
 
             IconButton(onClick = onEdit, modifier = Modifier.size(28.dp)) {
                 Icon(
@@ -689,6 +727,7 @@ fun BookmarkGridCard(
                 overflow = TextOverflow.Ellipsis
             )
         }
+        status?.let { StatusText(it) }
 
         if (bookmark.tags.isNotEmpty()) {
             Spacer(modifier = Modifier.height(6.dp))
@@ -873,5 +912,40 @@ private fun BookmarksReorderDialog(
                 Text(stringResource(R.string.close))
             }
         }
+    )
+}
+
+
+/** Green when the address answers, red when it does not, grey while checking. */
+@Composable
+private fun StatusDot(status: BookmarkStatus?, modifier: Modifier = Modifier) {
+    if (status == null) return
+    val color = when (status) {
+        BookmarkStatus.Checking -> MaterialTheme.colorScheme.outline
+        is BookmarkStatus.Up -> StatusGreen
+        is BookmarkStatus.Down -> StatusRed
+    }
+    Box(
+        modifier
+            .size(10.dp)
+            .border(2.dp, MaterialTheme.colorScheme.surface, CircleShape)
+            .padding(1.dp)
+            .background(color, CircleShape)
+    )
+}
+
+@Composable
+private fun StatusText(status: BookmarkStatus) {
+    val text = when (status) {
+        BookmarkStatus.Checking -> stringResource(R.string.bookmark_status_checking)
+        is BookmarkStatus.Up -> stringResource(R.string.bookmark_status_up, status.milliseconds)
+        is BookmarkStatus.Down -> status.code?.let { stringResource(R.string.bookmark_status_down_code, it) }
+            ?: stringResource(R.string.bookmark_status_no_answer)
+    }
+    Text(
+        text = text,
+        style = MaterialTheme.typography.labelSmall,
+        color = if (status is BookmarkStatus.Down) StatusRed else MaterialTheme.colorScheme.onSurfaceVariant,
+        maxLines = 1
     )
 }

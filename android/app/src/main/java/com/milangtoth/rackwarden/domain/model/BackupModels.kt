@@ -81,6 +81,8 @@ object BackupServiceTypeMapper {
             ServiceType.CALAGOPUS -> "calagopus"
             ServiceType.SCRUTINY -> "scrutiny"
             ServiceType.DOCKGE -> "dockge"
+            ServiceType.JELLYFIN -> "jellyfin"
+            ServiceType.IMMICH -> "immich"
             ServiceType.UNKNOWN -> "unknown"
         }
     }
@@ -126,6 +128,8 @@ object BackupServiceTypeMapper {
             "calagopus" -> ServiceType.CALAGOPUS
             "scrutiny" -> ServiceType.SCRUTINY
             "dockge" -> ServiceType.DOCKGE
+            "jellyfin" -> ServiceType.JELLYFIN
+            "immich" -> ServiceType.IMMICH
             else -> null
         }
     }
