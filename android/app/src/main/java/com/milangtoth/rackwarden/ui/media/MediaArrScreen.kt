@@ -314,7 +314,11 @@ fun MediaArrScreen(
                             isSummaryLoading = previewState?.isLoading == true && metrics.isEmpty(),
                             isRefreshing = false,
                             onOpen = {
-                                if (isEditing) return@InstanceCard
+                                // In edit mode a tap opens the service's settings.
+                                if (isEditing) {
+                                    onNavigateToLogin(type, instance.id)
+                                    return@InstanceCard
+                                }
                                 when (val need = signInNeeds[instance.id]) {
                                     is ServicesRepository.SignInNeed.Proxy -> proxySignIn = need.target
                                     ServicesRepository.SignInNeed.Service -> onNavigateToLogin(type, instance.id)

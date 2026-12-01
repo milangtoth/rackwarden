@@ -901,7 +901,7 @@ private struct ArrAddForm: View {
     @Environment(Localizer.self) private var localizer
     @State private var configuration: ArrRequestConfiguration?
     @State private var monitor = ""
-    @State private var searchNow = true
+    @State private var searchNow = false
     @State private var quality: ArrRequestOption?
     @State private var root: ArrRequestOption?
     @State private var language: ArrRequestOption?
@@ -957,7 +957,10 @@ private struct ArrAddForm: View {
         .navigationBarTitleDisplayMode(.inline)
         .runnerAlerts(runner, localizer.t)
         .task {
-            monitor = manager.monitorOptions(for: lookup).first?.id ?? "none"
+            // Nothing is monitored or searched unless asked for, so adding can't start big downloads by
+            // accident. A single album is the exception: getting it is the point of adding it.
+            monitor = "none"
+            searchNow = lookup.isAlbum
             do {
                 let loaded = try await manager.addConfiguration(for: lookup)
                 configuration = loaded

@@ -22,6 +22,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Circle
+import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.SystemUpdateAlt
@@ -156,11 +157,8 @@ fun DockerDashboardScreen(
         sectionTitle(R.string.docker_stacks, stacks.size)
         if (stacks.isEmpty()) item { EmptyText(R.string.docker_no_stacks) }
         items(stacks, key = { "stack-${it.id}" }) { stack ->
-            DockerRow(
-                stack.name,
-                if (stack.canManage) stack.statusText else stringResource(R.string.docker_read_only),
-                stack.state, stack.updateAvailable
-            ) { pages += DockerPage.Stack(stack) }
+            val inStack = scopedContainers.filter { it.scopeId == stack.scopeId && it.stackName.equals(stack.name, ignoreCase = true) }
+            StackRow(stack, inStack) { pages += DockerPage.Stack(stack) }
         }
         if (DockerFeature.CONTAINER_LIST in features) {
             sectionTitle(R.string.docker_containers, scopedContainers.size)
@@ -259,6 +257,63 @@ private fun DockerRow(title: String, subtitle: String?, state: DockerState, upda
             }
             Text(stringResource(state.label), color = state.color, style = MaterialTheme.typography.labelLarge)
             Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
+/** A stack with how many of its containers run, each container, and whether it can be managed. */
+@Composable
+private fun StackRow(stack: DockerStackItem, containers: List<DockerContainerItem>, onClick: () -> Unit) {
+    val running = containers.count { it.state == DockerState.RUNNING }
+    ElevatedCard(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Icon(Icons.Default.Circle, contentDescription = null, tint = stack.state.color, modifier = Modifier.size(10.dp))
+                Text(stack.name, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                if (stack.updateAvailable) {
+                    Icon(
+                        Icons.Default.SystemUpdateAlt, contentDescription = stringResource(R.string.docker_update_available),
+                        tint = StatusBlue, modifier = Modifier.size(18.dp)
+                    )
+                }
+                Text(stringResource(stack.state.label), color = stack.state.color, style = MaterialTheme.typography.labelLarge)
+                Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            if (containers.isNotEmpty()) {
+                Text(
+                    stringResource(R.string.docker_containers_running, running, containers.size),
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Column(Modifier.padding(start = 22.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    containers.take(6).forEach { container ->
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Icon(Icons.Default.Circle, contentDescription = null, tint = container.state.color, modifier = Modifier.size(6.dp))
+                            Text(container.name, style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            (container.ports.firstOrNull() ?: container.image?.substringAfterLast('/'))?.let {
+                                Text(
+                                    it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false)
+                                )
+                            }
+                            if (container.updateAvailable) {
+                                Icon(Icons.Default.SystemUpdateAlt, contentDescription = null, tint = StatusBlue, modifier = Modifier.size(12.dp))
+                            }
+                        }
+                    }
+                    if (containers.size > 6) {
+                        Text(
+                            stringResource(R.string.docker_more_containers, containers.size - 6),
+                            style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+            }
+            if (!stack.canManage) {
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Default.Lock, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(12.dp))
+                    Text(stringResource(R.string.docker_read_only), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
         }
     }
 }

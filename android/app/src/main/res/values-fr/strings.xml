@@ -1651,4 +1651,10 @@
     <string name="bookmark_status_up">En ligne · %1$d ms</string>
     <string name="bookmark_status_down_code">Hors ligne · %1$d</string>
     <string name="bookmark_status_no_answer">Hors ligne · aucune réponse</string>
+    <string name="bookmarks_settings_title">Favoris</string>
+    <string name="bookmarks_open_in">Ouvrir les favoris dans</string>
+    <string name="bookmarks_open_in_app">Navigateur intégré</string>
+    <string name="bookmarks_open_in_browser">Navigateur par défaut</string>
+    <string name="docker_containers_running">%1$d conteneurs sur %2$d en cours</string>
+    <string name="docker_more_containers">+%1$d de plus</string>
 </resources>

@@ -24,8 +24,13 @@ data class BookmarksUiState(
 @HiltViewModel
 class BookmarksViewModel @Inject constructor(
     private val repository: BookmarksRepository,
-    private val statusChecker: com.milangtoth.rackwarden.data.repository.BookmarkStatusChecker
+    private val statusChecker: com.milangtoth.rackwarden.data.repository.BookmarkStatusChecker,
+    localPreferences: com.milangtoth.rackwarden.data.repository.LocalPreferencesRepository
 ) : ViewModel() {
+
+    /** Whether bookmarks open in an in-app browser tab, from Settings. */
+    val openInApp: StateFlow<Boolean> = localPreferences.bookmarksOpenInApp
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
 
     /** Results of the status checks, by bookmark id. */
     val statuses = statusChecker.statuses

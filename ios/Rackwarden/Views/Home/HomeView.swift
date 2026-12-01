@@ -120,7 +120,10 @@ struct HomeView: View {
                     widgetCard(entry.widget, instance: entry.instance)
                         .widgetEditing(
                             entry.widget, tab: .home, isEditing: isEditing, draggingId: $draggingWidgetId,
-                            onEnterEditing: { withAnimation(.snappy) { isEditing = true } }
+                            onEnterEditing: { withAnimation(.snappy) { isEditing = true } },
+                            onOpenSettings: {
+                                signInContext = ServiceEditorContext(serviceType: entry.instance.type, instanceId: entry.instance.id)
+                            }
                         )
                 }
             }

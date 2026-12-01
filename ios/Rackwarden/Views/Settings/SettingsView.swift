@@ -9,6 +9,7 @@ struct SettingsView: View {
     @Environment(SettingsStore.self) private var settingsStore
     @Environment(Localizer.self) private var localizer
 
+    @AppStorage(BookmarkOpener.inAppKey) private var bookmarksOpenInApp = false
     @State private var showDisableSecurityAlert = false
     @State private var showChangePinFlow = false
     @State private var changePinStep: ChangePinStep = .currentPin
@@ -48,6 +49,7 @@ struct SettingsView: View {
                             languageSection
                             securitySection
                             forwardAuthSection
+                            bookmarksSection
                             backupSection
                             feedbackSection
                             contactsSection
@@ -771,6 +773,38 @@ struct SettingsView: View {
                     }
                 }
             }
+            .glassCard()
+        }
+    }
+
+    // MARK: - Bookmarks Section
+
+    private var bookmarksSection: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(localizer.t.bookmarksSettingsTitle)
+                .font(.caption2)
+                .fontWeight(.bold)
+                .foregroundStyle(AppTheme.accent)
+                .padding(.leading, 8)
+                .padding(.top, 16)
+
+            HStack {
+                Image(systemName: "safari.fill")
+                    .font(.title3)
+                    .foregroundStyle(AppTheme.accent)
+                    .frame(width: 32, height: 32)
+                    .accessibilityHidden(true)
+                Text(localizer.t.bookmarksOpenIn)
+                    .font(.body.weight(.medium))
+                Spacer()
+                Picker(localizer.t.bookmarksOpenIn, selection: $bookmarksOpenInApp) {
+                    Text(localizer.t.bookmarksOpenInApp).tag(true)
+                    Text(localizer.t.bookmarksOpenInBrowser).tag(false)
+                }
+                .labelsHidden()
+                .tint(AppTheme.accent)
+            }
+            .padding(16)
             .glassCard()
         }
     }

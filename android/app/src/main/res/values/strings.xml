@@ -1983,4 +1983,10 @@
     <string name="bookmark_status_up">Up · %1$d ms</string>
     <string name="bookmark_status_down_code">Down · %1$d</string>
     <string name="bookmark_status_no_answer">Down · no answer</string>
+    <string name="bookmarks_settings_title">Bookmarks</string>
+    <string name="bookmarks_open_in">Open bookmarks in</string>
+    <string name="bookmarks_open_in_app">In-app browser</string>
+    <string name="bookmarks_open_in_browser">Default browser</string>
+    <string name="docker_containers_running">%1$d of %2$d containers running</string>
+    <string name="docker_more_containers">+%1$d more</string>
 </resources>

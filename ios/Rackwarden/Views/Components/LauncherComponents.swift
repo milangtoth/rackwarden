@@ -105,9 +105,15 @@ struct TailscaleCard: View {
 
     var body: some View {
         if isVisible {
-            Button(action: open) { content }
-                .buttonStyle(.plain)
-                .padding(.bottom, 16)
+            // Tailscale can't be opened from another app (its links are for signing devices),
+            // so the card only links to the App Store when Tailscale isn't installed.
+            if TailscaleApp.isInstalled {
+                content.padding(.bottom, 16)
+            } else {
+                Button(action: TailscaleApp.openStore) { content }
+                    .buttonStyle(.plain)
+                    .padding(.bottom, 16)
+            }
         }
     }
 
@@ -122,7 +128,7 @@ struct TailscaleCard: View {
                 Text(isConnected ? localizer.t.tailscaleConnected : localizer.t.tailscaleOpen)
                     .font(.subheadline.bold())
                     .foregroundStyle(.primary)
-                Text(isConnected ? localizer.t.tailscaleSecure : localizer.t.tailscaleOpenDesc)
+                Text(isConnected ? localizer.t.tailscaleSecure : TailscaleApp.hint(localizer.t))
                     .font(.caption)
                     .foregroundStyle(AppTheme.textMuted)
                     .lineLimit(2)
@@ -135,7 +141,7 @@ struct TailscaleCard: View {
                     .foregroundStyle(AppTheme.running)
                     .font(.title3)
                     .accessibilityHidden(true)
-            } else {
+            } else if !TailscaleApp.isInstalled {
                 HStack(spacing: 4) {
                     Text(localizer.t.tailscaleBadge)
                         .font(.caption2.bold())
@@ -155,14 +161,25 @@ struct TailscaleCard: View {
         .contentShape(Rectangle())
     }
 
-    private func open() {
+}
+
+/// What the app can do with Tailscale on iOS.
+@MainActor
+enum TailscaleApp {
+    /// Only checks whether the app is there; nothing is opened.
+    static var isInstalled: Bool {
+        URL(string: "tailscale://").map(UIApplication.shared.canOpenURL) ?? false
+    }
+
+    static func openStore() {
         HapticManager.medium()
-        guard let url = URL(string: "tailscale://app") else { return }
-        UIApplication.shared.open(url, options: [:]) { success in
-            if !success, let store = URL(string: "https://apps.apple.com/app/tailscale/id1475387142") {
-                UIApplication.shared.open(store)
-            }
+        if let url = URL(string: "https://apps.apple.com/app/tailscale/id1470499037") {
+            UIApplication.shared.open(url)
         }
+    }
+
+    static func hint(_ t: TranslationCatalog) -> String {
+        isInstalled ? t.tailscaleTurnOn : t.tailscaleGet
     }
 }
 

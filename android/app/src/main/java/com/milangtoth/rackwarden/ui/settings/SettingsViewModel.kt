@@ -39,6 +39,13 @@ class SettingsViewModel @Inject constructor(
 
     val canSeparateForwardAuth: Boolean by lazy { forwardAuthWebData.canSeparate }
 
+    val bookmarksOpenInApp: StateFlow<Boolean> = localPreferencesRepository.bookmarksOpenInApp
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
+
+    fun setBookmarksOpenInApp(inApp: Boolean) {
+        viewModelScope.launch { localPreferencesRepository.setBookmarksOpenInApp(inApp) }
+    }
+
     private val _isSigningOutOfProxies = MutableStateFlow(false)
     val isSigningOutOfProxies: StateFlow<Boolean> = _isSigningOutOfProxies
 

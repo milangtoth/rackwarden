@@ -77,6 +77,7 @@ class LocalPreferencesRepository @Inject constructor(
     private val BACKUP_REMEMBER_SELECTION_KEY = booleanPreferencesKey("backup_remember_selection")
 
     private val SHARED_FORWARD_AUTH_KEY = booleanPreferencesKey("shared_forward_auth")
+    private val BOOKMARKS_IN_APP_KEY = booleanPreferencesKey("bookmarks_open_in_app")
 
     val sharesForwardAuth: Flow<Boolean> = dataStore.data
         .catch { exception -> if (exception is IOException) emit(emptyPreferences()) else throw exception }
@@ -84,6 +85,15 @@ class LocalPreferencesRepository @Inject constructor(
 
     suspend fun setSharesForwardAuth(shared: Boolean) {
         dataStore.edit { it[SHARED_FORWARD_AUTH_KEY] = shared }
+    }
+
+    /** Whether bookmarks open in an in-app browser tab instead of the default browser. */
+    val bookmarksOpenInApp: Flow<Boolean> = dataStore.data
+        .catch { exception -> if (exception is IOException) emit(emptyPreferences()) else throw exception }
+        .map { it[BOOKMARKS_IN_APP_KEY] ?: false }
+
+    suspend fun setBookmarksOpenInApp(inApp: Boolean) {
+        dataStore.edit { it[BOOKMARKS_IN_APP_KEY] = inApp }
     }
 
     val themeMode: Flow<ThemeMode> = dataStore.data

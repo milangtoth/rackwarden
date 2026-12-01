@@ -795,6 +795,38 @@ fun SettingsScreen(
                 }
             }
 
+            // --- BOOKMARKS ---
+            item {
+                val inApp by viewModel.bookmarksOpenInApp.collectAsStateWithLifecycle()
+                Text(
+                    text = stringResource(R.string.bookmarks_settings_title).uppercase(),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.padding(top = 16.dp, bottom = 8.dp, start = 8.dp)
+                )
+                Surface(
+                    shape = RoundedCornerShape(16.dp),
+                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    tonalElevation = 1.dp,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(Modifier.padding(16.dp)) {
+                        Text(stringResource(R.string.bookmarks_open_in), style = MaterialTheme.typography.bodyMedium)
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 8.dp)) {
+                            androidx.compose.material3.FilterChip(
+                                selected = inApp, onClick = { viewModel.setBookmarksOpenInApp(true) },
+                                label = { Text(stringResource(R.string.bookmarks_open_in_app)) }
+                            )
+                            androidx.compose.material3.FilterChip(
+                                selected = !inApp, onClick = { viewModel.setBookmarksOpenInApp(false) },
+                                label = { Text(stringResource(R.string.bookmarks_open_in_browser)) }
+                            )
+                        }
+                    }
+                }
+            }
+
             // --- FEEDBACK ---
             item {
                 FeedbackSection(onOpen = { kind -> uriHandler.openUri(Feedback.url(kind, Feedback.currentDetails())) })

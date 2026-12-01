@@ -351,7 +351,10 @@ struct MediaDashboardView: View {
                     connectedCard(entry.instance.type, entry.instance)
                         .widgetEditing(
                             entry.widget, tab: .servarr, isEditing: isEditing, draggingId: $draggingWidgetId,
-                            onEnterEditing: { withAnimation(.snappy) { isEditing = true } }
+                            onEnterEditing: { withAnimation(.snappy) { isEditing = true } },
+                            onOpenSettings: {
+                                signInContext = ServiceEditorContext(serviceType: entry.instance.type, instanceId: entry.instance.id)
+                            }
                         )
                 }
             }

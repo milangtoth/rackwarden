@@ -884,8 +884,10 @@ private fun AddPage(manager: ArrManager, viewModel: ArrViewModel, onBack: () -> 
 private fun AddFormPage(manager: ArrManager, lookup: ArrLookup, viewModel: ArrViewModel, onBack: () -> Unit, onAdded: () -> Unit) {
     val runner = rememberArrRunner(viewModel)
     val options = manager.monitorOptions(lookup)
-    var monitor by remember { mutableStateOf(options.firstOrNull() ?: "none") }
-    var searchNow by remember { mutableStateOf(true) }
+    // Nothing is monitored or searched unless asked for, so adding can't start big downloads by
+    // accident. A single album is the exception: getting it is the point of adding it.
+    var monitor by remember { mutableStateOf("none") }
+    var searchNow by remember { mutableStateOf(lookup.isAlbum) }
     var configuration by remember { mutableStateOf<ArrAddConfiguration?>(null) }
     var quality by remember { mutableStateOf<ArrOption?>(null) }
     var root by remember { mutableStateOf<ArrOption?>(null) }

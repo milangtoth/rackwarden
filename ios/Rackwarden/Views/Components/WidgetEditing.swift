@@ -3,29 +3,29 @@ import UniformTypeIdentifiers
 
 // MARK: - Edit mode for one widget
 
-/// Wiggles a widget in edit mode, shows its remove badge, and lets it be dragged onto others.
+/// In edit mode a widget shows its remove badge, opens its settings when tapped, and can be dragged onto others.
 struct WidgetEditing: ViewModifier {
     let widget: Widget
     let tab: WidgetTab
     let isEditing: Bool
     @Binding var draggingId: UUID?
     let onEnterEditing: () -> Void
+    let onOpenSettings: () -> Void
 
     @Environment(ServicesStore.self) private var servicesStore
     @Environment(Localizer.self) private var localizer
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var tilted = false
 
     func body(content: Content) -> some View {
         if isEditing {
             content
                 .allowsHitTesting(false)
-                .rotationEffect(.degrees(reduceMotion ? 0 : (tilted ? 1.2 : -1.2)))
                 .opacity(draggingId == widget.id ? 0.4 : 1)
                 .overlay(alignment: .topLeading) { removeBadge }
                 .contentShape(Rectangle())
-                .onAppear(perform: startWiggle)
-                .onDisappear { tilted = false }
+                .onTapGesture {
+                    HapticManager.light()
+                    onOpenSettings()
+                }
                 .onDrag {
                     draggingId = widget.id
                     return NSItemProvider(object: widget.id.uuidString as NSString)
@@ -69,26 +69,16 @@ struct WidgetEditing: ViewModifier {
         .accessibilityLabel(localizer.t.widgetRemove)
     }
 
-    private func startWiggle() {
-        guard !reduceMotion else { return }
-        // A small random delay keeps the widgets from moving in step.
-        withAnimation(
-            .easeInOut(duration: 0.14)
-                .repeatForever(autoreverses: true)
-                .delay(Double.random(in: 0...0.12))
-        ) {
-            tilted = true
-        }
-    }
 }
 
 extension View {
     func widgetEditing(
         _ widget: Widget, tab: WidgetTab, isEditing: Bool,
-        draggingId: Binding<UUID?>, onEnterEditing: @escaping () -> Void
+        draggingId: Binding<UUID?>, onEnterEditing: @escaping () -> Void, onOpenSettings: @escaping () -> Void
     ) -> some View {
         modifier(WidgetEditing(
-            widget: widget, tab: tab, isEditing: isEditing, draggingId: draggingId, onEnterEditing: onEnterEditing
+            widget: widget, tab: tab, isEditing: isEditing, draggingId: draggingId,
+            onEnterEditing: onEnterEditing, onOpenSettings: onOpenSettings
         ))
     }
 }

@@ -1651,4 +1651,10 @@
     <string name="bookmark_status_up">Activo · %1$d ms</string>
     <string name="bookmark_status_down_code">Caído · %1$d</string>
     <string name="bookmark_status_no_answer">Caído · sin respuesta</string>
+    <string name="bookmarks_settings_title">Marcadores</string>
+    <string name="bookmarks_open_in">Abrir marcadores en</string>
+    <string name="bookmarks_open_in_app">Navegador de la app</string>
+    <string name="bookmarks_open_in_browser">Navegador predeterminado</string>
+    <string name="docker_containers_running">%1$d de %2$d contenedores en ejecución</string>
+    <string name="docker_more_containers">+%1$d más</string>
 </resources>

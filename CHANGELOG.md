@@ -4,6 +4,10 @@
 
 ### New
 
+- **Open bookmarks in the app:** choose in Settings whether bookmarks open in an in-app
+  browser or your default browser.
+- **More detail for Docker stacks:** each stack shows how many of its containers run and lists
+  them, with their state and port or image.
 - **Jellyfin:** see what's playing, your libraries and what was added lately, run scheduled
   tasks and scan the libraries.
 - **Immich:** version and available updates, photo, video and storage counts per user, and the
@@ -13,13 +17,14 @@
 - **Lidarr, Sonarr and Radarr, rebuilt for the phone:** tabs for Library, Activity, Wanted and
   Upcoming. Open an artist to see albums, EPs and singles apart, or a series by season and
   episode. Monitor, search or pick a release yourself from what the indexers offer. In Lidarr,
-  add just one album, EP or single without monitoring the rest of the artist.
+  add just one album, EP or single without monitoring the rest of the artist. New artists,
+  series and movies start unmonitored, so nothing downloads unless you ask for it.
 - **Send feedback** in Settings: report a problem or suggest an idea as a GitHub issue,
   with the app version and device already filled in, or copy those details to send
   them some other way.
 - **Widgets on Home and Servarr:** new installs start empty. Tap the pencil, or press and
-  hold a card, to add services, remove them or drag them into place. Each instance of a
-  service is its own widget.
+  hold a card, to add services, remove them or drag them into place. While editing, tap a
+  card to change that service's settings. Each instance of a service is its own widget.
 - **Scrutiny attribute history:** each S.M.A.R.T. attribute shows a small line of its recent
   values. Tap it for a chart over a week, month, year or all reports, with failed reports
   marked, like on Scrutiny's own dashboard.
@@ -30,6 +35,9 @@
 
 ### Changed
 
+- iOS: the Tailscale card shows whether the VPN is on instead of trying to open the Tailscale
+  app, which Tailscale took as a device-signing request. It links to the App Store only when
+  Tailscale isn't installed.
 - New backups are `.rackwarden` files. Backups from earlier versions (`.homelab`)
   can still be imported.
 - The project folders are now `ios/` and `android/`, and the code uses the

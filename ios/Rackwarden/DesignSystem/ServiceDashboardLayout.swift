@@ -117,34 +117,36 @@ struct ServiceDashboardLayout<T, Content: View>: View {
 
     // old errorView removed (now using ServiceErrorView directly)
 
+    @ViewBuilder
     private var tailscaleQuickAccess: some View {
-        Button {
-            HapticManager.medium()
-            if let url = URL(string: "tailscale://app") {
-                UIApplication.shared.open(url, options: [:]) { success in
-                    if !success, let appStoreUrl = URL(string: "https://apps.apple.com/app/tailscale/id1475387142") {
-                        UIApplication.shared.open(appStoreUrl)
-                    }
-                }
-            }
-        } label: {
-            HStack(spacing: 12) {
-                Image(systemName: servicesStore.isTailscaleConnected ? "shield.checkered" : "network.badge.shield.half.filled")
+        // Tailscale can't be opened from another app, so this only links to the App Store when it is missing.
+        if TailscaleApp.isInstalled {
+            tailscaleQuickAccessContent
+        } else {
+            Button(action: TailscaleApp.openStore) { tailscaleQuickAccessContent }
+                .buttonStyle(.plain)
+        }
+    }
+
+    private var tailscaleQuickAccessContent: some View {
+        HStack(spacing: 12) {
+            Image(systemName: servicesStore.isTailscaleConnected ? "shield.checkered" : "network.badge.shield.half.filled")
+                .font(.subheadline.bold())
+                .foregroundStyle(servicesStore.isTailscaleConnected ? AppTheme.running : AppTheme.info)
+
+            VStack(alignment: .leading, spacing: 2) {
+                Text(servicesStore.isTailscaleConnected ? localizer.t.tailscaleConnected : localizer.t.tailscaleOpen)
                     .font(.subheadline.bold())
-                    .foregroundStyle(servicesStore.isTailscaleConnected ? AppTheme.running : AppTheme.info)
+                    .foregroundStyle(.primary)
+                Text(servicesStore.isTailscaleConnected ? localizer.t.tailscaleSecure : TailscaleApp.hint(localizer.t))
+                    .font(.caption)
+                    .foregroundStyle(AppTheme.textMuted)
+                    .lineLimit(2)
+            }
 
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(servicesStore.isTailscaleConnected ? localizer.t.tailscaleConnected : localizer.t.tailscaleOpen)
-                        .font(.subheadline.bold())
-                        .foregroundStyle(.primary)
-                    Text(servicesStore.isTailscaleConnected ? localizer.t.tailscaleSecure : localizer.t.tailscaleOpenDesc)
-                        .font(.caption)
-                        .foregroundStyle(AppTheme.textMuted)
-                        .lineLimit(2)
-                }
+            Spacer()
 
-                Spacer()
-
+            if !TailscaleApp.isInstalled {
                 HStack(spacing: 4) {
                     Text(localizer.t.tailscaleBadge)
                         .font(.caption2.bold())
@@ -157,15 +159,14 @@ struct ServiceDashboardLayout<T, Content: View>: View {
                 .padding(.vertical, 5)
                 .background(Color.gray.opacity(0.1), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
             }
-            .padding(AppTheme.innerPadding)
-            .modifier(GlassEffectModifier(
-                cornerRadius: AppTheme.smallRadius,
-                tint: servicesStore.isTailscaleConnected ? AppTheme.running.opacity(0.16) : AppTheme.info.opacity(0.12),
-                interactive: false
-            ))
-            .padding(.horizontal, AppTheme.padding)
         }
-        .buttonStyle(.plain)
+        .padding(AppTheme.innerPadding)
+        .modifier(GlassEffectModifier(
+            cornerRadius: AppTheme.smallRadius,
+            tint: servicesStore.isTailscaleConnected ? AppTheme.running.opacity(0.16) : AppTheme.info.opacity(0.12),
+            interactive: false
+        ))
+        .padding(.horizontal, AppTheme.padding)
     }
 }
 

@@ -74,6 +74,7 @@ fun BookmarksScreen(
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val statuses by viewModel.statuses.collectAsStateWithLifecycle()
+    val openInApp by viewModel.openInApp.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     val checkedIds = uiState.bookmarks.filter { it.checksStatus }.map { it.id to it.url }
@@ -284,7 +285,7 @@ fun BookmarksScreen(
                                                 status = if (bookmark.checksStatus) statuses[bookmark.id] else null,
                                                 onClick = {
                                                     try {
-                                                        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(normalizeWebUrl(bookmark.url))))
+                                                        openBookmark(context, normalizeWebUrl(bookmark.url), openInApp)
                                                     } catch (_: Exception) {}
                                                 },
                                                 onEdit = {
@@ -317,7 +318,7 @@ fun BookmarksScreen(
                                                 status = if (bookmark.checksStatus) statuses[bookmark.id] else null,
                                                 onClick = {
                                                     try {
-                                                        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(normalizeWebUrl(bookmark.url))))
+                                                        openBookmark(context, normalizeWebUrl(bookmark.url), openInApp)
                                                     } catch (_: Exception) {}
                                                 },
                                                 onEdit = {
@@ -948,4 +949,21 @@ private fun StatusText(status: BookmarkStatus) {
         color = if (status is BookmarkStatus.Down) StatusRed else MaterialTheme.colorScheme.onSurfaceVariant,
         maxLines = 1
     )
+}
+
+
+/**
+ * Opens a bookmark in an in-app browser tab (a Custom Tab, from the user's browser) or in the
+ * default browser. The tab is asked for with the plain Custom Tabs intent, so no library is needed.
+ */
+private fun openBookmark(context: android.content.Context, url: String, inApp: Boolean) {
+    val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
+    if (inApp) {
+        intent.putExtras(android.os.Bundle().apply { putBinder("android.support.customtabs.extra.SESSION", null) })
+        intent.putExtra("android.support.customtabs.extra.SHARE_STATE", 1)
+    }
+    try {
+        context.startActivity(intent)
+    } catch (_: Exception) {
+    }
 }

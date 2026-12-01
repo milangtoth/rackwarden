@@ -151,6 +151,13 @@ struct DockerDashboard: View {
         }
     }
 
+    /// The stack's containers, from the whole list so a filter doesn't hide them here.
+    private func containers(in stack: DockerStackItem) -> [DockerContainerItem] {
+        inScope(snapshot?.containers ?? [], \.scopeId).filter {
+            $0.scopeId == stack.scopeId && $0.stackName?.caseInsensitiveCompare(stack.name) == .orderedSame
+        }
+    }
+
     @ViewBuilder
     private func stackSection(_ manager: any DockerManager) -> some View {
         DockerSectionTitle(title: localizer.t.dockerStacks, count: stacks.count)
@@ -161,12 +168,7 @@ struct DockerDashboard: View {
             NavigationLink {
                 DockerStackScreen(manager: manager, stack: stack, accent: accent, onChange: fetch)
             } label: {
-                DockerRow(
-                    title: stack.name,
-                    subtitle: stack.canManage ? stack.statusText : localizer.t.dockerReadOnly,
-                    state: stack.state,
-                    updateAvailable: stack.updateAvailable
-                )
+                DockerStackRow(stack: stack, containers: containers(in: stack))
             }
             .buttonStyle(.plain)
         }
@@ -802,6 +804,88 @@ struct DockerRow: View {
         .padding(14)
         .glassCard()
         .contentShape(Rectangle())
+    }
+}
+
+/// A stack with how many of its containers run, each container, and whether it can be managed.
+struct DockerStackRow: View {
+    let stack: DockerStackItem
+    let containers: [DockerContainerItem]
+
+    @Environment(Localizer.self) private var localizer
+
+    private var running: Int { containers.filter { $0.state == .running }.count }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 12) {
+                Circle().fill(stack.state.color).frame(width: 10, height: 10)
+                Text(stack.name).font(.subheadline.weight(.semibold)).lineLimit(1)
+                Spacer(minLength: 0)
+                if stack.updateAvailable {
+                    Image(systemName: "arrow.down.circle.fill")
+                        .foregroundStyle(AppTheme.info)
+                        .accessibilityLabel(localizer.t.dockerUpdateAvailable)
+                }
+                Text(stack.state.title(localizer.t))
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(stack.state.color)
+                Image(systemName: "chevron.right")
+                    .font(.caption.bold())
+                    .foregroundStyle(AppTheme.textMuted)
+                    .accessibilityHidden(true)
+            }
+
+            let count = containers.isEmpty ? stack.serviceCount : containers.count
+            if let count, count > 0 {
+                Text(containers.isEmpty
+                     ? String(format: localizer.t.dockerServiceCount, count)
+                     : String(format: localizer.t.dockerContainersRunning, running, count))
+                    .font(.caption)
+                    .foregroundStyle(AppTheme.textSecondary)
+            }
+
+            if !containers.isEmpty {
+                VStack(alignment: .leading, spacing: 5) {
+                    ForEach(containers.prefix(6)) { container in
+                        HStack(spacing: 8) {
+                            Circle().fill(container.state.color).frame(width: 6, height: 6)
+                            Text(container.name).font(.caption.weight(.medium)).lineLimit(1)
+                            if let detail = container.ports.first ?? container.image.map(Self.shortImage) {
+                                Text(detail).font(.caption2).foregroundStyle(AppTheme.textMuted).lineLimit(1)
+                            }
+                            Spacer(minLength: 0)
+                            if container.updateAvailable {
+                                Image(systemName: "arrow.down.circle")
+                                    .font(.caption2)
+                                    .foregroundStyle(AppTheme.info)
+                            }
+                        }
+                    }
+                    if containers.count > 6 {
+                        Text(String(format: localizer.t.dockerMoreContainers, containers.count - 6))
+                            .font(.caption2)
+                            .foregroundStyle(AppTheme.textMuted)
+                    }
+                }
+                .padding(.leading, 22)
+            }
+
+            if !stack.canManage {
+                Label(localizer.t.dockerReadOnly, systemImage: "lock.fill")
+                    .font(.caption2)
+                    .foregroundStyle(AppTheme.textMuted)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .padding(14)
+        .glassCard()
+        .contentShape(Rectangle())
+    }
+
+    /// `ghcr.io/org/app:1.2` becomes `app:1.2`.
+    static func shortImage(_ image: String) -> String {
+        String(image.split(separator: "/").last ?? Substring(image))
     }
 }
 

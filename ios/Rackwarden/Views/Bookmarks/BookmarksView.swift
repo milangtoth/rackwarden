@@ -1,3 +1,4 @@
+import SafariServices
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -593,7 +594,7 @@ struct BookmarkRow: View {
         let raw = bookmark.url.trimmingCharacters(in: .whitespacesAndNewlines)
         let normalized = raw.lowercased().hasPrefix("http") ? raw : "https://\(raw)"
         if let url = URL(string: normalized) {
-            UIApplication.shared.open(url)
+            BookmarkOpener.open(url)
         }
     }
 }
@@ -837,5 +838,34 @@ func bookmarkStatusText(_ status: BookmarkStatusChecker.Status, _ t: Translation
     case .up(_, let milliseconds): return String(format: t.bookmarkStatusUp, milliseconds)
     case .down(let code?): return String(format: t.bookmarkStatusDownCode, code)
     case .down(nil): return t.bookmarkStatusNoAnswer
+    }
+}
+
+
+// MARK: - Opening
+
+/// Opens bookmarks in the in-app browser or the default browser, as chosen in Settings.
+@MainActor
+enum BookmarkOpener {
+    nonisolated static let inAppKey = "bookmarksOpenInApp"
+
+    static func open(_ url: URL) {
+        let inApp = UserDefaults.standard.bool(forKey: inAppKey)
+        guard inApp, ["http", "https"].contains(url.scheme?.lowercased() ?? ""), let top = topViewController() else {
+            UIApplication.shared.open(url)
+            return
+        }
+        let safari = SFSafariViewController(url: url)
+        safari.dismissButtonStyle = .close
+        top.present(safari, animated: true)
+    }
+
+    private static func topViewController() -> UIViewController? {
+        let scene = UIApplication.shared.connectedScenes
+            .compactMap { $0 as? UIWindowScene }
+            .first { $0.activationState == .foregroundActive }
+        var top = scene?.keyWindow?.rootViewController
+        while let presented = top?.presentedViewController { top = presented }
+        return top
     }
 }

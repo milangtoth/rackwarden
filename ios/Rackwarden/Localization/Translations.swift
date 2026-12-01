@@ -1291,6 +1291,15 @@ struct Translations {
     let scrutinyActionFailed: String
     let serviceDockgeDesc: String
     let loginHintDockge: String
+    let tailscaleTurnOn: String
+    let tailscaleGet: String
+    let bookmarksSettingsTitle: String
+    let bookmarksOpenIn: String
+    let bookmarksOpenInApp: String
+    let bookmarksOpenInBrowser: String
+    let dockerServiceCount: String
+    let dockerContainersRunning: String
+    let dockerMoreContainers: String
     let serviceJellyfinDesc: String
     let serviceImmichDesc: String
     let loginHintJellyfin: String

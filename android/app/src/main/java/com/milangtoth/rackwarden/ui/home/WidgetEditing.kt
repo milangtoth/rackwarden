@@ -1,12 +1,5 @@
 package com.milangtoth.rackwarden.ui.home
 
-import android.provider.Settings
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.StartOffset
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -46,10 +39,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
@@ -61,11 +52,10 @@ import com.milangtoth.rackwarden.R
 import com.milangtoth.rackwarden.domain.model.ServiceInstance
 import com.milangtoth.rackwarden.ui.components.ServiceIcon
 import com.milangtoth.rackwarden.util.ServiceType
-import kotlin.random.Random
 
 /**
- * One widget on Home or Servarr. In edit mode it wiggles, shows a remove badge and offers screen
- * reader actions; [dragHandle] lets it be dragged. Otherwise a long press starts edit mode.
+ * One widget on Home or Servarr. In edit mode it shows a remove badge and offers screen reader
+ * actions, and a tap opens the service's settings; [dragHandle] lets it be dragged. Otherwise a long press starts edit mode.
  */
 @Composable
 fun WidgetFrame(
@@ -78,10 +68,6 @@ fun WidgetFrame(
     dragHandle: Modifier,
     content: @Composable () -> Unit
 ) {
-    val context = LocalContext.current
-    val reduceMotion = remember {
-        Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
-    }
     val enterEditing by rememberUpdatedState(onEnterEditing)
     val moveEarlierLabel = stringResource(R.string.widget_move_earlier)
     val moveLaterLabel = stringResource(R.string.widget_move_later)
@@ -107,22 +93,9 @@ fun WidgetFrame(
         return
     }
 
-    // A small random start keeps the widgets from moving in step.
-    val startOffset = remember { Random.nextInt(0, 120) }
-    val angle by rememberInfiniteTransition(label = "wiggle").animateFloat(
-        initialValue = -1.2f,
-        targetValue = 1.2f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(140),
-            repeatMode = RepeatMode.Reverse,
-            initialStartOffset = StartOffset(startOffset)
-        ),
-        label = "wiggle angle"
-    )
 
     Box(
         modifier = dragHandle
-            .graphicsLayer { rotationZ = if (reduceMotion || isDragging) 0f else angle }
             .alpha(if (isDragging) 0.85f else 1f)
             .semantics {
                 customActions = listOf(

@@ -1651,4 +1651,10 @@
     <string name="bookmark_status_up">Raggiungibile · %1$d ms</string>
     <string name="bookmark_status_down_code">Non raggiungibile · %1$d</string>
     <string name="bookmark_status_no_answer">Non raggiungibile · nessuna risposta</string>
+    <string name="bookmarks_settings_title">Segnalibri</string>
+    <string name="bookmarks_open_in">Apri i segnalibri in</string>
+    <string name="bookmarks_open_in_app">Browser integrato</string>
+    <string name="bookmarks_open_in_browser">Browser predefinito</string>
+    <string name="docker_containers_running">%1$d di %2$d container in esecuzione</string>
+    <string name="docker_more_containers">+%1$d altri</string>
 </resources>

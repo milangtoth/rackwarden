@@ -58,7 +58,7 @@ attention, and the few actions you actually want on the go.
   password-protected file.
 - **Made to feel at home:** light and dark mode, alternate icons, and English,
   German, French, Italian and Spanish.
-- **Beyond services:** bookmarks, with an optional up/down dot for each one (checked only while the Bookmarks tab is open), plus a shortcut to Tailscale when you need it.
+- **Beyond services:** bookmarks, opened in an in-app browser or your default browser, with an optional up/down dot for each one (checked only while the Bookmarks tab is open). A Tailscale card shows whether the VPN is on; on Android it also opens the Tailscale app.
 
 ## Services
 

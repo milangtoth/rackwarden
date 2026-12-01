@@ -1648,4 +1648,10 @@
     <string name="bookmark_status_up">Erreichbar · %1$d ms</string>
     <string name="bookmark_status_down_code">Nicht erreichbar · %1$d</string>
     <string name="bookmark_status_no_answer">Nicht erreichbar · keine Antwort</string>
+    <string name="bookmarks_settings_title">Lesezeichen</string>
+    <string name="bookmarks_open_in">Lesezeichen öffnen in</string>
+    <string name="bookmarks_open_in_app">In-App-Browser</string>
+    <string name="bookmarks_open_in_browser">Standardbrowser</string>
+    <string name="docker_containers_running">%1$d von %2$d Containern laufen</string>
+    <string name="docker_more_containers">+%1$d weitere</string>
 </resources>
