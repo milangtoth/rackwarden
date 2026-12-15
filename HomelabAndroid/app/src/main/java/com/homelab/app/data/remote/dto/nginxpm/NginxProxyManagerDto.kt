@@ -70,6 +70,11 @@ data class NpmProxyHost(
     @SerialName("http2_support") val http2Support: Int = 0,
     @Serializable(with = IntBooleanAsIntSerializer::class)
     @SerialName("hsts_enabled") val hstsEnabled: Int = 0,
+    /** Null when the server did not say, so saving leaves it alone. */
+    @Serializable(with = IntBooleanAsIntSerializer::class)
+    @SerialName("hsts_subdomains") val hstsSubdomains: Int? = null,
+    /** Null when the server did not say, so saving leaves it alone. */
+    @SerialName("advanced_config") val advancedConfig: String? = null,
     @Serializable(with = IntBooleanAsIntSerializer::class)
     val enabled: Int = 1,
     val meta: NpmProxyHostMeta? = null,
@@ -331,42 +336,42 @@ data class NpmSetting(
     val meta: JsonObject? = null
 )
 
+// Options are always sent: the shared Json leaves default values out, so switching one off would be lost.
 @Serializable
 data class NpmProxyHostRequest(
     @SerialName("domain_names") val domainNames: List<String>,
-    @SerialName("forward_scheme") val forwardScheme: String = "http",
+    @EncodeDefault @SerialName("forward_scheme") val forwardScheme: String = "http",
     @SerialName("forward_host") val forwardHost: String,
     @SerialName("forward_port") val forwardPort: Int,
-    @SerialName("certificate_id") val certificateId: Int = 0,
-    @SerialName("access_list_id") val accessListId: Int = 0,
-    @SerialName("ssl_forced") val sslForced: Int = 0,
-    @SerialName("caching_enabled") val cachingEnabled: Int = 0,
-    @SerialName("block_exploits") val blockExploits: Int = 0,
-    @SerialName("allow_websocket_upgrade") val allowWebsocketUpgrade: Int = 0,
-    @SerialName("http2_support") val http2Support: Int = 0,
-    @SerialName("hsts_enabled") val hstsEnabled: Int = 0,
-    @SerialName("hsts_subdomains") val hstsSubdomains: Int = 0,
-    val enabled: Int = 1,
-    @SerialName("advanced_config") val advancedConfig: String = "",
+    @EncodeDefault @SerialName("certificate_id") val certificateId: Int = 0,
+    @EncodeDefault @SerialName("access_list_id") val accessListId: Int = 0,
+    @EncodeDefault @SerialName("ssl_forced") val sslForced: Int = 0,
+    @EncodeDefault @SerialName("caching_enabled") val cachingEnabled: Int = 0,
+    @EncodeDefault @SerialName("block_exploits") val blockExploits: Int = 0,
+    @EncodeDefault @SerialName("allow_websocket_upgrade") val allowWebsocketUpgrade: Int = 0,
+    @EncodeDefault @SerialName("http2_support") val http2Support: Int = 0,
+    @EncodeDefault @SerialName("hsts_enabled") val hstsEnabled: Int = 0,
+    @SerialName("hsts_subdomains") val hstsSubdomains: Int? = null,
+    @EncodeDefault val enabled: Int = 1,
+    @SerialName("advanced_config") val advancedConfig: String? = null,
     val locations: List<JsonObject> = emptyList(),
     val meta: NpmProxyHostMeta = NpmProxyHostMeta()
 )
 
+// The server refuses the whole request when one of these holds `enabled` or `access_list_id`.
 @Serializable
 data class NpmRedirectionHostRequest(
     @SerialName("domain_names") val domainNames: List<String>,
-    @SerialName("forward_http_code") val forwardHttpCode: Int = 301,
-    @SerialName("forward_scheme") val forwardScheme: String = "http",
+    @EncodeDefault @SerialName("forward_http_code") val forwardHttpCode: Int = 301,
+    @EncodeDefault @SerialName("forward_scheme") val forwardScheme: String = "http",
     @SerialName("forward_domain_name") val forwardDomainName: String,
-    @SerialName("preserve_path") val preservePath: Int = 0,
-    @SerialName("certificate_id") val certificateId: Int = 0,
-    @SerialName("access_list_id") val accessListId: Int = 0,
-    @SerialName("ssl_forced") val sslForced: Int = 0,
-    @SerialName("hsts_enabled") val hstsEnabled: Int = 0,
-    @SerialName("hsts_subdomains") val hstsSubdomains: Int = 0,
-    @SerialName("http2_support") val http2Support: Int = 0,
-    @SerialName("block_exploits") val blockExploits: Int = 0,
-    val enabled: Int = 1,
+    @EncodeDefault @SerialName("preserve_path") val preservePath: Int = 0,
+    @EncodeDefault @SerialName("certificate_id") val certificateId: Int = 0,
+    @EncodeDefault @SerialName("ssl_forced") val sslForced: Int = 0,
+    @EncodeDefault @SerialName("hsts_enabled") val hstsEnabled: Int = 0,
+    @EncodeDefault @SerialName("hsts_subdomains") val hstsSubdomains: Int = 0,
+    @EncodeDefault @SerialName("http2_support") val http2Support: Int = 0,
+    @EncodeDefault @SerialName("block_exploits") val blockExploits: Int = 0,
     @SerialName("advanced_config") val advancedConfig: String = "",
     val meta: NpmProxyHostMeta = NpmProxyHostMeta()
 )
@@ -376,21 +381,19 @@ data class NpmStreamRequest(
     @SerialName("incoming_port") val incomingPort: Int,
     @SerialName("forwarding_host") val forwardingHost: String,
     @SerialName("forwarding_port") val forwardingPort: Int,
-    @SerialName("tcp_forwarding") val tcpForwarding: Int = 1,
-    @SerialName("udp_forwarding") val udpForwarding: Int = 0,
-    val enabled: Int = 1,
+    @EncodeDefault @SerialName("tcp_forwarding") val tcpForwarding: Int = 1,
+    @EncodeDefault @SerialName("udp_forwarding") val udpForwarding: Int = 0,
     val meta: JsonObject? = null
 )
 
 @Serializable
 data class NpmDeadHostRequest(
     @SerialName("domain_names") val domainNames: List<String>,
-    @SerialName("certificate_id") val certificateId: Int = 0,
-    @SerialName("ssl_forced") val sslForced: Int = 0,
-    @SerialName("hsts_enabled") val hstsEnabled: Int = 0,
-    @SerialName("hsts_subdomains") val hstsSubdomains: Int = 0,
-    @SerialName("http2_support") val http2Support: Int = 0,
-    val enabled: Int = 1,
+    @EncodeDefault @SerialName("certificate_id") val certificateId: Int = 0,
+    @EncodeDefault @SerialName("ssl_forced") val sslForced: Int = 0,
+    @EncodeDefault @SerialName("hsts_enabled") val hstsEnabled: Int = 0,
+    @EncodeDefault @SerialName("hsts_subdomains") val hstsSubdomains: Int = 0,
+    @EncodeDefault @SerialName("http2_support") val http2Support: Int = 0,
     @SerialName("advanced_config") val advancedConfig: String = "",
     val meta: NpmProxyHostMeta = NpmProxyHostMeta()
 )

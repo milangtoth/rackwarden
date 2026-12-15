@@ -135,8 +135,7 @@ struct NpmDashboard: View {
         .sheet(isPresented: $showingRedirectionForm, onDismiss: { editingRedirectionHost = nil }) {
             NpmRedirectionHostForm(
                 editing: editingRedirectionHost,
-                certificates: certificates,
-                accessLists: accessLists
+                certificates: certificates
             ) { request in
                 if let existing = editingRedirectionHost {
                     try await updateRedirectionHost(id: existing.id, request)

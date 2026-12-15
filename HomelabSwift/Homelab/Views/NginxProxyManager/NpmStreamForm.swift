@@ -12,7 +12,6 @@ struct NpmStreamForm: View {
     @State private var forwardingPort = ""
     @State private var tcpForwarding = true
     @State private var udpForwarding = false
-    @State private var enabled = true
     @State private var isSaving = false
 
     var body: some View {
@@ -33,7 +32,6 @@ struct NpmStreamForm: View {
                 Section {
                     Toggle(localizer.t.npmTcpForwarding, isOn: $tcpForwarding)
                     Toggle(localizer.t.npmUdpForwarding, isOn: $udpForwarding)
-                    Toggle(localizer.t.npmEnabled, isOn: $enabled)
                 }
             }
             .navigationTitle(editing == nil ? localizer.t.npmAddStream : localizer.t.npmEditStream)
@@ -59,7 +57,6 @@ struct NpmStreamForm: View {
         forwardingPort = "\(s.forwardingPort)"
         tcpForwarding = s.tcpForwarding == 1
         udpForwarding = s.udpForwarding == 1
-        enabled = s.isEnabled
     }
 
     private func save() async {
@@ -70,8 +67,7 @@ struct NpmStreamForm: View {
             forwardingHost: forwardingHost,
             forwardingPort: Int(forwardingPort) ?? 0,
             tcpForwarding: tcpForwarding ? 1 : 0,
-            udpForwarding: udpForwarding ? 1 : 0,
-            enabled: enabled ? 1 : 0
+            udpForwarding: udpForwarding ? 1 : 0
         )
         do {
             try await onSave(request)

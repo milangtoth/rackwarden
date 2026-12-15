@@ -31,6 +31,14 @@ struct NpmHostReport: Codable {
     }
 }
 
+extension KeyedDecodingContainer {
+    /// Nginx Proxy Manager answers its switches as true/false, older versions as 1/0.
+    func npmFlag(_ key: Key) -> Int? {
+        if let value = try? decode(Bool.self, forKey: key) { return value ? 1 : 0 }
+        return try? decode(Int.self, forKey: key)
+    }
+}
+
 struct NpmProxyHost: Codable, Identifiable {
     let id: Int
     let createdOn: String?
@@ -46,6 +54,10 @@ struct NpmProxyHost: Codable, Identifiable {
     let allowWebsocketUpgrade: Int
     let http2Support: Int
     let hstsEnabled: Int
+    /// Nil when the server did not say, so saving leaves it alone.
+    let hstsSubdomains: Int?
+    /// Nil when the server did not say, so saving leaves it alone.
+    let advancedConfig: String?
     let enabled: Int
     let meta: NpmProxyHostMeta?
     let accessListId: Int
@@ -71,6 +83,8 @@ struct NpmProxyHost: Codable, Identifiable {
         case allowWebsocketUpgrade = "allow_websocket_upgrade"
         case http2Support = "http2_support"
         case hstsEnabled = "hsts_enabled"
+        case hstsSubdomains = "hsts_subdomains"
+        case advancedConfig = "advanced_config"
         case enabled
         case meta
         case accessListId = "access_list_id"
@@ -86,13 +100,15 @@ struct NpmProxyHost: Codable, Identifiable {
         forwardPort = (try? container.decode(Int.self, forKey: .forwardPort)) ?? 80
         forwardScheme = (try? container.decode(String.self, forKey: .forwardScheme)) ?? "http"
         certificateId = (try? container.decode(Int.self, forKey: .certificateId)) ?? 0
-        sslForced = (try? container.decode(Int.self, forKey: .sslForced)) ?? 0
-        cachingEnabled = (try? container.decode(Int.self, forKey: .cachingEnabled)) ?? 0
-        blockExploits = (try? container.decode(Int.self, forKey: .blockExploits)) ?? 0
-        allowWebsocketUpgrade = (try? container.decode(Int.self, forKey: .allowWebsocketUpgrade)) ?? 0
-        http2Support = (try? container.decode(Int.self, forKey: .http2Support)) ?? 0
-        hstsEnabled = (try? container.decode(Int.self, forKey: .hstsEnabled)) ?? 0
-        enabled = (try? container.decode(Int.self, forKey: .enabled)) ?? 1
+        sslForced = container.npmFlag(.sslForced) ?? 0
+        cachingEnabled = container.npmFlag(.cachingEnabled) ?? 0
+        blockExploits = container.npmFlag(.blockExploits) ?? 0
+        allowWebsocketUpgrade = container.npmFlag(.allowWebsocketUpgrade) ?? 0
+        http2Support = container.npmFlag(.http2Support) ?? 0
+        hstsEnabled = container.npmFlag(.hstsEnabled) ?? 0
+        hstsSubdomains = container.npmFlag(.hstsSubdomains)
+        advancedConfig = try? container.decode(String.self, forKey: .advancedConfig)
+        enabled = container.npmFlag(.enabled) ?? 1
         meta = try? container.decodeIfPresent(NpmProxyHostMeta.self, forKey: .meta)
         accessListId = (try? container.decode(Int.self, forKey: .accessListId)) ?? 0
     }
@@ -213,14 +229,14 @@ struct NpmRedirectionHost: Codable, Identifiable {
         forwardHttpCode = (try? container.decode(Int.self, forKey: .forwardHttpCode)) ?? 302
         forwardScheme = (try? container.decode(String.self, forKey: .forwardScheme)) ?? "http"
         forwardDomainName = (try? container.decode(String.self, forKey: .forwardDomainName)) ?? ""
-        preservePath = (try? container.decode(Int.self, forKey: .preservePath)) ?? 0
+        preservePath = container.npmFlag(.preservePath) ?? 0
         certificateId = (try? container.decode(Int.self, forKey: .certificateId)) ?? 0
-        sslForced = (try? container.decode(Int.self, forKey: .sslForced)) ?? 0
-        hstsEnabled = (try? container.decode(Int.self, forKey: .hstsEnabled)) ?? 0
-        hstsSubdomains = (try? container.decode(Int.self, forKey: .hstsSubdomains)) ?? 0
-        http2Support = (try? container.decode(Int.self, forKey: .http2Support)) ?? 0
-        blockExploits = (try? container.decode(Int.self, forKey: .blockExploits)) ?? 0
-        enabled = (try? container.decode(Int.self, forKey: .enabled)) ?? 1
+        sslForced = container.npmFlag(.sslForced) ?? 0
+        hstsEnabled = container.npmFlag(.hstsEnabled) ?? 0
+        hstsSubdomains = container.npmFlag(.hstsSubdomains) ?? 0
+        http2Support = container.npmFlag(.http2Support) ?? 0
+        blockExploits = container.npmFlag(.blockExploits) ?? 0
+        enabled = container.npmFlag(.enabled) ?? 1
         meta = try? container.decodeIfPresent(NpmProxyHostMeta.self, forKey: .meta)
         accessListId = (try? container.decode(Int.self, forKey: .accessListId)) ?? 0
     }
@@ -264,9 +280,9 @@ struct NpmStream: Codable, Identifiable {
         incomingPort = (try? container.decode(Int.self, forKey: .incomingPort)) ?? 0
         forwardingHost = (try? container.decode(String.self, forKey: .forwardingHost)) ?? ""
         forwardingPort = (try? container.decode(Int.self, forKey: .forwardingPort)) ?? 0
-        tcpForwarding = (try? container.decode(Int.self, forKey: .tcpForwarding)) ?? 1
-        udpForwarding = (try? container.decode(Int.self, forKey: .udpForwarding)) ?? 0
-        enabled = (try? container.decode(Int.self, forKey: .enabled)) ?? 1
+        tcpForwarding = container.npmFlag(.tcpForwarding) ?? 1
+        udpForwarding = container.npmFlag(.udpForwarding) ?? 0
+        enabled = container.npmFlag(.enabled) ?? 1
         meta = try? container.decodeIfPresent(NpmProxyHostMeta.self, forKey: .meta)
     }
 }
@@ -311,11 +327,11 @@ struct NpmDeadHost: Codable, Identifiable {
         modifiedOn = try container.decodeIfPresent(String.self, forKey: .modifiedOn)
         domainNames = (try? container.decode([String].self, forKey: .domainNames)) ?? []
         certificateId = (try? container.decode(Int.self, forKey: .certificateId)) ?? 0
-        sslForced = (try? container.decode(Int.self, forKey: .sslForced)) ?? 0
-        hstsEnabled = (try? container.decode(Int.self, forKey: .hstsEnabled)) ?? 0
-        hstsSubdomains = (try? container.decode(Int.self, forKey: .hstsSubdomains)) ?? 0
-        http2Support = (try? container.decode(Int.self, forKey: .http2Support)) ?? 0
-        enabled = (try? container.decode(Int.self, forKey: .enabled)) ?? 1
+        sslForced = container.npmFlag(.sslForced) ?? 0
+        hstsEnabled = container.npmFlag(.hstsEnabled) ?? 0
+        hstsSubdomains = container.npmFlag(.hstsSubdomains) ?? 0
+        http2Support = container.npmFlag(.http2Support) ?? 0
+        enabled = container.npmFlag(.enabled) ?? 1
         meta = try? container.decodeIfPresent(NpmProxyHostMeta.self, forKey: .meta)
     }
 }
@@ -491,9 +507,11 @@ struct NpmProxyHostRequest: Encodable {
     let allowWebsocketUpgrade: Int
     let http2Support: Int
     let hstsEnabled: Int
-    let hstsSubdomains: Int
+    /// Left out when nil, so the server keeps its value.
+    let hstsSubdomains: Int?
     let enabled: Int
-    let advancedConfig: String
+    /// Left out when nil, so the server keeps its value.
+    let advancedConfig: String?
     let meta: NpmProxyHostMeta?
 
     enum CodingKeys: String, CodingKey {
@@ -516,6 +534,9 @@ struct NpmProxyHostRequest: Encodable {
     }
 }
 
+// Redirects, streams and 404 hosts: the server refuses the whole request when it holds
+// `enabled` or `access_list_id`.
+
 struct NpmRedirectionHostRequest: Encodable {
     let domainNames: [String]
     let forwardHttpCode: Int
@@ -523,13 +544,11 @@ struct NpmRedirectionHostRequest: Encodable {
     let forwardDomainName: String
     let preservePath: Int
     let certificateId: Int
-    let accessListId: Int
     let sslForced: Int
     let hstsEnabled: Int
     let hstsSubdomains: Int
     let http2Support: Int
     let blockExploits: Int
-    let enabled: Int
 
     enum CodingKeys: String, CodingKey {
         case domainNames = "domain_names"
@@ -538,13 +557,11 @@ struct NpmRedirectionHostRequest: Encodable {
         case forwardDomainName = "forward_domain_name"
         case preservePath = "preserve_path"
         case certificateId = "certificate_id"
-        case accessListId = "access_list_id"
         case sslForced = "ssl_forced"
         case hstsEnabled = "hsts_enabled"
         case hstsSubdomains = "hsts_subdomains"
         case http2Support = "http2_support"
         case blockExploits = "block_exploits"
-        case enabled
     }
 }
 
@@ -554,7 +571,6 @@ struct NpmStreamRequest: Encodable {
     let forwardingPort: Int
     let tcpForwarding: Int
     let udpForwarding: Int
-    let enabled: Int
 
     enum CodingKeys: String, CodingKey {
         case incomingPort = "incoming_port"
@@ -562,7 +578,6 @@ struct NpmStreamRequest: Encodable {
         case forwardingPort = "forwarding_port"
         case tcpForwarding = "tcp_forwarding"
         case udpForwarding = "udp_forwarding"
-        case enabled
     }
 }
 
@@ -573,7 +588,6 @@ struct NpmDeadHostRequest: Encodable {
     let hstsEnabled: Int
     let hstsSubdomains: Int
     let http2Support: Int
-    let enabled: Int
 
     enum CodingKeys: String, CodingKey {
         case domainNames = "domain_names"
@@ -582,7 +596,6 @@ struct NpmDeadHostRequest: Encodable {
         case hstsEnabled = "hsts_enabled"
         case hstsSubdomains = "hsts_subdomains"
         case http2Support = "http2_support"
-        case enabled
     }
 }
 

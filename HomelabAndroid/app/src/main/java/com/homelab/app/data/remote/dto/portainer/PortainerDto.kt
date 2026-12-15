@@ -270,9 +270,16 @@ data class PortainerStackFile(
 @Serializable
 data class UpdateStackRequest(
     val stackFileContent: String,
-    val env: List<String> = emptyList(),
+    val env: List<PortainerEnvVar> = emptyList(),
     val prune: Boolean = false
 )
+
+@Serializable
+data class PortainerEnvVar(val name: String, val value: String)
+
+/** One stack with its environment variables. */
+@Serializable
+data class PortainerStackDetail(@SerialName("Env") val env: List<PortainerEnvVar>? = null)
 
 enum class ContainerAction(val displayName: String, val isDestructive: Boolean) {
     start("Start", false),

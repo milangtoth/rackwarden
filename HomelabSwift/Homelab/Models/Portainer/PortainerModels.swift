@@ -257,6 +257,16 @@ struct PortainerStack: Codable, Identifiable {
     }
 }
 
+/// One stack with its environment variables.
+struct PortainerStackDetail: Decodable {
+    struct EnvVar: Codable, Equatable {
+        let name: String
+        let value: String
+    }
+
+    let Env: [EnvVar]?
+}
+
 struct PortainerStackFile: Codable {
     let StackFileContent: String
 }

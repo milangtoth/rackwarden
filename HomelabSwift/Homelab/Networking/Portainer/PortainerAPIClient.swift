@@ -245,10 +245,16 @@ actor PortainerAPIClient {
     func updateStackFile(stackId: Int, endpointId: Int, stackFileContent: String) async throws {
         struct UpdateBody: Encodable {
             let stackFileContent: String
-            let env: [String]
+            let env: [PortainerStackDetail.EnvVar]
             let prune: Bool
         }
-        let body = try UpdateBody(stackFileContent: stackFileContent, env: [], prune: false).toJSONData()
+        // Sending no variables removes the ones the stack has, so nothing is saved unless they were read.
+        let stack: PortainerStackDetail = try await engine.request(
+            baseURL: baseURL, fallbackURL: fallbackURL,
+            path: "/api/stacks/\(stackId)",
+            headers: authHeaders()
+        )
+        let body = try UpdateBody(stackFileContent: stackFileContent, env: stack.Env ?? [], prune: false).toJSONData()
         do {
             try await engine.requestVoid(
                 baseURL: baseURL, fallbackURL: fallbackURL,

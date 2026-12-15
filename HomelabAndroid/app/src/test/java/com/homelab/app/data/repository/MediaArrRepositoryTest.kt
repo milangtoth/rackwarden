@@ -1,7 +1,10 @@
 package com.homelab.app.data.repository
 
 import com.homelab.app.data.remote.TlsClientSelector
+import com.homelab.app.data.remote.qbittorrentCookie
+import com.homelab.app.domain.model.ServiceInstance
 import com.homelab.app.util.ServiceType
+import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
 import java.io.IOException
@@ -114,6 +117,51 @@ class MediaArrRepositoryTest {
 
         assertEquals("abc123", sid)
         assertEquals(listOf("primary.example.com", "fallback.example.com"), hosts)
+    }
+
+    /** Runs one torrent action against a server that knows only [routes]; returns the paths called. */
+    private suspend fun pauseOn(vararg routes: String): List<String> {
+        val paths = mutableListOf<String>()
+        val client = OkHttpClient.Builder().addInterceptor { chain ->
+            val request = chain.request()
+            paths += request.url.encodedPath
+            val known = request.url.encodedPath.substringAfterLast('/') in routes
+            success(request).newBuilder().code(if (known) 200 else 404).message(if (known) "OK" else "Not Found")
+                .body("".toResponseBody("text/plain".toMediaType())).build()
+        }.build()
+        val instance = ServiceInstance(
+            id = "q", type = ServiceType.QBITTORRENT, label = "q", url = "https://q.example.com", token = "abc"
+        )
+        val instances = mockk<ServiceInstancesRepository>(relaxed = true)
+        coEvery { instances.getInstance("q") } returns instance
+        val selector = mockk<TlsClientSelector>()
+        coEvery { selector.forInstance("q") } returns client
+        every { selector.forAllowSelfSigned(any()) } returns client
+        MediaArrRepository(serviceInstancesRepository = instances, tlsClientSelector = selector)
+            .runQbittorrentTorrentAction("q", "hash", null, action = MediaArrAction.QBITTORRENT_PAUSE_TORRENT)
+        return paths
+    }
+
+    @Test
+    fun `pausing uses stop and falls back to pause on version 4`() = runTest {
+        assertEquals(listOf("/api/v2/torrents/stop"), pauseOn("stop"))
+        assertEquals(listOf("/api/v2/torrents/stop", "/api/v2/torrents/pause"), pauseOn("pause"))
+    }
+
+    @Test
+    fun `qbittorrent 5_2 session keeps its cookie name`() = runTest {
+        val client = OkHttpClient.Builder().addInterceptor { chain ->
+            success(chain.request()).newBuilder()
+                .addHeader("Set-Cookie", "PHPSESSID=other; path=/")
+                .addHeader("Set-Cookie", "QBT_SID_8080=a/b+c=; HttpOnly; path=/").build()
+        }.build()
+        val selector = mockk<TlsClientSelector>()
+        every { selector.forAllowSelfSigned(false) } returns client
+        val session = MediaArrRepository(serviceInstancesRepository = mockk(relaxed = true), tlsClientSelector = selector)
+            .authenticateQbittorrent(url = "https://q.example.com", username = "u", password = "p")
+        assertEquals("QBT_SID_8080=a/b+c=", session)
+        assertEquals("QBT_SID_8080=a/b+c=", qbittorrentCookie(session))
+        assertEquals("SID=abc", qbittorrentCookie("abc"))
     }
 
     private fun success(request: Request): Response {
