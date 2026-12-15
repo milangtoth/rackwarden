@@ -79,9 +79,26 @@ JAVA_HOME=$(/usr/libexec/java_home -v 21) \
 ./gradlew :app:testDebugUnitTest --console=plain
 ```
 
-Test on real devices, not simulators or emulators. They do not work well on the development Mac.
+Test in the iOS Simulator first, then on a real device before a release.
 
-iOS unit tests run on a connected iPhone. Signing comes from `ios/Config/Signing.xcconfig`:
+iOS unit tests in the simulator need no Apple account or signing. Pick an iPhone from
+`xcrun simctl list devices available`:
+
+```bash
+cd ios
+xcodebuild test \
+  -project Rackwarden.xcodeproj \
+  -scheme Rackwarden \
+  -configuration Debug \
+  -destination 'platform=iOS Simulator,id=<simulator UDID>' \
+  -derivedDataPath /private/tmp/rackwarden-ios-sim \
+  CODE_SIGN_IDENTITY=- \
+  DEVELOPMENT_TEAM=
+```
+
+Before a release, also run them on a connected iPhone. Signing comes from
+`ios/Config/Signing.xcconfig`, and Xcode needs an Apple account under Settings > Accounts.
+Pass the team as well, because the test target does not read it from that file:
 
 ```bash
 cd ios
@@ -93,16 +110,18 @@ xcodebuild test \
   -destination 'platform=iOS,id=<device UDID>' \
   -derivedDataPath /private/tmp/rackwarden-ios-test \
   -allowProvisioningUpdates \
-  PRODUCT_BUNDLE_IDENTIFIER=<your bundle ID>.dev
+  PRODUCT_BUNDLE_IDENTIFIER=<your bundle ID>.dev \
+  DEVELOPMENT_TEAM=<your team ID>
 ```
 
 The `.dev` bundle ID keeps the test app apart from the installed Rackwarden and its data.
 Remove it afterwards with `xcrun devicectl device uninstall app --device <device UDID> <your bundle ID>.dev`.
 
-If no iPhone is connected, at least compile the tests with `xcodebuild build-for-testing` and the
-options of the compile check, and say that they did not run.
+If no iPhone is connected, say that the tests ran only in the simulator.
 
-Try app changes on a real iPhone or Android phone. Android unit tests run on the JVM and need no device.
+Look at app changes in the simulator first. Before a release, try them on a real iPhone or Android
+phone, including Tailscale, installing through AltStore Classic / SideStore, gestures and haptics.
+Android unit tests run on the JVM and need no device.
 
 ## Release Flow
 
