@@ -101,55 +101,39 @@ actor QbittorrentAPIClient {
         }
     }
 
-    func pauseAll() async throws {
+    func pauseAll() async throws { try await setTorrents("all", to: "stop", legacy: "pause") }
+    func resumeAll() async throws { try await setTorrents("all", to: "start", legacy: "resume") }
+    func pauseTorrent(hash: String) async throws { try await setTorrents(hash, to: "stop", legacy: "pause") }
+    func resumeTorrent(hash: String) async throws { try await setTorrents(hash, to: "start", legacy: "resume") }
+
+    /// qBittorrent 5 renamed pause and resume to stop and start; version 4 answers those with 404.
+    private func setTorrents(_ hashes: String, to action: String, legacy: String) async throws {
+        do {
+            try await postTorrents(action, hashes: hashes)
+        } catch {
+            guard Self.isNotFound(error) else { throw error }
+            try await postTorrents(legacy, hashes: hashes)
+        }
+    }
+
+    private func postTorrents(_ action: String, hashes: String) async throws {
         try await requestVoidWithSessionRefresh {
             try await engine.requestVoid(
                 baseURL: baseURL,
                 fallbackURL: fallbackURL,
-                path: "/api/v2/torrents/pause",
+                path: "/api/v2/torrents/\(action)",
                 method: "POST",
                 headers: formHeaders(),
-                body: formBody(["hashes": "all"])
+                body: formBody(["hashes": hashes])
             )
         }
     }
 
-    func resumeAll() async throws {
-        try await requestVoidWithSessionRefresh {
-            try await engine.requestVoid(
-                baseURL: baseURL,
-                fallbackURL: fallbackURL,
-                path: "/api/v2/torrents/resume",
-                method: "POST",
-                headers: formHeaders(),
-                body: formBody(["hashes": "all"])
-            )
-        }
-    }
-
-    func pauseTorrent(hash: String) async throws {
-        try await requestVoidWithSessionRefresh {
-            try await engine.requestVoid(
-                baseURL: baseURL,
-                fallbackURL: fallbackURL,
-                path: "/api/v2/torrents/pause",
-                method: "POST",
-                headers: formHeaders(),
-                body: formBody(["hashes": hash])
-            )
-        }
-    }
-
-    func resumeTorrent(hash: String) async throws {
-        try await requestVoidWithSessionRefresh {
-            try await engine.requestVoid(
-                baseURL: baseURL,
-                fallbackURL: fallbackURL,
-                path: "/api/v2/torrents/resume",
-                method: "POST",
-                headers: formHeaders(),
-                body: formBody(["hashes": hash])
-            )
+    private static func isNotFound(_ error: Error) -> Bool {
+        switch error as? APIError {
+        case .httpError(let status, _): return status == 404
+        case .bothURLsFailed(let primary, let fallback): return isNotFound(primary) || isNotFound(fallback)
+        default: return false
         }
     }
 
@@ -205,7 +189,7 @@ actor QbittorrentAPIClient {
     }
 
     private func authHeaders() -> [String: String] {
-        sid.isEmpty ? [:] : ["Cookie": "SID=\(sid)"]
+        sid.isEmpty ? [:] : ["Cookie": Self.cookie(for: sid)]
     }
 
     private func formHeaders() -> [String: String] {
@@ -215,9 +199,7 @@ actor QbittorrentAPIClient {
     }
 
     private func formBody(_ params: [String: String]) -> Data? {
-        var components = URLComponents()
-        components.queryItems = params.map { URLQueryItem(name: $0.key, value: $0.value) }
-        return components.query?.data(using: .utf8)
+        Data(Self.formEncoded(params).utf8)
     }
 
     private static func cleanURL(_ value: String) -> String {
@@ -230,13 +212,22 @@ actor QbittorrentAPIClient {
         value?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
     }
     
-    private func parseSIDCookie(from setCookieHeader: String) -> String? {
-        guard let range = setCookieHeader.range(of: "SID=") else { return nil }
-        let substring = setCookieHeader[range.upperBound...]
-        if let endItem = substring.firstIndex(where: { $0 == ";" || $0 == "," }) {
-            return String(substring[..<endItem])
-        }
-        return String(substring)
+    /// Encodes everything but plain letters, digits and `-._~`, so `&`, `+` and `%` survive.
+    static func formEncoded(_ params: [String: String]) -> String {
+        let allowed = CharacterSet(charactersIn: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~")
+        return params.sorted { $0.key < $1.key }
+            .map { "\($0.key)=\($0.value.addingPercentEncoding(withAllowedCharacters: allowed) ?? $0.value)" }
+            .joined(separator: "&")
+    }
+
+    /// The session to keep: the value of `SID`, or name and value of `QBT_SID_<port>` from qBittorrent 5.2 on.
+    static func session(fromSetCookie header: String) -> String? {
+        guard let match = header.firstMatch(of: /(?:^|[;,\s])(QBT_SID_\d+|SID)=([^;,\s]+)/) else { return nil }
+        return match.1 == "SID" ? String(match.2) : "\(match.1)=\(match.2)"
+    }
+
+    static func cookie(for session: String) -> String {
+        session.hasPrefix("QBT_SID_") ? session : "SID=\(session)"
     }
 
     private func authenticateAgainst(url: String, username: String, password: String) async throws -> String {
@@ -249,12 +240,7 @@ actor QbittorrentAPIClient {
         req.setValue(url, forHTTPHeaderField: "Origin")
         req.setValue(url + "/", forHTTPHeaderField: "Referer")
 
-        var components = URLComponents()
-        components.queryItems = [
-            URLQueryItem(name: "username", value: username),
-            URLQueryItem(name: "password", value: password)
-        ]
-        req.httpBody = components.query?.data(using: .utf8)
+        req.httpBody = formBody(["username": username, "password": password])
 
         let session = BaseNetworkEngine.authSession(instanceId: instanceId, allowSelfSigned: storedAllowSelfSigned, timeout: 10)
 
@@ -267,7 +253,7 @@ actor QbittorrentAPIClient {
         logResponse(httpResponse, data: data)
 
         let cookies = httpResponse.value(forHTTPHeaderField: "Set-Cookie") ?? ""
-        if let extractedSid = parseSIDCookie(from: cookies), !extractedSid.isEmpty {
+        if let extractedSid = Self.session(fromSetCookie: cookies), !extractedSid.isEmpty {
             return extractedSid
         }
 

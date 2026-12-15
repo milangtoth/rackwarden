@@ -1,5 +1,25 @@
 # Changelog
 
+## 2.0.1
+
+A repair release. Please check two things if you used these screens in 2.0.0:
+
+- **Nginx Proxy Manager, iOS:** saving a proxy host erased its Advanced config and switched
+  off Force SSL, HSTS, websockets, caching and exploit blocking. Check the hosts you edited.
+- **Portainer, iOS and Android:** saving a compose file removed the stack's environment
+  variables. Check the stacks you edited.
+
+### Fixed
+
+- Nginx Proxy Manager on iOS shows each host's real switches and keeps its Advanced config.
+- Nginx Proxy Manager on Android saves options you switch off.
+- Redirects, streams and 404 hosts can be saved again. Their forms no longer offer an access
+  list or an enabled switch, which Nginx Proxy Manager doesn't accept there.
+- Portainer keeps a stack's environment variables, and saves nothing if it can't read them.
+  Tested only against simulated replies.
+- qBittorrent 5: pausing and resuming work, and so does signing in to 5.2 and later.
+- qBittorrent on iOS accepts passwords with characters such as `&`, `%` and `+`.
+
 ## 2.0.0
 
 The first release under the Rackwarden name, for iOS and Android.

@@ -101,6 +101,13 @@ interface PortainerApi {
         @Query("filters") filters: String
     ): List<PortainerStack>
 
+    @GET("api/stacks/{id}")
+    suspend fun getStack(
+        @Header("X-Homelab-Service") service: String = "Portainer",
+        @Header("X-Homelab-Instance-Id") instanceId: String,
+        @Path("id") stackId: Int
+    ): PortainerStackDetail
+
     @GET("api/stacks/{id}/file")
     suspend fun getStackFile(
         @Header("X-Homelab-Service") service: String = "Portainer",

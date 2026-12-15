@@ -499,7 +499,7 @@ class AuthInterceptor @Inject constructor(
             }
             ServiceType.QBITTORRENT -> {
                 if (instance.token.isNotBlank()) {
-                    builder.addHeader("Cookie", "SID=${instance.token}")
+                    builder.addHeader("Cookie", qbittorrentCookie(instance.token))
                 }
             }
             ServiceType.WAKAPI -> {
@@ -587,3 +587,7 @@ class AuthInterceptor @Inject constructor(
         const val PROXMOX_REFRESH_LEAD_MS = 10 * 60 * 1000L
     }
 }
+
+/** Sessions from qBittorrent 5.2 on are stored with their cookie name, older ones as the bare value. */
+internal fun qbittorrentCookie(session: String): String =
+    if (session.startsWith("QBT_SID_")) session else "SID=$session"

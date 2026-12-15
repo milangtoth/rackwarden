@@ -218,3 +218,99 @@ final class MockServer: @unchecked Sendable {
         )
     }
 }
+
+
+/// What saving sends: anything missing or extra changes the server's data.
+final class SavedRequestsTests: XCTestCase {
+    private final class Log: @unchecked Sendable {
+        private let lock = NSLock()
+        private var entries: [(route: String, body: String)] = []
+        func add(_ request: MockServer.Request) { lock.withLock { entries.append((request.route, request.body)) } }
+        var all: [(route: String, body: String)] { lock.withLock { entries } }
+    }
+
+    private func object(_ value: some Encodable) throws -> [String: Any] {
+        try XCTUnwrap(JSONSerialization.jsonObject(with: JSONEncoder().encode(value)) as? [String: Any])
+    }
+
+    func testNpmHostReadsSwitchesAndAdvancedConfig() throws {
+        let json = #"{"id":1,"ssl_forced":true,"hsts_enabled":true,"hsts_subdomains":true,"allow_websocket_upgrade":1,"block_exploits":false,"enabled":false,"advanced_config":"auth_request /x;"}"#
+        let host = try JSONDecoder().decode(NpmProxyHost.self, from: Data(json.utf8))
+        XCTAssertEqual([host.sslForced, host.hstsEnabled, host.allowWebsocketUpgrade, host.blockExploits], [1, 1, 1, 0])
+        XCTAssertEqual(host.hstsSubdomains, 1)
+        XCTAssertFalse(host.isEnabled)
+        XCTAssertEqual(host.advancedConfig, "auth_request /x;")
+        let bare = try JSONDecoder().decode(NpmProxyHost.self, from: Data(#"{"id":1}"#.utf8))
+        XCTAssertNil(bare.advancedConfig)
+        XCTAssertTrue(bare.isEnabled)
+    }
+
+    func testNpmRequestsHoldOnlyWhatTheServerAccepts() throws {
+        let proxy = try object(NpmProxyHostRequest(
+            domainNames: ["a.test"], forwardScheme: "http", forwardHost: "h", forwardPort: 80, certificateId: 0, accessListId: 0,
+            sslForced: 0, cachingEnabled: 0, blockExploits: 0, allowWebsocketUpgrade: 0, http2Support: 0, hstsEnabled: 0,
+            hstsSubdomains: nil, enabled: 1, advancedConfig: nil, meta: nil
+        ))
+        XCTAssertNil(proxy["advanced_config"])
+        XCTAssertNil(proxy["hsts_subdomains"])
+        XCTAssertEqual(proxy["ssl_forced"] as? Int, 0)
+        let others = [
+            try object(NpmRedirectionHostRequest(
+                domainNames: ["a.test"], forwardHttpCode: 301, forwardScheme: "http", forwardDomainName: "b.test", preservePath: 0,
+                certificateId: 0, sslForced: 0, hstsEnabled: 0, hstsSubdomains: 0, http2Support: 0, blockExploits: 0
+            )),
+            try object(NpmStreamRequest(incomingPort: 1, forwardingHost: "h", forwardingPort: 2, tcpForwarding: 1, udpForwarding: 0)),
+            try object(NpmDeadHostRequest(
+                domainNames: ["a.test"], certificateId: 0, sslForced: 0, hstsEnabled: 0, hstsSubdomains: 0, http2Support: 0
+            ))
+        ]
+        for body in others { XCTAssertTrue(body["enabled"] == nil && body["access_list_id"] == nil) }
+    }
+
+    func testPortainerSendsVariablesBackOrSavesNothing() async throws {
+        for readable in [true, false] {
+            let log = Log()
+            let server = try await MockServer { request in
+                log.add(request)
+                guard request.route.hasPrefix("GET") else { return (200, "{}") }
+                return readable ? (200, #"{"Id":4,"Env":[{"name":"TZ","value":"UTC"}]}"#) : (500, "{}")
+            }
+            defer { server.stop() }
+            let client = PortainerAPIClient(instanceId: UUID())
+            await client.configureWithApiKey(url: server.url, apiKey: "key")
+            do {
+                try await client.updateStackFile(stackId: 4, endpointId: 2, stackFileContent: "services: {}")
+                XCTAssertTrue(readable)
+            } catch { XCTAssertFalse(readable, "\(error)") }
+            let saved = log.all.filter { $0.route.hasPrefix("PUT") }
+            XCTAssertEqual(saved.count, readable ? 1 : 0)
+            if readable { XCTAssertTrue(saved[0].body.contains(#""name":"TZ""#) && saved[0].body.contains(#""value":"UTC""#)) }
+        }
+    }
+
+    func testQbittorrentStopsOrPauses() async throws {
+        for (known, expected) in [("stop", ["stop"]), ("pause", ["stop", "pause"])] {
+            let log = Log()
+            let server = try await MockServer { request in
+                log.add(request)
+                return request.route.hasSuffix("/" + known) ? (200, "") : (404, "")
+            }
+            defer { server.stop() }
+            let client = QbittorrentAPIClient(instanceId: UUID())
+            await client.configure(url: server.url, sid: "abc")
+            try await client.pauseTorrent(hash: "h1")
+            XCTAssertEqual(log.all.map(\.route), expected.map { "POST /api/v2/torrents/\($0)" })
+            XCTAssertEqual(log.all.last?.body, "hashes=h1")
+        }
+    }
+
+    func testQbittorrentSessionsAndPasswords() {
+        let new = QbittorrentAPIClient.session(fromSetCookie: "PHPSESSID=other; path=/, QBT_SID_8080=a/b+c=; HttpOnly; path=/")
+        XCTAssertEqual(new, "QBT_SID_8080=a/b+c=")
+        XCTAssertEqual(QbittorrentAPIClient.cookie(for: new ?? ""), "QBT_SID_8080=a/b+c=")
+        XCTAssertEqual(QbittorrentAPIClient.session(fromSetCookie: "SID=abc; HttpOnly"), "abc")
+        XCTAssertEqual(QbittorrentAPIClient.cookie(for: "abc"), "SID=abc")
+        XCTAssertNil(QbittorrentAPIClient.session(fromSetCookie: "PHPSESSID=other"))
+        XCTAssertEqual(QbittorrentAPIClient.formEncoded(["password": "a&b%c+d e"]), "password=a%26b%25c%2Bd%20e")
+    }
+}

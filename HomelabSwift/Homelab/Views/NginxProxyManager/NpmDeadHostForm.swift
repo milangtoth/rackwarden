@@ -15,7 +15,6 @@ struct NpmDeadHostForm: View {
     @State private var http2 = false
     @State private var hsts = false
     @State private var hstsSubdomains = false
-    @State private var enabled = true
     @State private var isSaving = false
 
     private let npmColor = Color(hex: "#F15B2A")
@@ -57,7 +56,6 @@ struct NpmDeadHostForm: View {
                     if hsts {
                         Toggle(localizer.t.npmHstsSubdomains, isOn: $hstsSubdomains)
                     }
-                    Toggle(localizer.t.npmEnabled, isOn: $enabled)
                 }
             }
             .navigationTitle(editing == nil ? localizer.t.npmAddDeadHost : localizer.t.npmEditDeadHost)
@@ -104,7 +102,6 @@ struct NpmDeadHostForm: View {
         http2 = h.http2Support == 1
         hsts = h.hstsEnabled == 1
         hstsSubdomains = h.hstsSubdomains == 1
-        enabled = h.isEnabled
     }
 
     private func save() async {
@@ -116,8 +113,7 @@ struct NpmDeadHostForm: View {
             sslForced: sslForced ? 1 : 0,
             hstsEnabled: hsts ? 1 : 0,
             hstsSubdomains: hstsSubdomains ? 1 : 0,
-            http2Support: http2 ? 1 : 0,
-            enabled: enabled ? 1 : 0
+            http2Support: http2 ? 1 : 0
         )
         do {
             try await onSave(request)

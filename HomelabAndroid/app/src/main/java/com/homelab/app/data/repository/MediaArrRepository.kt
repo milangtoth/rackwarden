@@ -386,13 +386,13 @@ class MediaArrRepository @Inject constructor(
         when (action) {
             MediaArrAction.QBITTORRENT_PAUSE_ALL -> {
                 qbittorrentRequestWithSessionRecovery(instance) {
-                    requestInstance(it, "/api/v2/torrents/pause", method = "POST", body = "hashes=all", extraHeaders = mapOf("Content-Type" to "application/x-www-form-urlencoded"))
+                    setQbittorrentTorrents(it, "stop", "pause", "hashes=all")
                 }
                 MediaArrActionResult(action)
             }
             MediaArrAction.QBITTORRENT_RESUME_ALL -> {
                 qbittorrentRequestWithSessionRecovery(instance) {
-                    requestInstance(it, "/api/v2/torrents/resume", method = "POST", body = "hashes=all", extraHeaders = mapOf("Content-Type" to "application/x-www-form-urlencoded"))
+                    setQbittorrentTorrents(it, "start", "resume", "hashes=all")
                 }
                 MediaArrActionResult(action)
             }
@@ -632,13 +632,13 @@ class MediaArrRepository @Inject constructor(
         when (action) {
             MediaArrAction.QBITTORRENT_PAUSE_TORRENT -> {
                 qbittorrentRequestWithSessionRecovery(activeInstance) {
-                    requestInstance(it, "/api/v2/torrents/pause", method = "POST", body = "hashes=$safeHash", extraHeaders = formHeaders)
+                    setQbittorrentTorrents(it, "stop", "pause", "hashes=$safeHash")
                 }.also { activeInstance = it.second }
                 MediaArrActionResult(action, detail = torrentName)
             }
             MediaArrAction.QBITTORRENT_RESUME_TORRENT -> {
                 qbittorrentRequestWithSessionRecovery(activeInstance) {
-                    requestInstance(it, "/api/v2/torrents/resume", method = "POST", body = "hashes=$safeHash", extraHeaders = formHeaders)
+                    setQbittorrentTorrents(it, "start", "resume", "hashes=$safeHash")
                 }.also { activeInstance = it.second }
                 MediaArrActionResult(action, detail = torrentName)
             }
@@ -1422,6 +1422,17 @@ class MediaArrRepository @Inject constructor(
             ),
             qbittorrentItems = torrentItems
         )
+    }
+
+    /** qBittorrent 5 renamed pause and resume to stop and start; version 4 answers those with 404. */
+    private fun setQbittorrentTorrents(instance: ServiceInstance, action: String, legacy: String, body: String) {
+        val headers = mapOf("Content-Type" to "application/x-www-form-urlencoded")
+        try {
+            requestInstance(instance, "/api/v2/torrents/$action", method = "POST", body = body, extraHeaders = headers, expectJson = false)
+        } catch (error: IllegalStateException) {
+            if (error.message?.startsWith("404") != true) throw error
+            requestInstance(instance, "/api/v2/torrents/$legacy", method = "POST", body = body, extraHeaders = headers, expectJson = false)
+        }
     }
 
     private suspend fun <T> qbittorrentRequestWithSessionRecovery(
@@ -3028,13 +3039,11 @@ class MediaArrRepository @Inject constructor(
         return clean.replace(Regex("/+$"), "")
     }
 
+    /** The value of `SID`, or name and value of `QBT_SID_<port>` from qBittorrent 5.2 on. */
     private fun parseSidFromSetCookie(setCookie: String): String? {
-        val marker = "SID="
-        val start = setCookie.indexOf(marker)
-        if (start < 0) return null
-        val valueStart = start + marker.length
-        val nextSep = setCookie.indexOf(';', valueStart).takeIf { it >= 0 } ?: setCookie.length
-        return setCookie.substring(valueStart, nextSep).trim().ifBlank { null }
+        val match = Regex("(?:^|[;,\\s])(QBT_SID_\\d+|SID)=([^;,\\s]+)").find(setCookie) ?: return null
+        val (name, value) = match.destructured
+        return if (name == "SID") value else "$name=$value"
     }
 
     private fun urlEncode(value: String): String {
