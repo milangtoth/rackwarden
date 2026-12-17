@@ -30,7 +30,6 @@ fun NpmDeadHostForm(
     var http2 by remember { mutableStateOf(existing?.http2Support == 1) }
     var hsts by remember { mutableStateOf(existing?.hstsEnabled == 1) }
     var hstsSubdomains by remember { mutableStateOf(existing?.hstsSubdomains == 1) }
-    var enabled by remember { mutableStateOf(existing?.isEnabled ?: true) }
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -65,7 +64,6 @@ fun NpmDeadHostForm(
             if (hsts) {
                 FormSwitch(stringResource(R.string.npm_hsts_subdomains), hstsSubdomains) { hstsSubdomains = it }
             }
-            FormSwitch(stringResource(R.string.npm_enabled), enabled) { enabled = it }
 
             Button(
                 onClick = {
@@ -76,8 +74,7 @@ fun NpmDeadHostForm(
                             sslForced = if (sslForced) 1 else 0,
                             http2Support = if (http2) 1 else 0,
                             hstsEnabled = if (hsts) 1 else 0,
-                            hstsSubdomains = if (hstsSubdomains) 1 else 0,
-                            enabled = if (enabled) 1 else 0
+                            hstsSubdomains = if (hstsSubdomains) 1 else 0
                         )
                     )
                 },

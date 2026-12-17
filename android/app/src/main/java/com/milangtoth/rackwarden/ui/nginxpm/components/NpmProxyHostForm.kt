@@ -37,9 +37,9 @@ fun NpmProxyHostForm(
     var websocket by remember { mutableStateOf(existing?.allowWebsocketUpgrade == 1) }
     var http2 by remember { mutableStateOf(existing?.http2Support == 1) }
     var hsts by remember { mutableStateOf(existing?.hstsEnabled == 1) }
-    var hstsSubdomains by remember { mutableStateOf(false) }
+    var hstsSubdomains by remember { mutableStateOf(existing?.hstsSubdomains == 1) }
     var enabled by remember { mutableStateOf(existing?.isEnabled ?: true) }
-    var advancedConfig by remember { mutableStateOf("") }
+    var advancedConfig by remember { mutableStateOf(existing?.advancedConfig.orEmpty()) }
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -128,9 +128,10 @@ fun NpmProxyHostForm(
                             allowWebsocketUpgrade = if (websocket) 1 else 0,
                             http2Support = if (http2) 1 else 0,
                             hstsEnabled = if (hsts) 1 else 0,
-                            hstsSubdomains = if (hstsSubdomains) 1 else 0,
+                            hstsSubdomains = if (existing != null && existing.hstsSubdomains == null && !hstsSubdomains) null else if (hstsSubdomains) 1 else 0,
                             enabled = if (enabled) 1 else 0,
-                            advancedConfig = advancedConfig
+                            // Sent only when changed, so it can't replace a config that was not shown.
+                            advancedConfig = advancedConfig.takeIf { it != existing?.advancedConfig.orEmpty() }
                         )
                     )
                 },

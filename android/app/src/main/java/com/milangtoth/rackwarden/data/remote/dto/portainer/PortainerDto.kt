@@ -275,8 +275,9 @@ data class UpdateStackRequest(
     val pullImage: Boolean = false
 )
 
+/** No defaults: the shared Json would leave an empty value out when saving. */
 @Serializable
-data class PortainerEnvVar(val name: String = "", val value: String = "")
+data class PortainerEnvVar(val name: String, val value: String)
 
 /** The parts of a stack needed to update it without losing its settings. */
 @Serializable

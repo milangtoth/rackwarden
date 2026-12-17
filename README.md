@@ -32,7 +32,7 @@ even when they sit behind a login proxy.
 ---
 
 > [!NOTE]
-> Version 2.0.0 is out for iOS and Android.
+> Version 2.0.1 is out for iOS and Android.
 
 ## Why
 

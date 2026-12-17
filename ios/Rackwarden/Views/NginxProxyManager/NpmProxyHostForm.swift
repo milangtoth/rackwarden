@@ -194,7 +194,8 @@ struct NpmProxyHostForm: View {
         websocket = h.allowWebsocketUpgrade == 1
         http2 = h.http2Support == 1
         hsts = h.hstsEnabled == 1
-        hstsSubdomains = false
+        hstsSubdomains = h.hstsSubdomains == 1
+        advancedConfig = h.advancedConfig ?? ""
         enabled = h.isEnabled
     }
 
@@ -214,9 +215,10 @@ struct NpmProxyHostForm: View {
             allowWebsocketUpgrade: websocket ? 1 : 0,
             http2Support: http2 ? 1 : 0,
             hstsEnabled: hsts ? 1 : 0,
-            hstsSubdomains: hstsSubdomains ? 1 : 0,
+            hstsSubdomains: editing != nil && editing?.hstsSubdomains == nil && !hstsSubdomains ? nil : (hstsSubdomains ? 1 : 0),
             enabled: enabled ? 1 : 0,
-            advancedConfig: advancedConfig,
+            // Sent only when changed: an empty value would erase what the host has.
+            advancedConfig: editing != nil && advancedConfig == (editing?.advancedConfig ?? "") ? nil : advancedConfig,
             meta: nil
         )
         do {

@@ -121,8 +121,8 @@ class PortainerRepository @Inject constructor(
     suspend fun updateStackFile(
         instanceId: String, stackId: Int, endpointId: Int, stackFileContent: String, pullImage: Boolean = false
     ) {
-        // Sending no variables would remove the ones the stack has.
-        val env = runCatching { getStack(instanceId, stackId).env }.getOrNull().orEmpty()
+        // Sending no variables removes the ones the stack has, so nothing is saved unless they were read.
+        val env = getStack(instanceId, stackId).env.orEmpty()
         val req = UpdateStackRequest(stackFileContent = stackFileContent, env = env, pullImage = pullImage)
         api.updateStackFile(instanceId = instanceId, stackId = stackId, endpointId = endpointId, request = req)
     }

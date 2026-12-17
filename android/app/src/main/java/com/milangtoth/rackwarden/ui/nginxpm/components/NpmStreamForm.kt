@@ -29,7 +29,6 @@ fun NpmStreamForm(
     var forwardingPort by remember { mutableStateOf(existing?.forwardingPort?.toString() ?: "") }
     var tcpForwarding by remember { mutableStateOf(existing?.tcpForwarding != 0) }
     var udpForwarding by remember { mutableStateOf(existing?.udpForwarding == 1) }
-    var enabled by remember { mutableStateOf(existing?.isEnabled ?: true) }
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -73,7 +72,6 @@ fun NpmStreamForm(
 
             FormSwitch(stringResource(R.string.npm_tcp_forwarding), tcpForwarding) { tcpForwarding = it }
             FormSwitch(stringResource(R.string.npm_udp_forwarding), udpForwarding) { udpForwarding = it }
-            FormSwitch(stringResource(R.string.npm_enabled), enabled) { enabled = it }
 
             Button(
                 onClick = {
@@ -83,8 +81,7 @@ fun NpmStreamForm(
                             forwardingHost = forwardingHost,
                             forwardingPort = forwardingPort.toIntOrNull() ?: 0,
                             tcpForwarding = if (tcpForwarding) 1 else 0,
-                            udpForwarding = if (udpForwarding) 1 else 0,
-                            enabled = if (enabled) 1 else 0
+                            udpForwarding = if (udpForwarding) 1 else 0
                         )
                     )
                 },

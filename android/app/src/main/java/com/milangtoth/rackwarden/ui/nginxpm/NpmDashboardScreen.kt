@@ -395,7 +395,6 @@ fun NpmDashboardScreen(
                             NpmRedirectionHostForm(
                                 existing = editingRedirection,
                                 certificates = data.certificates,
-                                accessLists = data.accessLists,
                                 isLoading = isPerformingAction,
                                 onDismiss = { showRedirectionForm = false; editingRedirection = null },
                                 onSave = { request ->

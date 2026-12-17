@@ -298,9 +298,9 @@ actor PortainerAPIClient {
             let prune: Bool
             let pullImage: Bool
         }
-        // Sending no variables would remove the ones the stack has.
-        let env = (try? await getStack(stackId: stackId).Env) ?? []
-        let body = try UpdateBody(stackFileContent: stackFileContent, env: env ?? [], prune: false, pullImage: pullImage).toJSONData()
+        // Sending no variables removes the ones the stack has, so nothing is saved unless they were read.
+        let env = try await getStack(stackId: stackId).Env ?? []
+        let body = try UpdateBody(stackFileContent: stackFileContent, env: env, prune: false, pullImage: pullImage).toJSONData()
         do {
             try await engine.requestVoid(
                 baseURL: baseURL, fallbackURL: fallbackURL,

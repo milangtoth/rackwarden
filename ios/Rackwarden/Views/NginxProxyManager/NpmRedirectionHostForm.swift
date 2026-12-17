@@ -3,7 +3,6 @@ import SwiftUI
 struct NpmRedirectionHostForm: View {
     let editing: NpmRedirectionHost?
     let certificates: [NpmCertificate]
-    let accessLists: [NpmAccessList]
     let onSave: (NpmRedirectionHostRequest) async throws -> Void
 
     @Environment(\.dismiss) private var dismiss
@@ -16,13 +15,11 @@ struct NpmRedirectionHostForm: View {
     @State private var forwardDomainName = ""
     @State private var preservePath = false
     @State private var certificateId = 0
-    @State private var accessListId = 0
     @State private var sslForced = false
     @State private var blockExploits = true
     @State private var http2 = false
     @State private var hsts = false
     @State private var hstsSubdomains = false
-    @State private var enabled = true
     @State private var isSaving = false
 
     private let npmColor = Color(hex: "#F15B2A")
@@ -95,13 +92,6 @@ struct NpmRedirectionHostForm: View {
                     Text(cert.niceName.isEmpty ? cert.primaryDomain : cert.niceName).tag(cert.id)
                 }
             }
-
-            Picker(localizer.t.npmAccessList, selection: $accessListId) {
-                Text(localizer.t.npmAccessListNone).tag(0)
-                ForEach(accessLists) { al in
-                    Text(al.name).tag(al.id)
-                }
-            }
         }
     }
 
@@ -119,7 +109,6 @@ struct NpmRedirectionHostForm: View {
     private var optionsSection: some View {
         Section {
             Toggle(localizer.t.npmHttp2, isOn: $http2)
-            Toggle(localizer.t.npmEnabled, isOn: $enabled)
         }
     }
 
@@ -151,13 +140,11 @@ struct NpmRedirectionHostForm: View {
         forwardDomainName = h.forwardDomainName
         preservePath = h.preservePath == 1
         certificateId = h.certificateId
-        accessListId = h.accessListId
         sslForced = h.sslForced == 1
         blockExploits = h.blockExploits == 1
         http2 = h.http2Support == 1
         hsts = h.hstsEnabled == 1
         hstsSubdomains = h.hstsSubdomains == 1
-        enabled = h.isEnabled
     }
 
     private func save() async {
@@ -170,13 +157,11 @@ struct NpmRedirectionHostForm: View {
             forwardDomainName: forwardDomainName,
             preservePath: preservePath ? 1 : 0,
             certificateId: certificateId,
-            accessListId: accessListId,
             sslForced: sslForced ? 1 : 0,
             hstsEnabled: hsts ? 1 : 0,
             hstsSubdomains: hstsSubdomains ? 1 : 0,
             http2Support: http2 ? 1 : 0,
-            blockExploits: blockExploits ? 1 : 0,
-            enabled: enabled ? 1 : 0
+            blockExploits: blockExploits ? 1 : 0
         )
         do {
             try await onSave(request)
