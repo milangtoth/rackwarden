@@ -23,6 +23,15 @@
       ],
       "versions": [
         {
+          "version": "2.0.1",
+          "buildVersion": "41",
+          "date": "2026-12-17",
+          "localizedDescription": "\nA repair release. Please check two things if you used these screens in 2.0.0:\n\n- **Nginx Proxy Manager, iOS:** saving a proxy host erased its Advanced config and switched\n  off Force SSL, HSTS, websockets, caching and exploit blocking. Check the hosts you edited.\n- **Portainer, iOS and Android:** saving a compose file removed the stack's environment\n  variables. Check the stacks you edited.\n\n### Fixed\n\n- Nginx Proxy Manager on iOS shows each host's real switches and keeps its Advanced config.\n- Nginx Proxy Manager on Android saves options you switch off.\n- Redirects, streams and 404 hosts can be saved again. Their forms no longer offer an access\n  list or an enabled switch, which Nginx Proxy Manager doesn't accept there.\n- Portainer keeps a stack's environment variables, and saves nothing if it can't read them.\n  Tested only against simulated replies.\n- qBittorrent 5: pausing and resuming work, and so does signing in to 5.2 and later.\n- qBittorrent on iOS accepts passwords with characters such as `&`, `%` and `+`.\n\n",
+          "downloadURL": "https://github.com/milangtoth/rackwarden/releases/download/v2.0.1/Rackwarden-2.0.1.ipa",
+          "size": 18027923,
+          "minOSVersion": "26.0"
+        },
+        {
           "version": "2.0.0",
           "buildVersion": "40",
           "date": "2026-11-29",
@@ -42,6 +51,16 @@
     }
   ],
   "news": [
+    {
+      "title": "v2.0.1 — A repair release. Please check two things if you used these screens in 2.0.0:",
+      "identifier": "release-2.0.1",
+      "caption": "A repair release. Please check two things if you used these screens in 2.0.0: - **Nginx Proxy Manager, iOS:** saving a proxy host erased its Advanced config and switched off Force SSL, HSTS, websockets, caching and exploit blocking. Check the hosts you edited.",
+      "date": "2026-12-17",
+      "tintColor": "#12D6B3",
+      "notify": true,
+      "url": "https://github.com/milangtoth/rackwarden/releases/tag/v2.0.1",
+      "appID": "com.milangtoth.rackwarden"
+    },
     {
       "title": "v2.0.0 — The first release under the Rackwarden name, for iOS and Android.",
       "identifier": "release-2.0.0",
